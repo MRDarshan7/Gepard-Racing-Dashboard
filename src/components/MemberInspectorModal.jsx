@@ -401,9 +401,25 @@ export default function MemberInspectorModal({
       setAdminNotes(member.admin_notes || '');
       setIsEditing(false);
       setConfirmDelete(false);
+      setEnlargedProof(null);
       setError('');
     }
   }, [member]);
+
+  useEffect(() => {
+    if (!member) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (enlargedProof) {
+          setEnlargedProof(null);
+        } else {
+          onClose();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [member, enlargedProof, onClose]);
 
   if (!member) return null;
 
@@ -561,15 +577,18 @@ export default function MemberInspectorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#171e19]/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm sm:p-6"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-2xl flex-col border-l-2 border-[#171e19] bg-white shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Member inspection for ${member.full_name}`}
+        className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-[#171e19]/10 bg-[#171e19] px-5 py-4 text-white">
+        {/* Pinned Modal Header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-[#171e19]/10 bg-[#171e19] px-5 py-4 text-white">
           <div className="flex items-center gap-3">
             <h2 className="font-display text-2xl text-white">
               MEMBER INSPECTION
@@ -604,7 +623,7 @@ export default function MemberInspectorModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+        <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {error && (
             <div className="flex items-start gap-2.5 rounded-xl border border-rose-600 bg-rose-50 p-3 text-xs font-bold text-rose-900">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
@@ -1089,7 +1108,7 @@ export default function MemberInspectorModal({
 
         {/* Delete Confirmation Banner */}
         {confirmDelete && (
-          <div className="border-t-2 border-rose-600 bg-rose-50 px-5 py-3.5">
+          <div className="shrink-0 border-t-2 border-rose-600 bg-rose-50 px-5 py-3.5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <p className="text-xs font-bold text-rose-900">
                 Permanently delete <span className="underline">{member.full_name}</span> ({member.roll_number}) and their passport photo?
@@ -1121,8 +1140,8 @@ export default function MemberInspectorModal({
           </div>
         )}
 
-        {/* Sticky Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#171e19]/15 bg-[#171e19] px-5 py-4">
+        {/* Pinned Action Footer */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#171e19]/15 bg-[#171e19] px-5 py-4">
           <div className="flex items-center gap-2">
             <button
               type="button"
