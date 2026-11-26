@@ -314,8 +314,18 @@ export default function OnboardingPage() {
 
       if (uploadError) {
         const msg = (uploadError.message || '').toLowerCase();
+        const statusCode = String(uploadError.statusCode || '');
         if (
-          uploadError.statusCode === '403' ||
+          statusCode === '404' ||
+          msg.includes('bucket not found') ||
+          (msg.includes('bucket') && msg.includes('not found'))
+        ) {
+          throw new Error(
+            'Storage bucket "member-photos" was not found. Please contact the team admin.'
+          );
+        }
+        if (
+          statusCode === '403' ||
           msg.includes('row-level security') ||
           msg.includes('42501')
         ) {
