@@ -420,14 +420,18 @@ export default function OnboardingPage() {
   const isFormVisible = showOnboardingForm || Boolean(submittedRecord);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#111111]">
+    <div
+      className={`flex flex-col justify-between bg-white text-[#111111] ${
+        isFormVisible ? 'min-h-dvh' : 'h-dvh overflow-hidden'
+      }`}
+    >
       <Navbar />
 
       {/* 1. FOCUSED HERO ENTRY SCREEN */}
       {!isFormVisible && (
         <main
           id="hero"
-          className="bg-grid-light flex flex-1 items-center justify-center px-4 pb-20 pt-28 sm:px-6 sm:pt-32"
+          className="bg-grid-light flex flex-1 flex-col items-center justify-center px-4 pt-16 sm:px-6"
         >
           <div className="mx-auto max-w-4xl text-center">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
@@ -446,11 +450,7 @@ export default function OnboardingPage() {
               </span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-xl text-base font-medium text-slate-600 sm:text-lg">
-              Verify your team passcode, crop your 3.5:4.5 passport photo, and complete your pit-box safety clearance.
-            </p>
-
-            <div className="mt-10 flex justify-center">
+            <div className="mt-8 flex justify-center">
               <button
                 type="button"
                 onClick={handleStartOnboarding}
@@ -1198,18 +1198,18 @@ export default function OnboardingPage() {
       )}
 
       {/* Minimal Footer */}
-      <footer className="border-t border-slate-800 bg-[#111111] px-4 py-8 text-xs text-slate-300 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-baseline gap-1">
-            <span className="font-display text-2xl">
+      <footer className="shrink-0 border-t border-slate-800 bg-[#111111] px-4 py-3 text-xs text-slate-300 sm:h-14 sm:px-6 sm:py-0">
+        <div className="mx-auto flex h-full max-w-7xl flex-col items-center justify-between gap-1.5 sm:flex-row sm:gap-4">
+          <div className="flex items-center gap-1 leading-none">
+            <span className="font-display text-xl leading-none! sm:text-2xl">
               <span className="text-white">G</span>
               <span className="text-[#E63214]">EPARD</span>{' '}
               <span className="text-white">R</span>
               <span className="text-[#E63214]">ACING</span>
             </span>
-            <span className="inline-block h-2 w-2 rounded-full bg-[#E63214]" />
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#E63214]" />
           </div>
-          <p className="font-medium text-slate-400">
+          <p className="text-center font-medium leading-none text-slate-400 sm:text-right">
             Collegiate Go-Kart Team · Roster &amp; Paddock Safety Portal
           </p>
         </div>
