@@ -270,25 +270,25 @@ export default function PassportPhotoCropper({
   // State 1: Cropped final photo ready
   if (croppedPreviewUrl) {
     return (
-      <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-5">
+      <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-5">
         <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-          <div className="relative overflow-hidden rounded-lg border-2 border-[#171e19] bg-white shadow-md">
+          <div className="relative overflow-hidden rounded-lg border-2 border-[#111111] bg-white shadow-md">
             <img
               src={croppedPreviewUrl}
               alt="Cropped passport preview"
               className="h-[216px] w-[168px] object-cover"
             />
-            <span className="absolute bottom-1.5 right-1.5 rounded bg-[#171e19] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#ffe17c]">
+            <span className="absolute bottom-1.5 right-1.5 rounded bg-[#111111] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
               3.5:4.5
             </span>
           </div>
 
           <div className="flex-1 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19] bg-[#ffe17c] px-3 py-1 text-xs font-bold text-[#171e19]">
-              <Check className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
               Passport Photo Locked
             </div>
-            <p className="mt-3 text-sm font-medium text-[#171e19]">
+            <p className="mt-3 text-sm font-medium text-[#111111]">
               Formatted to{' '}
               <span className="font-mono font-bold">420 × 540 px</span> JPEG
               {croppedSizeBytes ? (
@@ -303,7 +303,7 @@ export default function PassportPhotoCropper({
               ) : null}
               .
             </p>
-            <p className="mt-1 text-xs text-[#171e19]/65">
+            <p className="mt-1 text-xs text-slate-500">
               Ensure your face is centered and clearly lit for official paddock passes.
             </p>
 
@@ -312,7 +312,7 @@ export default function PassportPhotoCropper({
                 <button
                   type="button"
                   onClick={() => onClear()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2 text-xs font-bold text-[#171e19] transition hover:border-[#171e19]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] transition hover:border-[#111111]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Adjust Crop
@@ -321,7 +321,7 @@ export default function PassportPhotoCropper({
               <button
                 type="button"
                 onClick={handleChangePhoto}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#171e19] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#272727]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#262626]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Upload Different Photo
@@ -336,20 +336,20 @@ export default function PassportPhotoCropper({
   // State 2: Interactive Cropper active
   if (imageLoaded && sourceUrl) {
     return (
-      <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-5">
+      <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="font-display text-xl text-[#171e19]">
+            <h4 className="font-display text-xl text-[#111111]">
               ALIGN PASSPORT PHOTO (3.5 : 4.5)
             </h4>
-            <p className="text-xs font-medium text-[#171e19]/65">
+            <p className="text-xs font-medium text-slate-500">
               Drag to position your head &amp; shoulders inside the alignment guide.
             </p>
           </div>
           <button
             type="button"
             onClick={handleChangePhoto}
-            className="text-xs font-bold text-[#171e19] underline underline-offset-4 hover:text-[#272727]"
+            className="text-xs font-bold text-[#E63214] underline underline-offset-4 hover:text-[#C8270D]"
           >
             Choose another image
           </button>
@@ -359,7 +359,7 @@ export default function PassportPhotoCropper({
           {/* Interactive Canvas */}
           <div className="relative select-none">
             <div
-              className="relative touch-none cursor-grab overflow-hidden rounded-lg border-2 border-[#171e19] bg-white shadow-xl active:cursor-grabbing"
+              className="relative touch-none cursor-grab overflow-hidden rounded-lg border-2 border-[#E63214] bg-white shadow-xl active:cursor-grabbing"
               style={{ width: '252px', height: '324px' }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -377,7 +377,7 @@ export default function PassportPhotoCropper({
                 <path
                   d="M16 44 V16 H44 M376 16 H404 V44 M16 496 V524 H44 M376 524 H404 V496"
                   fill="none"
-                  stroke="#ffe17c"
+                  stroke="#E63214"
                   strokeWidth="4"
                 />
                 <ellipse
@@ -386,7 +386,7 @@ export default function PassportPhotoCropper({
                   rx="84"
                   ry="110"
                   fill="none"
-                  stroke="rgba(23, 30, 25, 0.7)"
+                  stroke="rgba(17, 17, 17, 0.7)"
                   strokeWidth="2.5"
                   strokeDasharray="8 6"
                 />
@@ -395,21 +395,21 @@ export default function PassportPhotoCropper({
                   y1="185"
                   x2="282"
                   y2="185"
-                  stroke="rgba(23, 30, 25, 0.45)"
+                  stroke="rgba(17, 17, 17, 0.45)"
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                 />
                 <path
                   d="M55 540 C65 410, 125 355, 210 355 C295 355, 355 410, 365 540"
                   fill="none"
-                  stroke="rgba(23, 30, 25, 0.65)"
+                  stroke="rgba(17, 17, 17, 0.65)"
                   strokeWidth="2.5"
                   strokeDasharray="8 6"
                 />
               </svg>
 
-              <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#171e19] px-3 py-0.5 text-[10px] font-bold text-[#ffe17c]">
-                <Move className="h-3 w-3" />
+              <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#111111] px-3 py-0.5 text-[10px] font-bold text-white">
+                <Move className="h-3 w-3 text-[#E63214]" />
                 Drag to pan
               </div>
             </div>
@@ -417,13 +417,13 @@ export default function PassportPhotoCropper({
 
           {/* Controls */}
           <div className="w-full flex-1 space-y-4">
-            <div className="rounded-lg border border-[#171e19]/10 bg-white p-4">
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 font-bold text-[#171e19]">
-                  <ZoomIn className="h-3.5 w-3.5" />
+                <span className="flex items-center gap-1.5 font-bold text-[#111111]">
+                  <ZoomIn className="h-3.5 w-3.5 text-[#E63214]" />
                   Zoom Level
                 </span>
-                <span className="rounded bg-[#ffe17c] px-1.5 py-0.5 font-mono font-bold text-[#171e19]">
+                <span className="rounded border border-[#FBD5CE] bg-[#FEF3F1] px-1.5 py-0.5 font-mono font-bold text-[#E63214]">
                   {zoom.toFixed(2)}x
                 </span>
               </div>
@@ -431,7 +431,7 @@ export default function PassportPhotoCropper({
                 <button
                   type="button"
                   onClick={() => handleZoomChange(zoom - 0.15)}
-                  className="rounded-md border border-[#171e19]/20 bg-[#f8f9fa] p-1.5 text-[#171e19] hover:bg-[#171e19] hover:text-white"
+                  className="rounded-md border border-slate-200 bg-[#FAFAFA] p-1.5 text-[#111111] hover:bg-[#111111] hover:text-white"
                   title="Zoom out"
                 >
                   <ZoomOut className="h-3.5 w-3.5" />
@@ -443,12 +443,12 @@ export default function PassportPhotoCropper({
                   step="0.01"
                   value={zoom}
                   onChange={(e) => handleZoomChange(e.target.value)}
-                  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#171e19]/15 accent-[#171e19]"
+                  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-[#E63214]"
                 />
                 <button
                   type="button"
                   onClick={() => handleZoomChange(zoom + 0.15)}
-                  className="rounded-md border border-[#171e19]/20 bg-[#f8f9fa] p-1.5 text-[#171e19] hover:bg-[#171e19] hover:text-white"
+                  className="rounded-md border border-slate-200 bg-[#FAFAFA] p-1.5 text-[#111111] hover:bg-[#111111] hover:text-white"
                   title="Zoom in"
                 >
                   <ZoomIn className="h-3.5 w-3.5" />
@@ -456,7 +456,7 @@ export default function PassportPhotoCropper({
               </div>
             </div>
 
-            <ul className="space-y-1.5 text-xs font-medium text-[#171e19]/70">
+            <ul className="space-y-1.5 text-xs font-medium text-slate-500">
               <li>• Plain light background preferred (no sunglasses or caps).</li>
               <li>• Center face inside the dashed oval and shoulders below.</li>
               <li>• Output locked to 420×540 px JPEG under 300 KB.</li>
@@ -467,7 +467,7 @@ export default function PassportPhotoCropper({
                 type="button"
                 onClick={handleConfirmCrop}
                 disabled={isExporting}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#ffe17c] px-5 py-3 font-display text-lg text-[#171e19] shadow-md ring-1 ring-[#171e19] transition hover:bg-[#ffd64f] disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#E63214] px-5 py-3 font-display text-lg text-white shadow-md transition hover:bg-[#C8270D] active:bg-[#A81F09] disabled:opacity-60"
               >
                 <Check className="h-4 w-4 stroke-[2.5]" />
                 {isExporting ? 'PROCESSING...' : 'CONFIRM & CROP PHOTO'}
@@ -475,7 +475,7 @@ export default function PassportPhotoCropper({
               <button
                 type="button"
                 onClick={handleResetCrop}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-xs font-bold text-[#171e19] transition hover:border-[#171e19]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#111111] transition hover:border-[#111111]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -509,19 +509,19 @@ export default function PassportPhotoCropper({
         className={`group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition duration-300 ${
           displayError
             ? 'border-rose-500 bg-rose-50'
-            : 'border-[#171e19]/25 bg-[#f8f9fa] hover:border-[#171e19] hover:bg-white'
+            : 'border-slate-300 bg-[#FAFAFA] hover:border-[#E63214] hover:bg-white'
         }`}
       >
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#171e19] text-[#ffe17c] transition duration-300 group-hover:scale-105">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#111111] text-white transition duration-300 group-hover:scale-105 group-hover:bg-[#E63214]">
           <Camera className="h-6 w-6" />
         </div>
-        <p className="font-display text-xl text-[#171e19]">
+        <p className="font-display text-xl text-[#111111]">
           UPLOAD PASSPORT-STYLE PHOTOGRAPH
         </p>
-        <p className="mt-1 text-xs font-medium text-[#171e19]/65">
+        <p className="mt-1 text-xs font-medium text-slate-500">
           Click to browse or drag &amp; drop a JPG / PNG photo. You&apos;ll crop it to 3.5:4.5 next.
         </p>
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#ffe17c] px-4 py-2 text-xs font-bold text-[#171e19] ring-1 ring-[#171e19]">
+        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#E63214] px-4 py-2 text-xs font-bold text-white shadow-xs transition group-hover:bg-[#C8270D]">
           <Upload className="h-3.5 w-3.5" />
           Select Photo
         </span>
