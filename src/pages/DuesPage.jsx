@@ -163,42 +163,44 @@ function InstallmentCard({
     >
       <div>
         {/* Card Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#171e19]/10 pb-4">
-          <div>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#171e19]/55">
+        <div className="flex h-[96px] items-start justify-between gap-2 border-b border-[#171e19]/10 pb-4">
+          <div className="min-w-0">
+            <span className="block font-mono text-[11px] font-bold uppercase leading-none tracking-widest text-[#171e19]/55">
               Due 0{item.number}
             </span>
-            <h3 className="mt-1 font-display text-3xl text-[#171e19]">
+            <h3 className="mt-2 whitespace-nowrap font-display text-2xl text-[#171e19] xl:text-[26px]">
               {item.label}
             </h3>
-            <p className="mt-1 font-mono text-xl font-bold text-[#171e19]">
+            <p className="mt-1.5 font-mono text-xl font-bold leading-none text-[#171e19]">
               {formatINR(item.amount)}
             </p>
           </div>
 
-          {isVerified && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Verified ✓
-            </span>
-          )}
-          {isPending && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19] bg-[#ffe17c] px-3 py-1 text-xs font-bold text-[#171e19]">
-              <Clock className="h-3.5 w-3.5" />
-              Pending Verification
-            </span>
-          )}
-          {isRejected && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-700 bg-rose-600 px-3 py-1 text-xs font-bold text-white">
-              <XCircle className="h-3.5 w-3.5" />
-              Rejected
-            </span>
-          )}
-          {item.status === 'unpaid' && (
-            <span className="inline-flex items-center rounded-full border border-[#171e19]/20 bg-[#f8f9fa] px-3 py-1 text-xs font-bold text-[#171e19]/65">
-              Not Paid
-            </span>
-          )}
+          <div className="shrink-0">
+            {isVerified && (
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-900">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                Verified ✓
+              </span>
+            )}
+            {isPending && (
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#171e19] bg-[#ffe17c] px-2.5 py-1 text-[11px] font-bold text-[#171e19]">
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                Pending Verification
+              </span>
+            )}
+            {isRejected && (
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-rose-700 bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white">
+                <XCircle className="h-3.5 w-3.5 shrink-0" />
+                Rejected
+              </span>
+            )}
+            {item.status === 'unpaid' && (
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1 text-[11px] font-bold text-[#171e19]/65">
+                Not Paid
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Verified State */}
@@ -472,7 +474,7 @@ export default function DuesPage() {
       <Navbar />
 
       <main className="bg-grid-light flex-1 px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           {/* Page Header */}
           <div className="mb-10 text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#171e19]/15 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#171e19]">
@@ -656,7 +658,7 @@ export default function DuesPage() {
               </div>
 
               {/* 3 Installment Cards */}
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 {summary.installments.map((item) => (
                   <InstallmentCard
                     key={item.number}
