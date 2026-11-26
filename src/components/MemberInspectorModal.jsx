@@ -177,25 +177,25 @@ function DueInstallmentAdminCard({
         </div>
 
         {item.status === 'verified' && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-700 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-            <CheckCircle2 className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
             Verified ✓
           </span>
         )}
         {item.status === 'pending' && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#171e19] bg-[#ffe17c] px-2.5 py-0.5 text-[11px] font-bold text-[#171e19]">
-            <Clock className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+            <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" />
             Pending Proof
           </span>
         )}
         {item.status === 'rejected' && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
-            <XCircle className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+            <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
             Rejected
           </span>
         )}
         {item.status === 'unpaid' && (
-          <span className="inline-flex items-center rounded-full border border-[#171e19]/20 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#171e19]/60">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
             Unpaid
           </span>
         )}
@@ -258,7 +258,7 @@ function DueInstallmentAdminCard({
                     type="button"
                     disabled={busy}
                     onClick={() => handleStatusChange('verified')}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#ffe17c] px-3 py-1 text-[11px] font-bold text-[#171e19] ring-1 ring-[#171e19] hover:bg-[#ffd64f] disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
                   >
                     {busy ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -273,7 +273,7 @@ function DueInstallmentAdminCard({
                     type="button"
                     disabled={busy}
                     onClick={() => handleStatusChange('rejected')}
-                    className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                   >
                     <XCircle className="h-3 w-3" />
                     Reject
@@ -1004,21 +1004,30 @@ export default function MemberInspectorModal({
           </div>
 
           {/* Dues & Payment Proofs (₹8,000) */}
-          <div className="rounded-xl border-2 border-[#171e19] bg-white p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#171e19]/10 pb-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <h4 className="flex items-center gap-2 font-display text-lg text-[#171e19]">
                 <IndianRupee className="h-4 w-4" />
                 DUES &amp; PAYMENT PROOFS (₹8,000)
               </h4>
-              <span className="rounded-full bg-[#171e19] px-3 py-0.5 font-mono text-xs font-bold text-[#ffe17c]">
-                {formatINR(
-                  (
-                    member.duesSummary ||
-                    computeMemberDuesSummary(member.duePayments || [])
-                  ).verifiedTotal
-                )}{' '}
-                / {formatINR(TOTAL_TEAM_FEE)} Verified
-              </span>
+              {(() => {
+                const ds =
+                  member.duesSummary ||
+                  computeMemberDuesSummary(member.duePayments || []);
+                const pillCls =
+                  ds.verifiedTotal >= TOTAL_TEAM_FEE
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : ds.verifiedTotal > 0 || ds.pendingCount > 0
+                      ? 'border-amber-200 bg-amber-50 text-amber-800'
+                      : 'border-slate-200 bg-slate-100 text-slate-600';
+                return (
+                  <span
+                    className={`rounded-full border px-3 py-0.5 font-mono text-xs font-bold ${pillCls}`}
+                  >
+                    {formatINR(ds.verifiedTotal)} / {formatINR(TOTAL_TEAM_FEE)} Verified
+                  </span>
+                );
+              })()}
             </div>
 
             <div className="space-y-3">
@@ -1160,7 +1169,7 @@ export default function MemberInspectorModal({
               type="button"
               disabled={Boolean(savingAction)}
               onClick={() => handleUpdate('verified')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffe17c] px-5 py-2 text-xs font-bold text-[#171e19] shadow-md transition hover:bg-[#ffd64f] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-50"
             >
               {savingAction === 'verified' ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -178,25 +178,25 @@ function InstallmentCard({
 
           <div className="shrink-0">
             {isVerified && (
-              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-900">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                 Verified ✓
               </span>
             )}
             {isPending && (
-              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#171e19] bg-[#ffe17c] px-2.5 py-1 text-[11px] font-bold text-[#171e19]">
-                <Clock className="h-3.5 w-3.5 shrink-0" />
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" />
                 Pending Verification
               </span>
             )}
             {isRejected && (
-              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-rose-700 bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white">
-                <XCircle className="h-3.5 w-3.5 shrink-0" />
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
                 Rejected
               </span>
             )}
             {item.status === 'unpaid' && (
-              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1 text-[11px] font-bold text-[#171e19]/65">
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
                 Not Paid
               </span>
             )}
@@ -641,7 +641,7 @@ export default function DuesPage() {
                 {/* Progress Bar */}
                 <div className="mt-6 rounded-xl border border-[#b7c6c2]/15 bg-[#272727] p-4">
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="font-display text-2xl text-[#ffe17c]">
+                    <span className="font-display text-2xl text-emerald-400">
                       {formatINR(summary.verifiedTotal)} / ₹8,000 VERIFIED
                     </span>
                     <span className="font-mono text-xs font-bold text-[#b7c6c2]">
@@ -650,7 +650,7 @@ export default function DuesPage() {
                   </div>
                   <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#171e19]">
                     <div
-                      className="h-full rounded-full bg-[#ffe17c] transition-all duration-500"
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
