@@ -45,19 +45,29 @@ export default function Navbar({ rightSlot = null }) {
           </nav>
         )}
 
-        {/* Right Side: Minimal Onboard & Admin Login */}
-        <div className="flex items-center gap-3 sm:gap-5">
+        {/* Right Side: Pay Dues, Onboard & Admin Login */}
+        <div className="flex items-center gap-2.5 sm:gap-4">
           {!isAdmin ? (
             <>
               <Link
+                to="/dues"
+                className={`rounded-full px-4 py-2 text-xs font-bold transition duration-300 sm:px-5 sm:text-sm ${
+                  location.pathname === '/dues'
+                    ? 'bg-[#171e19] text-[#ffe17c]'
+                    : 'border border-[#171e19]/25 bg-white text-[#171e19] hover:border-[#171e19]'
+                }`}
+              >
+                Pay Dues
+              </Link>
+              <Link
                 to="/?onboard=true"
-                className="rounded-full bg-[#ffe17c] px-5 py-2 text-sm font-bold text-[#171e19] ring-1 ring-[#171e19] transition duration-300 hover:bg-[#ffd64f] sm:px-6"
+                className="rounded-full bg-[#ffe17c] px-4 py-2 text-xs font-bold text-[#171e19] ring-1 ring-[#171e19] transition duration-300 hover:bg-[#ffd64f] sm:px-6 sm:text-sm"
               >
                 Onboard
               </Link>
               <Link
                 to="/admin"
-                className="rounded-full bg-[#171e19] px-5 py-2 text-sm font-bold text-white transition duration-300 hover:bg-[#272727] hover:shadow-lg sm:px-6"
+                className="rounded-full bg-[#171e19] px-4 py-2 text-xs font-bold text-white transition duration-300 hover:bg-[#272727] hover:shadow-lg sm:px-6 sm:text-sm"
               >
                 Admin Login
               </Link>

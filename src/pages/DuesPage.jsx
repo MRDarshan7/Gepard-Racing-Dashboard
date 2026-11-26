@@ -1,0 +1,691 @@
+import React, { useState, useEffect } from 'react';
+import {
+  IndianRupee,
+  KeyRound,
+  Search,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Upload,
+  Loader2,
+  AlertCircle,
+  ArrowLeft,
+  Image as ImageIcon,
+  Send,
+  Trash2,
+} from 'lucide-react';
+import Navbar from '../components/Navbar';
+import {
+  supabase,
+  PAYMENT_PROOFS_BUCKET,
+  isSupabaseConfigured,
+} from '../lib/supabaseClient';
+import {
+  TOTAL_TEAM_FEE,
+  formatINR,
+  buildPaymentProofFilename,
+  computeMemberDuesSummary,
+} from '../constants/teamOptions';
+
+function InstallmentCard({
+  item,
+  rollNumber,
+  accessCode,
+  onSubmitted,
+}) {
+  const [transactionId, setTransactionId] = useState(
+    item.status === 'rejected' ? item.record?.transaction_id || '' : ''
+  );
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [cardError, setCardError] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const handleFileChange = (e) => {
+    setCardError('');
+    const selected = e.target.files?.[0];
+    e.target.value = '';
+    if (!selected) return;
+
+    if (!selected.type.startsWith('image/')) {
+      setCardError('Please select a valid image (JPG, PNG, or WebP).');
+      return;
+    }
+    if (selected.size > 10 * 1024 * 1024) {
+      setCardError('Screenshot file size must be under 10 MB.');
+      return;
+    }
+
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setFile(selected);
+    setPreviewUrl(URL.createObjectURL(selected));
+  };
+
+  const handleClearFile = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setFile(null);
+    setPreviewUrl('');
+  };
+
+  const handleSubmitProof = async (e) => {
+    e.preventDefault();
+    setCardError('');
+
+    const trimmedUtr = transactionId.trim();
+    if (!trimmedUtr) {
+      setCardError('Please enter your UPI Transaction ID / UTR number.');
+      return;
+    }
+    if (!file) {
+      setCardError('Please upload your payment screenshot.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const screenshotPath = buildPaymentProofFilename(
+        rollNumber,
+        item.number,
+        file.name
+      );
+
+      const { error: uploadErr } = await supabase.storage
+        .from(PAYMENT_PROOFS_BUCKET)
+        .upload(screenshotPath, file, {
+          contentType: file.type || 'image/jpeg',
+          cacheControl: '3600',
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        const msg = (uploadErr.message || '').toLowerCase();
+        if (
+          String(uploadErr.statusCode) === '404' ||
+          msg.includes('bucket not found')
+        ) {
+          throw new Error(
+            'Storage bucket "payment-proofs" was not found. Contact team admin.'
+          );
+        }
+        throw new Error(`Screenshot upload failed: ${uploadErr.message}`);
+      }
+
+      const { error: rpcErr } = await supabase.rpc('submit_due_payment', {
+        p_roll_number: rollNumber,
+        p_access_code: accessCode,
+        p_installment_number: item.number,
+        p_transaction_id: trimmedUtr,
+        p_screenshot_path: screenshotPath,
+      });
+
+      if (rpcErr) {
+        const code = String(rpcErr.code || '');
+        const msg = (rpcErr.message || '').toLowerCase();
+        if (code === '42501' || msg.includes('passcode')) {
+          throw new Error('Invalid Team Access Passcode.');
+        }
+        if (code === 'P0002' || msg.includes('not found')) {
+          throw new Error('Member record not found. Please re-verify lookup.');
+        }
+        throw new Error(rpcErr.message || 'Failed to submit payment proof.');
+      }
+
+      handleClearFile();
+      await onSubmitted(item.number);
+    } catch (err) {
+      setCardError(err?.message || 'Unable to submit payment proof.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const isVerified = item.status === 'verified';
+  const isPending = item.status === 'pending';
+  const isRejected = item.status === 'rejected';
+
+  return (
+    <div
+      className={`card-editorial flex flex-col justify-between rounded-2xl border-2 p-6 shadow-sm ${
+        isVerified
+          ? 'border-emerald-700 bg-white'
+          : isPending
+            ? 'border-[#171e19] bg-[#f8f9fa]'
+            : 'border-[#171e19]/20 bg-white hover:border-[#171e19]'
+      }`}
+    >
+      <div>
+        {/* Card Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-[#171e19]/10 pb-4">
+          <div>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#171e19]/55">
+              Due 0{item.number}
+            </span>
+            <h3 className="mt-1 font-display text-3xl text-[#171e19]">
+              {item.label}
+            </h3>
+            <p className="mt-1 font-mono text-xl font-bold text-[#171e19]">
+              {formatINR(item.amount)}
+            </p>
+          </div>
+
+          {isVerified && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Verified ✓
+            </span>
+          )}
+          {isPending && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19] bg-[#ffe17c] px-3 py-1 text-xs font-bold text-[#171e19]">
+              <Clock className="h-3.5 w-3.5" />
+              Pending Verification
+            </span>
+          )}
+          {isRejected && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-700 bg-rose-600 px-3 py-1 text-xs font-bold text-white">
+              <XCircle className="h-3.5 w-3.5" />
+              Rejected
+            </span>
+          )}
+          {item.status === 'unpaid' && (
+            <span className="inline-flex items-center rounded-full border border-[#171e19]/20 bg-[#f8f9fa] px-3 py-1 text-xs font-bold text-[#171e19]/65">
+              Not Paid
+            </span>
+          )}
+        </div>
+
+        {/* Verified State */}
+        {isVerified && (
+          <div className="mt-5 space-y-3 rounded-xl border border-emerald-700/20 bg-emerald-50/70 p-4 text-xs">
+            <div>
+              <span className="text-[#171e19]/55">Payment Mode</span>
+              <p className="font-bold text-[#171e19]">
+                {item.record?.payment_mode || 'UPI'}
+              </p>
+            </div>
+            <div>
+              <span className="text-[#171e19]/55">
+                Transaction ID / Reference
+              </span>
+              <p className="break-all font-mono font-bold text-[#171e19]">
+                {item.record?.transaction_id || 'Direct Entry'}
+              </p>
+            </div>
+            {item.record?.admin_notes && (
+              <div>
+                <span className="text-[#171e19]/55">Admin Remark</span>
+                <p className="font-medium text-[#171e19]">
+                  {item.record.admin_notes}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Pending Verification State (Locked) */}
+        {isPending && (
+          <div className="mt-5 space-y-3 rounded-xl border border-[#171e19]/15 bg-white p-4 text-xs">
+            <p className="font-bold text-[#171e19]">
+              Screenshot submitted and awaiting team treasurer verification.
+            </p>
+            <div>
+              <span className="text-[#171e19]/55">Submitted UTR / Ref</span>
+              <p className="break-all font-mono font-bold text-[#171e19]">
+                {item.record?.transaction_id}
+              </p>
+            </div>
+            <p className="text-[11px] font-medium text-[#171e19]/60">
+              Editing is locked while this installment is under review.
+            </p>
+          </div>
+        )}
+
+        {/* Rejected Alert */}
+        {isRejected && (
+          <div className="mt-4 rounded-xl border border-rose-600 bg-rose-50 p-3.5 text-xs text-rose-900">
+            <p className="font-bold">
+              Previous proof was rejected — please upload a corrected screenshot.
+            </p>
+            {item.record?.admin_notes && (
+              <p className="mt-1 font-medium">
+                Admin Note: {item.record.admin_notes}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Upload Form for Not Paid / Rejected */}
+      {(item.status === 'unpaid' || isRejected) && (
+        <form onSubmit={handleSubmitProof} className="mt-5 space-y-4">
+          {cardError && (
+            <div className="flex items-start gap-2 rounded-lg border border-rose-600 bg-rose-50 p-2.5 text-xs font-bold text-rose-900">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+              <span>{cardError}</span>
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor={`utr-${item.number}`}
+              className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#171e19]"
+            >
+              UPI Transaction ID / UTR <span className="text-rose-600">*</span>
+            </label>
+            <input
+              id={`utr-${item.number}`}
+              type="text"
+              value={transactionId}
+              onChange={(e) => {
+                setTransactionId(e.target.value);
+                if (cardError) setCardError('');
+              }}
+              placeholder="e.g., 432198765432"
+              className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2 font-mono text-sm font-bold text-[#171e19] placeholder-[#171e19]/35 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+            />
+          </div>
+
+          <div>
+            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#171e19]">
+              Payment Screenshot <span className="text-rose-600">*</span>
+            </span>
+
+            {previewUrl ? (
+              <div className="relative overflow-hidden rounded-xl border border-[#171e19]/20 bg-[#f8f9fa] p-2">
+                <img
+                  src={previewUrl}
+                  alt={`Due ${item.number} preview`}
+                  className="mx-auto max-h-44 rounded-lg object-contain"
+                />
+                <div className="mt-2 flex items-center justify-between px-1 text-[11px] font-medium text-[#171e19]/70">
+                  <span className="truncate font-mono">{file?.name}</span>
+                  <button
+                    type="button"
+                    onClick={handleClearFile}
+                    className="inline-flex items-center gap-1 font-bold text-rose-600 hover:text-rose-700"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#171e19]/25 bg-[#f8f9fa] px-4 py-5 text-center transition hover:border-[#171e19] hover:bg-white">
+                <ImageIcon className="mb-1.5 h-6 w-6 text-[#171e19]/60" />
+                <span className="text-xs font-bold text-[#171e19]">
+                  Choose Screenshot (JPG / PNG / WebP)
+                </span>
+                <span className="mt-0.5 text-[11px] text-[#171e19]/55">
+                  Max 10 MB · Ensure UTR &amp; amount are visible
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-2.5 font-display text-lg text-[#171e19] shadow-sm transition hover:bg-[#ffd64f] disabled:opacity-60"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                UPLOADING PROOF...
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4" />
+                SUBMIT PAYMENT PROOF
+              </>
+            )}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export default function DuesPage() {
+  const [rollNumber, setRollNumber] = useState('');
+  const [accessCode, setAccessCode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState('');
+
+  const [memberDues, setMemberDues] = useState(null);
+  const [verifiedCredentials, setVerifiedCredentials] = useState(null);
+  const [toastMsg, setToastMsg] = useState('');
+
+  const fetchDuesStatus = async (roll, code) => {
+    const { data, error } = await supabase.rpc('get_member_dues_status', {
+      p_roll_number: roll,
+      p_access_code: code,
+    });
+
+    if (error) {
+      const errCode = String(error.code || '');
+      const errMsg = (error.message || '').toLowerCase();
+      if (errCode === '42501' || errMsg.includes('passcode')) {
+        throw new Error('Invalid Team Access Passcode.');
+      }
+      if (
+        errCode === 'P0002' ||
+        errMsg.includes('not found') ||
+        errMsg.includes('unregistered')
+      ) {
+        throw new Error(
+          'Roll Number not found. Please complete onboarding first.'
+        );
+      }
+      throw new Error(error.message || 'Unable to fetch dues status.');
+    }
+
+    const payload = Array.isArray(data) ? data[0] : data;
+    if (!payload || !payload.member_id) {
+      throw new Error(
+        'Roll Number not found. Please complete onboarding first.'
+      );
+    }
+
+    return payload;
+  };
+
+  const handleLookup = async (e) => {
+    e.preventDefault();
+    setLookupError('');
+    setToastMsg('');
+
+    if (!isSupabaseConfigured) {
+      setLookupError(
+        'Supabase is not configured. Check your .env environment variables.'
+      );
+      return;
+    }
+
+    const cleanRoll = rollNumber.trim().toUpperCase();
+    const cleanCode = accessCode.trim();
+
+    if (!cleanRoll) {
+      setLookupError('Please enter your college Roll Number.');
+      return;
+    }
+    if (!cleanCode) {
+      setLookupError('Please enter your Team Access Passcode.');
+      return;
+    }
+
+    setLookupLoading(true);
+    try {
+      const payload = await fetchDuesStatus(cleanRoll, cleanCode);
+      setMemberDues(payload);
+      setVerifiedCredentials({ roll: cleanRoll, code: cleanCode });
+    } catch (err) {
+      setLookupError(err?.message || 'Lookup failed.');
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  const handleInstallmentSubmitted = async (installmentNumber) => {
+    if (!verifiedCredentials) return;
+    const refreshed = await fetchDuesStatus(
+      verifiedCredentials.roll,
+      verifiedCredentials.code
+    );
+    setMemberDues(refreshed);
+    setToastMsg(
+      `Installment ${installmentNumber} payment proof uploaded and queued for verification.`
+    );
+    setTimeout(() => setToastMsg(''), 6000);
+  };
+
+  const handleSwitchMember = () => {
+    setMemberDues(null);
+    setVerifiedCredentials(null);
+    setToastMsg('');
+    setLookupError('');
+  };
+
+  const summary = memberDues
+    ? computeMemberDuesSummary(memberDues.dues || [])
+    : null;
+  const progressPct = summary
+    ? Math.min(100, Math.round((summary.verifiedTotal / TOTAL_TEAM_FEE) * 100))
+    : 0;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-[#171e19]">
+      <Navbar />
+
+      <main className="bg-grid-light flex-1 px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
+        <div className="mx-auto max-w-5xl">
+          {/* Page Header */}
+          <div className="mb-10 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#171e19]/15 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#171e19]">
+              <span className="h-2 w-2 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
+              Season 2026 Fee Tracker · ₹8,000 Total
+            </div>
+            <h1 className="mt-4 font-display text-5xl text-[#171e19] sm:text-7xl">
+              TEAM DUES &amp;{' '}
+              <span className="relative inline-block px-2">
+                <span
+                  className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
+                  aria-hidden="true"
+                />
+                <span className="relative z-10">PROOFS.</span>
+              </span>
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-[#171e19]/70 sm:text-base">
+              Look up your roll number to check verified installments (₹4,000 + ₹2,000 + ₹2,000) and upload UPI payment screenshots.
+            </p>
+          </div>
+
+          {/* Step A: Member Lookup Card */}
+          {!memberDues ? (
+            <div className="mx-auto max-w-md rounded-2xl border-2 border-[#171e19] bg-white p-6 shadow-2xl sm:p-8">
+              <div className="mb-6 flex items-center gap-3 border-b border-[#171e19]/10 pb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#171e19] text-[#ffe17c]">
+                  <Search className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-2xl text-[#171e19]">
+                    MEMBER LOOKUP
+                  </h2>
+                  <p className="text-xs font-medium text-[#171e19]/60">
+                    Enter your registered Roll Number &amp; Team Passcode
+                  </p>
+                </div>
+              </div>
+
+              {lookupError && (
+                <div
+                  role="alert"
+                  className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-600 bg-rose-50 p-3.5 text-xs font-bold text-rose-900"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{lookupError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleLookup} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="dues-roll-number"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+                  >
+                    Roll Number <span className="text-rose-600">*</span>
+                  </label>
+                  <input
+                    id="dues-roll-number"
+                    type="text"
+                    value={rollNumber}
+                    onChange={(e) => {
+                      setRollNumber(e.target.value.toUpperCase());
+                      if (lookupError) setLookupError('');
+                    }}
+                    placeholder="Enter your roll number"
+                    className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-4 py-2.5 font-mono text-sm font-bold uppercase text-[#171e19] placeholder-[#171e19]/35 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="dues-access-code"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+                  >
+                    Team Access Passcode <span className="text-rose-600">*</span>
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
+                    <input
+                      id="dues-access-code"
+                      type={showPasscode ? 'text' : 'password'}
+                      value={accessCode}
+                      onChange={(e) => {
+                        setAccessCode(e.target.value);
+                        if (lookupError) setLookupError('');
+                      }}
+                      placeholder="Enter team passcode"
+                      autoComplete="off"
+                      className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] py-2.5 pl-10 pr-11 font-mono text-sm font-bold text-[#171e19] placeholder-[#171e19]/35 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasscode((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#171e19]/50 hover:text-[#171e19]"
+                      aria-label={
+                        showPasscode ? 'Hide passcode' : 'Show passcode'
+                      }
+                    >
+                      {showPasscode ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={lookupLoading}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-3 font-display text-xl text-[#171e19] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60"
+                >
+                  {lookupLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      CHECKING RECORDS...
+                    </>
+                  ) : (
+                    <>
+                      <IndianRupee className="h-4 w-4" />
+                      CHECK MY DUES
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          ) : (
+            /* Step B: 3-Installment Dashboard */
+            <div className="space-y-6">
+              {toastMsg && (
+                <div className="flex items-center gap-2.5 rounded-xl border-2 border-[#171e19] bg-[#ffe17c] px-4 py-3 text-xs font-bold text-[#171e19] shadow-md">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{toastMsg}</span>
+                </div>
+              )}
+
+              {/* Member Header + Progress Card */}
+              <div className="rounded-2xl border-2 border-[#171e19] bg-[#171e19] p-6 text-white shadow-xl">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[11px] font-bold text-[#171e19]">
+                        {memberDues.roll_number}
+                      </span>
+                      <span className="rounded border border-[#b7c6c2]/25 px-2.5 py-0.5 text-xs font-bold text-[#b7c6c2]">
+                        {memberDues.subsystem}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 font-display text-4xl text-white">
+                      {memberDues.full_name}
+                    </h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleSwitchMember}
+                    className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Switch Member
+                  </button>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="mt-6 rounded-xl border border-[#b7c6c2]/15 bg-[#272727] p-4">
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-display text-2xl text-[#ffe17c]">
+                      {formatINR(summary.verifiedTotal)} / ₹8,000 VERIFIED
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#b7c6c2]">
+                      Balance Due: {formatINR(summary.balanceDue)} ({progressPct}%)
+                    </span>
+                  </div>
+                  <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#171e19]">
+                    <div
+                      className="h-full rounded-full bg-[#ffe17c] transition-all duration-500"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 3 Installment Cards */}
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {summary.installments.map((item) => (
+                  <InstallmentCard
+                    key={item.number}
+                    item={item}
+                    rollNumber={verifiedCredentials.roll}
+                    accessCode={verifiedCredentials.code}
+                    onSubmitted={handleInstallmentSubmitted}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Minimal Footer */}
+      <footer className="border-t border-[#b7c6c2]/10 bg-[#171e19] px-4 py-8 text-xs text-[#b7c6c2] sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="flex items-baseline gap-1">
+            <span className="font-display text-2xl text-white">
+              GEPARD RACING
+            </span>
+            <span className="inline-block h-2 w-2 rounded-full bg-[#ffe17c]" />
+          </div>
+          <p className="font-medium">
+            Collegiate Go-Kart Team · Roster &amp; Paddock Safety Portal
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
