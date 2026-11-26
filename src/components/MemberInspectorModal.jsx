@@ -13,11 +13,17 @@ import {
   Loader2,
   AlertCircle,
   Trash2,
+  IndianRupee,
+  ZoomIn,
+  Clock,
+  Banknote,
 } from 'lucide-react';
 import {
   supabase,
   TEAM_MEMBERS_TABLE,
+  DUE_PAYMENTS_TABLE,
   PHOTO_BUCKET,
+  PAYMENT_PROOFS_BUCKET,
 } from '../lib/supabaseClient';
 import {
   YEARS_OF_STUDY,
@@ -26,21 +32,350 @@ import {
   TEAM_ROLES,
   TSHIRT_SIZES,
   DRIVER_ROLES,
+  TOTAL_TEAM_FEE,
+  formatINR,
+  computeMemberDuesSummary,
 } from '../constants/teamOptions';
 import { VerificationBadge, BloodGroupBadge } from './StatusBadge';
+
+function DueInstallmentAdminCard({
+  member,
+  item,
+  signedProofUrl,
+  onDuePaymentUpdated,
+  onEnlargeImage,
+  onError,
+}) {
+  const record = item.record;
+  const [noteInput, setNoteInput] = useState(record?.admin_notes || '');
+  const [resolvedUrl, setResolvedUrl] = useState(signedProofUrl || '');
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualMode, setManualMode] = useState('Cash');
+  const [manualRef, setManualRef] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setNoteInput(record?.admin_notes || '');
+    setManualOpen(false);
+  }, [record?.id, record?.admin_notes, item.status]);
+
+  useEffect(() => {
+    let active = true;
+    if (signedProofUrl) {
+      setResolvedUrl(signedProofUrl);
+      return;
+    }
+    if (!record?.screenshot_path) {
+      setResolvedUrl('');
+      return;
+    }
+    supabase.storage
+      .from(PAYMENT_PROOFS_BUCKET)
+      .createSignedUrl(record.screenshot_path, 3600)
+      .then(({ data }) => {
+        if (active && data?.signedUrl) {
+          setResolvedUrl(data.signedUrl);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [signedProofUrl, record?.screenshot_path]);
+
+  const handleStatusChange = async (nextStatus) => {
+    if (!record?.id) return;
+    setBusy(true);
+    onError('');
+    try {
+      const { data, error: updErr } = await supabase
+        .from(DUE_PAYMENTS_TABLE)
+        .update({
+          status: nextStatus,
+          admin_notes: noteInput.trim() || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', record.id)
+        .select()
+        .single();
+
+      if (updErr) throw updErr;
+      onDuePaymentUpdated(
+        data,
+        `${member.full_name} — Due ${item.number} marked ${nextStatus.toUpperCase()}.`
+      );
+    } catch (err) {
+      onError(err?.message || `Failed to update Due ${item.number}.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleManualVerify = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    onError('');
+    try {
+      const refValue =
+        manualRef.trim() ||
+        (manualMode === 'Cash' ? 'CASH-ENTRY' : 'DIRECT-UPI');
+      const payload = {
+        payment_mode: manualMode,
+        transaction_id: refValue,
+        screenshot_path: null,
+        status: 'verified',
+        admin_notes: noteInput.trim() || `Marked verified (${manualMode})`,
+        updated_at: new Date().toISOString(),
+      };
+
+      let result;
+      if (record?.id) {
+        result = await supabase
+          .from(DUE_PAYMENTS_TABLE)
+          .update(payload)
+          .eq('id', record.id)
+          .select()
+          .single();
+      } else {
+        result = await supabase
+          .from(DUE_PAYMENTS_TABLE)
+          .insert([
+            {
+              member_id: member.id,
+              installment_number: item.number,
+              amount: item.amount,
+              ...payload,
+            },
+          ])
+          .select()
+          .single();
+      }
+
+      if (result.error) throw result.error;
+      setManualOpen(false);
+      setManualRef('');
+      onDuePaymentUpdated(
+        result.data,
+        `${member.full_name} — Due ${item.number} manually verified (${manualMode}).`
+      );
+    } catch (err) {
+      onError(err?.message || `Manual entry failed for Due ${item.number}.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#171e19]/55">
+            Due {item.number}
+          </span>
+          <p className="font-display text-xl text-[#171e19]">
+            {item.label} · {formatINR(item.amount)}
+          </p>
+        </div>
+
+        {item.status === 'verified' && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-700 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Verified ✓
+          </span>
+        )}
+        {item.status === 'pending' && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#171e19] bg-[#ffe17c] px-2.5 py-0.5 text-[11px] font-bold text-[#171e19]">
+            <Clock className="h-3.5 w-3.5" />
+            Pending Proof
+          </span>
+        )}
+        {item.status === 'rejected' && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            <XCircle className="h-3.5 w-3.5" />
+            Rejected
+          </span>
+        )}
+        {item.status === 'unpaid' && (
+          <span className="inline-flex items-center rounded-full border border-[#171e19]/20 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#171e19]/60">
+            Unpaid
+          </span>
+        )}
+      </div>
+
+      {/* Existing submission details + screenshot */}
+      {record && (
+        <div className="mt-3 space-y-3 border-t border-[#171e19]/10 pt-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            {resolvedUrl && (
+              <button
+                type="button"
+                onClick={() =>
+                  onEnlargeImage({
+                    url: resolvedUrl,
+                    title: `${member.full_name} — Due ${item.number} (${formatINR(item.amount)})`,
+                  })
+                }
+                className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 border-[#171e19] bg-white"
+                title="Click to enlarge screenshot"
+              >
+                <img
+                  src={resolvedUrl}
+                  alt={`Due ${item.number} proof`}
+                  className="h-full w-full object-cover transition group-hover:scale-105"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-[#171e19]/50 opacity-0 transition group-hover:opacity-100">
+                  <ZoomIn className="h-5 w-5 text-[#ffe17c]" />
+                </span>
+              </button>
+            )}
+
+            <div className="flex-1 space-y-2 text-xs">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <span className="text-[#171e19]/55">Mode</span>
+                  <p className="font-bold text-[#171e19]">
+                    {record.payment_mode || 'UPI'}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[#171e19]/55">UTR / Ref</span>
+                  <p className="break-all font-mono font-bold text-[#171e19]">
+                    {record.transaction_id || '—'}
+                  </p>
+                </div>
+              </div>
+
+              <input
+                type="text"
+                value={noteInput}
+                onChange={(e) => setNoteInput(e.target.value)}
+                placeholder="Admin note (e.g., UTR mismatch / verified)"
+                className="w-full rounded-lg border border-[#171e19]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none focus:border-[#171e19]"
+              />
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {item.status !== 'verified' && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleStatusChange('verified')}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#ffe17c] px-3 py-1 text-[11px] font-bold text-[#171e19] ring-1 ring-[#171e19] hover:bg-[#ffd64f] disabled:opacity-50"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-3 w-3" />
+                    )}
+                    Approve
+                  </button>
+                )}
+                {item.status !== 'rejected' && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleStatusChange('rejected')}
+                    className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    <XCircle className="h-3 w-3" />
+                    Reject
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Manual Cash / Direct Override for Unpaid or Rejected */}
+      {(item.status === 'unpaid' || item.status === 'rejected') && (
+        <div className="mt-3 border-t border-[#171e19]/10 pt-3">
+          {!manualOpen ? (
+            <button
+              type="button"
+              onClick={() => setManualOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19]/25 bg-white px-3 py-1 text-[11px] font-bold text-[#171e19] transition hover:border-[#171e19] hover:bg-[#ffe17c]"
+            >
+              <Banknote className="h-3.5 w-3.5" />
+              Mark Paid Manually (Cash / Direct)
+            </button>
+          ) : (
+            <form
+              onSubmit={handleManualVerify}
+              className="space-y-2.5 rounded-lg border border-[#171e19]/20 bg-white p-3 text-xs"
+            >
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase text-[#171e19]/60">
+                    Payment Mode
+                  </label>
+                  <select
+                    value={manualMode}
+                    onChange={(e) => setManualMode(e.target.value)}
+                    className="w-full rounded border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-bold text-[#171e19]"
+                  >
+                    <option value="Cash">Cash</option>
+                    <option value="Direct UPI">Direct UPI</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase text-[#171e19]/60">
+                    Reference / Receipt (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={manualRef}
+                    onChange={(e) => setManualRef(e.target.value)}
+                    placeholder="e.g., Receipt #14"
+                    className="w-full rounded border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1.5 font-mono text-xs text-[#171e19]"
+                  />
+                </div>
+              </div>
+              <input
+                type="text"
+                value={noteInput}
+                onChange={(e) => setNoteInput(e.target.value)}
+                placeholder="Optional admin remark"
+                className="w-full rounded border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1.5 text-xs text-[#171e19]"
+              />
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setManualOpen(false)}
+                  className="rounded-full border border-[#171e19]/20 px-3 py-1 text-[11px] font-bold text-[#171e19]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#171e19] px-3.5 py-1 text-[11px] font-bold text-[#ffe17c] hover:bg-[#272727] disabled:opacity-50"
+                >
+                  {busy && <Loader2 className="h-3 w-3 animate-spin" />}
+                  Confirm &amp; Mark Verified
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function MemberInspectorModal({
   member,
   photoUrl,
+  paymentProofUrls = {},
   onClose,
   onMemberUpdated,
   onMemberDeleted,
+  onDuePaymentUpdated,
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({});
   const [adminNotes, setAdminNotes] = useState('');
   const [savingAction, setSavingAction] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [enlargedProof, setEnlargedProof] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -172,6 +507,12 @@ export default function MemberInspectorModal({
     setSavingAction('delete');
 
     try {
+      // Remove any child due_payments rows first in case FK does not cascade
+      await supabase
+        .from(DUE_PAYMENTS_TABLE)
+        .delete()
+        .eq('member_id', member.id);
+
       const { error: deleteRowError } = await supabase
         .from(TEAM_MEMBERS_TABLE)
         .delete()
@@ -181,18 +522,30 @@ export default function MemberInspectorModal({
         throw deleteRowError;
       }
 
-      let storageWarning = '';
+      const warnings = [];
       if (member.photo_path) {
         const { error: removeFileError } = await supabase.storage
           .from(PHOTO_BUCKET)
           .remove([member.photo_path]);
         if (removeFileError) {
-          storageWarning = `Photo file cleanup failed: ${removeFileError.message}`;
+          warnings.push(`Photo file cleanup failed: ${removeFileError.message}`);
+        }
+      }
+
+      const proofPaths = (member.duePayments || [])
+        .map((d) => d.screenshot_path)
+        .filter(Boolean);
+      if (proofPaths.length > 0) {
+        const { error: removeProofErr } = await supabase.storage
+          .from(PAYMENT_PROOFS_BUCKET)
+          .remove(proofPaths);
+        if (removeProofErr) {
+          warnings.push(`Proof cleanup failed: ${removeProofErr.message}`);
         }
       }
 
       if (onMemberDeleted) {
-        onMemberDeleted(member, storageWarning);
+        onMemberDeleted(member, warnings.join(' '));
       }
       onClose();
     } catch (err) {
@@ -650,6 +1003,46 @@ export default function MemberInspectorModal({
             )}
           </div>
 
+          {/* Dues & Payment Proofs (₹8,000) */}
+          <div className="rounded-xl border-2 border-[#171e19] bg-white p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#171e19]/10 pb-3">
+              <h4 className="flex items-center gap-2 font-display text-lg text-[#171e19]">
+                <IndianRupee className="h-4 w-4" />
+                DUES &amp; PAYMENT PROOFS (₹8,000)
+              </h4>
+              <span className="rounded-full bg-[#171e19] px-3 py-0.5 font-mono text-xs font-bold text-[#ffe17c]">
+                {formatINR(
+                  (
+                    member.duesSummary ||
+                    computeMemberDuesSummary(member.duePayments || [])
+                  ).verifiedTotal
+                )}{' '}
+                / {formatINR(TOTAL_TEAM_FEE)} Verified
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {(
+                member.duesSummary ||
+                computeMemberDuesSummary(member.duePayments || [])
+              ).installments.map((item) => (
+                <DueInstallmentAdminCard
+                  key={item.number}
+                  member={member}
+                  item={item}
+                  signedProofUrl={
+                    item.record?.screenshot_path
+                      ? paymentProofUrls[item.record.screenshot_path]
+                      : ''
+                  }
+                  onDuePaymentUpdated={onDuePaymentUpdated}
+                  onEnlargeImage={setEnlargedProof}
+                  onError={setError}
+                />
+              ))}
+            </div>
+          </div>
+
           {/* Admin Notes */}
           <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4">
             <label
@@ -779,6 +1172,38 @@ export default function MemberInspectorModal({
           </div>
         </div>
       </div>
+
+      {/* Full-Screen Payment Screenshot Lightbox */}
+      {enlargedProof && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
+          onClick={(e) => {
+            e.stopPropagation();
+            setEnlargedProof(null);
+          }}
+        >
+          <div
+            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border-2 border-[#ffe17c] bg-[#171e19] p-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-2 flex items-center justify-between gap-4 px-1 text-white">
+              <span className="font-display text-xl">{enlargedProof.title}</span>
+              <button
+                type="button"
+                onClick={() => setEnlargedProof(null)}
+                className="rounded-lg bg-[#272727] p-1.5 text-white hover:bg-[#ffe17c] hover:text-[#171e19]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <img
+              src={enlargedProof.url}
+              alt={enlargedProof.title}
+              className="max-h-[78vh] w-auto rounded-lg object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

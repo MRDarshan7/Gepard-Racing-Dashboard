@@ -12,6 +12,9 @@ import {
   SUBSYSTEMS,
   BLOOD_GROUPS,
   VERIFICATION_STATUSES,
+  DUES_FILTER_OPTIONS,
+  TOTAL_TEAM_FEE,
+  formatINR,
 } from '../constants/teamOptions';
 import { VerificationBadge, BloodGroupBadge } from './StatusBadge';
 
@@ -41,6 +44,34 @@ function MemberAvatar({ url, name }) {
   );
 }
 
+function DuesStatusCell({ summary }) {
+  const verifiedTotal = summary?.verifiedTotal || 0;
+  const pendingCount = summary?.pendingCount || 0;
+
+  let badgeCls =
+    'border-[#171e19]/15 bg-[#f8f9fa] text-[#171e19]/65';
+  if (verifiedTotal >= TOTAL_TEAM_FEE) {
+    badgeCls = 'border-emerald-700 bg-emerald-100 text-emerald-900';
+  } else if (verifiedTotal > 0 || pendingCount > 0) {
+    badgeCls = 'border-[#171e19] bg-[#ffe17c] text-[#171e19]';
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span
+        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${badgeCls}`}
+      >
+        {formatINR(verifiedTotal)} / ₹8,000
+      </span>
+      {pendingCount > 0 && (
+        <span className="font-mono text-[10px] font-bold text-[#171e19]">
+          {pendingCount} pending proof{pendingCount > 1 ? 's' : ''}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function MemberTable({
   members,
   signedUrls,
@@ -55,7 +86,8 @@ export default function MemberTable({
       filters.year_of_study ||
       filters.subsystem ||
       filters.blood_group ||
-      filters.verification_status
+      filters.verification_status ||
+      filters.dues_status
   );
 
   const selectCls =
@@ -65,7 +97,7 @@ export default function MemberTable({
     <div className="overflow-hidden rounded-2xl border border-[#171e19]/15 bg-white shadow-sm">
       {/* Search & Filter Controls */}
       <div className="border-b border-[#171e19]/10 bg-[#f8f9fa] p-4 sm:p-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
           <div className="relative lg:col-span-2">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
             <input
@@ -134,6 +166,20 @@ export default function MemberTable({
               </option>
             ))}
           </select>
+
+          <select
+            value={filters.dues_status}
+            onChange={(e) => onFilterChange('dues_status', e.target.value)}
+            aria-label="Filter by Dues Status"
+            className={selectCls}
+          >
+            <option value="">All Dues</option>
+            {DUES_FILTER_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#171e19]/65">
@@ -192,6 +238,7 @@ export default function MemberTable({
                   <th className="px-4 py-3.5">Subsystem &amp; Role</th>
                   <th className="px-4 py-3.5">Blood</th>
                   <th className="px-4 py-3.5">Phone</th>
+                  <th className="px-4 py-3.5">Dues Status</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-4 py-3.5 text-right">Action</th>
                 </tr>
@@ -221,7 +268,7 @@ export default function MemberTable({
                       <div className="font-medium text-[#171e19]">
                         {member.year_of_study}
                       </div>
-                      <div className="max-w-[190px] truncate text-xs text-[#171e19]/60">
+                      <div className="max-w-[160px] truncate text-xs text-[#171e19]/60">
                         {member.department}
                       </div>
                     </td>
@@ -239,6 +286,9 @@ export default function MemberTable({
                     </td>
                     <td className="px-4 py-3 font-mono text-xs font-bold text-[#171e19]">
                       {member.phone_number}
+                    </td>
+                    <td className="px-4 py-3">
+                      <DuesStatusCell summary={member.duesSummary} />
                     </td>
                     <td className="px-4 py-3">
                       <VerificationBadge status={member.verification_status} />
@@ -294,8 +344,11 @@ export default function MemberTable({
                     {member.year_of_study} · {member.department}
                   </p>
 
-                  <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <VerificationBadge status={member.verification_status} />
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <VerificationBadge status={member.verification_status} />
+                      <DuesStatusCell summary={member.duesSummary} />
+                    </div>
                     <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#171e19]/75">
                       <Phone className="h-3 w-3" />
                       {member.phone_number}

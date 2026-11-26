@@ -13,8 +13,11 @@ import {
 import {
   supabase,
   TEAM_MEMBERS_TABLE,
+  DUE_PAYMENTS_TABLE,
   PHOTO_BUCKET,
+  PAYMENT_PROOFS_BUCKET,
 } from '../lib/supabaseClient';
+import { computeMemberDuesSummary } from '../constants/teamOptions';
 import Navbar from '../components/Navbar';
 import AdminLogin from '../components/AdminLogin';
 import StatsBar from '../components/StatsBar';
@@ -31,6 +34,7 @@ const INITIAL_FILTERS = {
   subsystem: '',
   blood_group: '',
   verification_status: '',
+  dues_status: '',
 };
 
 export default function AdminPage() {
@@ -38,7 +42,9 @@ export default function AdminPage() {
   const [authChecking, setAuthChecking] = useState(true);
 
   const [members, setMembers] = useState([]);
+  const [duePayments, setDuePayments] = useState([]);
   const [signedUrls, setSignedUrls] = useState({});
+  const [paymentProofUrls, setPaymentProofUrls] = useState({});
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [fetchError, setFetchError] = useState('');
 
@@ -77,16 +83,13 @@ export default function AdminPage() {
     setTimeout(() => setToast(null), 5000);
   };
 
-  const loadSignedUrls = useCallback(async (rows) => {
-    const paths = rows.map((r) => r.photo_path).filter(Boolean);
-    if (paths.length === 0) {
-      setSignedUrls({});
-      return;
-    }
+  const loadBucketSignedUrls = useCallback(async (bucketName, paths) => {
+    const uniquePaths = [...new Set(paths.filter(Boolean))];
+    if (uniquePaths.length === 0) return {};
 
     const { data, error } = await supabase.storage
-      .from(PHOTO_BUCKET)
-      .createSignedUrls(paths, 3600);
+      .from(bucketName)
+      .createSignedUrls(uniquePaths, 3600);
 
     if (!error && Array.isArray(data)) {
       const urlMap = {};
@@ -95,41 +98,63 @@ export default function AdminPage() {
           urlMap[item.path] = item.signedUrl;
         }
       });
-      setSignedUrls(urlMap);
-      return;
+      return urlMap;
     }
 
     const entries = await Promise.all(
-      paths.map(async (p) => {
+      uniquePaths.map(async (p) => {
         const res = await supabase.storage
-          .from(PHOTO_BUCKET)
+          .from(bucketName)
           .createSignedUrl(p, 3600);
         return [p, res.data?.signedUrl || null];
       })
     );
-    setSignedUrls(Object.fromEntries(entries.filter(([, url]) => Boolean(url))));
+    return Object.fromEntries(entries.filter(([, url]) => Boolean(url)));
   }, []);
 
   const fetchMembers = useCallback(async () => {
     setLoadingMembers(true);
     setFetchError('');
     try {
-      const { data, error } = await supabase
-        .from(TEAM_MEMBERS_TABLE)
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [membersRes, duesRes] = await Promise.all([
+        supabase
+          .from(TEAM_MEMBERS_TABLE)
+          .select('*')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from(DUE_PAYMENTS_TABLE)
+          .select('*')
+          .order('created_at', { ascending: false }),
+      ]);
 
-      if (error) throw error;
+      if (membersRes.error) throw membersRes.error;
+      if (duesRes.error) throw duesRes.error;
 
-      const rows = data || [];
-      setMembers(rows);
-      await loadSignedUrls(rows);
+      const memberRows = membersRes.data || [];
+      const dueRows = duesRes.data || [];
+
+      setMembers(memberRows);
+      setDuePayments(dueRows);
+
+      const [photoMap, proofMap] = await Promise.all([
+        loadBucketSignedUrls(
+          PHOTO_BUCKET,
+          memberRows.map((r) => r.photo_path)
+        ),
+        loadBucketSignedUrls(
+          PAYMENT_PROOFS_BUCKET,
+          dueRows.map((d) => d.screenshot_path)
+        ),
+      ]);
+
+      setSignedUrls(photoMap);
+      setPaymentProofUrls(proofMap);
     } catch (err) {
       setFetchError(err?.message || 'Failed to load team members.');
     } finally {
       setLoadingMembers(false);
     }
-  }, [loadSignedUrls]);
+  }, [loadBucketSignedUrls]);
 
   useEffect(() => {
     if (session) {
@@ -137,9 +162,32 @@ export default function AdminPage() {
     }
   }, [session, fetchMembers]);
 
+  const membersWithDues = useMemo(() => {
+    const duesByMember = {};
+    duePayments.forEach((d) => {
+      if (!duesByMember[d.member_id]) {
+        duesByMember[d.member_id] = [];
+      }
+      duesByMember[d.member_id].push(d);
+    });
+
+    return members.map((m) => {
+      const memberDues = duesByMember[m.id] || [];
+      const duesSummary = computeMemberDuesSummary(memberDues);
+      return {
+        ...m,
+        duePayments: memberDues,
+        duesSummary,
+        verifiedTotal: duesSummary.verifiedTotal,
+        pendingCount: duesSummary.pendingCount,
+        balanceDue: duesSummary.balanceDue,
+      };
+    });
+  }, [members, duePayments]);
+
   const filteredMembers = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
-    return members.filter((m) => {
+    return membersWithDues.filter((m) => {
       if (query) {
         const nameMatch = (m.full_name || '').toLowerCase().includes(query);
         const rollMatch = (m.roll_number || '').toLowerCase().includes(query);
@@ -160,21 +208,27 @@ export default function AdminPage() {
       ) {
         return false;
       }
+      if (
+        filters.dues_status &&
+        m.duesSummary?.duesCategory !== filters.dues_status
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [members, filters]);
+  }, [membersWithDues, filters]);
 
   const verifiedMembers = useMemo(
-    () => members.filter((m) => m.verification_status === 'verified'),
-    [members]
+    () => membersWithDues.filter((m) => m.verification_status === 'verified'),
+    [membersWithDues]
   );
 
   const exportTargetMembers =
     exportScope === 'verified' ? verifiedMembers : filteredMembers;
 
   const selectedMember = useMemo(
-    () => members.find((m) => m.id === selectedMemberId) || null,
-    [members, selectedMemberId]
+    () => membersWithDues.find((m) => m.id === selectedMemberId) || null,
+    [membersWithDues, selectedMemberId]
   );
 
   const handleFilterChange = (key, value) => {
@@ -193,6 +247,9 @@ export default function AdminPage() {
 
   const handleMemberDeleted = (deletedRow, storageWarning = '') => {
     setMembers((prev) => prev.filter((m) => m.id !== deletedRow.id));
+    setDuePayments((prev) =>
+      prev.filter((d) => d.member_id !== deletedRow.id)
+    );
     setSelectedMemberId(null);
     if (storageWarning) {
       showToast(
@@ -205,6 +262,25 @@ export default function AdminPage() {
         `Deleted ${deletedRow.full_name} (${deletedRow.roll_number}) and passport photo.`
       );
     }
+  };
+
+  const handleDuePaymentUpdated = (updatedDue, message) => {
+    setDuePayments((prev) => {
+      const idx = prev.findIndex(
+        (d) =>
+          d.id === updatedDue.id ||
+          (d.member_id === updatedDue.member_id &&
+            Number(d.installment_number) ===
+              Number(updatedDue.installment_number))
+      );
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = updatedDue;
+        return next;
+      }
+      return [updatedDue, ...prev];
+    });
+    showToast('success', message || 'Dues installment updated.');
   };
 
   const handleExportExcel = () => {
@@ -417,7 +493,7 @@ export default function AdminPage() {
         )}
 
         {/* Summary Stats Bar */}
-        <StatsBar members={members} />
+        <StatsBar members={membersWithDues} />
 
         {/* Search & Multi-Filter Table */}
         <MemberTable
@@ -435,9 +511,11 @@ export default function AdminPage() {
       <MemberInspectorModal
         member={selectedMember}
         photoUrl={selectedMember ? signedUrls[selectedMember.photo_path] : null}
+        paymentProofUrls={paymentProofUrls}
         onClose={() => setSelectedMemberId(null)}
         onMemberUpdated={handleMemberUpdated}
         onMemberDeleted={handleMemberDeleted}
+        onDuePaymentUpdated={handleDuePaymentUpdated}
       />
     </div>
   );
