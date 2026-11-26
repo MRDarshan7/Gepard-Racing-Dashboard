@@ -13,18 +13,9 @@ import {
   Loader2,
   RotateCcw,
   ShieldAlert,
-  X,
-  CheckCircle,
-  Star,
   ArrowRight,
-  FileSpreadsheet,
-  FolderArchive,
-  Printer,
-  Lock,
-  HeartPulse,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
-import AbstractUiMockup from '../components/AbstractUiMockup';
 import PassportPhotoCropper from '../components/PassportPhotoCropper';
 import { VerificationBadge, BloodGroupBadge } from '../components/StatusBadge';
 import {
@@ -117,9 +108,6 @@ const inputError =
 export default function OnboardingPage() {
   const registerSectionRef = useRef(null);
 
-  const [heroRollInput, setHeroRollInput] = useState('');
-  const [ctaRollInput, setCtaRollInput] = useState('');
-
   const [form, setForm] = useState(INITIAL_FORM);
   const [showPasscode, setShowPasscode] = useState(false);
   const [errors, setErrors] = useState({});
@@ -140,13 +128,7 @@ export default function OnboardingPage() {
 
   const isDriverRole = DRIVER_ROLES.includes(form.team_role);
 
-  const jumpToRegister = (prefillRoll = '') => {
-    if (prefillRoll.trim()) {
-      setForm((prev) => ({
-        ...prev,
-        roll_number: prefillRoll.trim().toUpperCase(),
-      }));
-    }
+  const jumpToRegister = () => {
     registerSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -393,12 +375,12 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-white text-[#171e19]">
       <Navbar />
 
-      {/* 1. HERO SECTION */}
+      {/* 1. FOCUSED HERO SECTION */}
       <section
         id="hero"
         className="bg-grid-light border-b border-[#171e19]/10 px-4 pb-20 pt-32 sm:px-6 sm:pt-36"
       >
-        <div className="mx-auto max-w-6xl text-center">
+        <div className="mx-auto max-w-4xl text-center">
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[#171e19]/15 bg-[#f8f9fa] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#171e19]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
             Season 2026 Crew &amp; Driver Onboarding
@@ -416,447 +398,23 @@ export default function OnboardingPage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-base font-medium text-[#171e19]/70 sm:text-lg">
-            One zero-friction portal for Gepard Racing members to verify credentials, crop competition-grade 3.5:4.5 passport photos, and lock pit-box safety clearance.
+            Verify your team passcode, crop your 3.5:4.5 passport photo, and submit your pit-box safety clearance in under two minutes.
           </p>
 
-          {/* Hero Waitlist-style Quick Jump Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              jumpToRegister(heroRollInput);
-            }}
-            className="mx-auto mt-9 flex max-w-xl flex-col items-stretch justify-center gap-3 sm:flex-row"
-          >
-            <input
-              type="text"
-              value={heroRollInput}
-              onChange={(e) => setHeroRollInput(e.target.value.toUpperCase())}
-              placeholder="ENTER ROLL NO. (E.G. 22ME041)"
-              aria-label="Enter Roll Number to start onboarding"
-              className="flex-1 rounded-lg border border-[#171e19]/20 bg-white px-6 py-3.5 font-mono text-sm font-bold uppercase text-[#171e19] placeholder-[#171e19]/40 outline-none transition focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]"
-            />
+          <div className="mt-9 flex justify-center">
             <button
-              type="submit"
-              className="card-editorial inline-flex items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-8 py-3.5 font-display text-xl text-[#171e19] shadow-md hover:-translate-y-0.5 hover:shadow-xl"
+              type="button"
+              onClick={jumpToRegister}
+              className="card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#171e19] bg-[#ffe17c] px-10 py-4 font-display text-2xl text-[#171e19] shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
             >
               START ONBOARDING
-              <ArrowRight className="h-5 w-5" />
+              <ArrowRight className="h-6 w-6" />
             </button>
-          </form>
-
-          {/* Abstract UI Mockup */}
-          <AbstractUiMockup />
-        </div>
-      </section>
-
-      {/* 2. PROBLEM-SOLUTION CONTRAST SECTION */}
-      <section className="grid w-full grid-cols-1 border-b border-[#b7c6c2]/10 lg:grid-cols-2">
-        {/* Left Half: THE OLD WAY */}
-        <div className="flex flex-col items-start justify-start bg-[#171e19] px-6 py-16 text-white sm:px-12 lg:px-16 lg:py-24">
-          <span className="rounded-full border border-[#b7c6c2]/20 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#b7c6c2]">
-            Legacy Chaos
-          </span>
-          <h2 className="mt-4 font-display text-5xl text-white sm:text-6xl">
-            THE OLD WAY
-          </h2>
-          <p className="mt-3 max-w-md text-sm font-medium text-[#b7c6c2]">
-            Before technical scrutineering, team captains wasted days chasing members across chats and broken spreadsheets.
-          </p>
-
-          <ul className="mt-8 space-y-4">
-            {[
-              'Scattered Google Forms and WhatsApp image compression ruining ID photos.',
-              'Wrong aspect-ratio selfies rejected by competition organizers.',
-              'Missing blood groups and emergency numbers during trackside testing.',
-              'Hours wasted manually renaming JPGs before competition submission.',
-            ].map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-3 text-base font-medium text-[#b7c6c2]"
-              >
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-400">
-                  <X className="h-4 w-4 stroke-[2.5]" />
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Right Half: THE GEPARD WAY */}
-        <div className="flex flex-col items-start justify-start border-t-4 border-[#ffe17c] bg-[#272727] px-6 py-16 text-white sm:px-12 lg:border-l-4 lg:border-t-0 lg:px-16 lg:py-24">
-          <span className="rounded-full bg-[#ffe17c] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#171e19]">
-            Built For Competition
-          </span>
-          <h2 className="mt-4 font-display text-5xl text-white sm:text-6xl">
-            THE GEPARD WAY
-          </h2>
-          <p className="mt-3 max-w-md text-sm font-medium text-white/75">
-            Every crew member, lead, and driver submits verified records once — ready for paddock passes and pit-box emergencies.
-          </p>
-
-          <ul className="mt-8 space-y-4">
-            {[
-              'Passcode-gated Supabase onboarding blocking duplicate Roll Numbers.',
-              'Interactive 3.5:4.5 HTML5 Canvas cropper exporting crisp < 300 KB JPEGs.',
-              'Instant Admin inspection drawer with one-click Approve or Flag review.',
-              'One-click .xlsx roster, .zip photo archive, and printable Pit-Box Sheet.',
-            ].map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-3 text-base font-medium text-white"
-              >
-                <CheckCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#ffe17c]" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* 3. BENTO FEATURE GRID */}
-      <section
-        id="features"
-        className="border-b border-[#171e19]/10 bg-white px-4 py-20 sm:px-6 sm:py-24"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#171e19]/60">
-                Paddock Architecture
-              </span>
-              <h2 className="mt-2 font-display text-5xl text-[#171e19] sm:text-6xl">
-                ENGINEERED FOR{' '}
-                <span className="relative inline-block px-1.5">
-                  <span
-                    className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
-                    aria-hidden="true"
-                  />
-                  <span className="relative z-10">SCRUTINEERING</span>
-                </span>
-              </h2>
-            </div>
-            <p className="max-w-md text-sm font-medium text-[#171e19]/70">
-              Four core modules connecting student onboarding directly to team admin exports without third-party clutter.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 lg:auto-rows-[400px] lg:grid-cols-3">
-            {/* Feature 1 (Span 2, #f8f9fa) */}
-            <div className="card-editorial flex flex-col justify-between rounded-2xl border border-[#171e19]/10 bg-[#f8f9fa] p-7 hover:-translate-y-1 hover:shadow-xl lg:col-span-2">
-              <div>
-                <span className="rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[11px] font-bold text-[#171e19]">
-                  01 / CLIENT-SIDE CANVAS
-                </span>
-                <h3 className="mt-3 font-display text-3xl text-[#171e19]">
-                  3.5 : 4.5 PASSPORT PHOTO STUDIO
-                </h3>
-                <p className="mt-2 max-w-xl text-sm font-medium text-[#171e19]/70">
-                  Pan, zoom (1x–3x), and frame inside a live head-and-shoulders SVG overlay. Exports exact 420×540 px JPEGs under 300 KB before upload.
-                </p>
-              </div>
-
-              {/* Abstract UI inside Card 1 */}
-              <div className="mt-6 grid grid-cols-3 gap-3 rounded-xl border border-[#171e19]/10 bg-white p-4">
-                <div className="flex items-center justify-center rounded-lg border border-dashed border-[#171e19]/30 bg-[#f8f9fa] p-4">
-                  <div className="h-20 w-16 animate-pulse rounded border-2 border-[#171e19] bg-[#ffe17c]/40" />
-                </div>
-                <div className="col-span-2 flex flex-col justify-center space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span>OUTPUT RESOLUTION</span>
-                    <span className="font-mono text-[#171e19]">420 × 540 PX</span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#171e19]/10">
-                    <div className="h-full w-4/5 rounded-full bg-[#171e19]" />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] font-medium text-[#171e19]/60">
-                    <span>JPEG QUALITY: 0.85</span>
-                    <span>SIZE GUARD: &lt; 300 KB</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Feature 2 (#171e19 dark contrast) */}
-            <div className="card-editorial flex flex-col justify-between rounded-2xl border border-[#b7c6c2]/10 bg-[#171e19] p-7 text-white hover:-translate-y-1 hover:shadow-xl">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[11px] font-bold text-[#171e19]">
-                  <Lock className="h-3 w-3" />
-                  02 / RLS GUARDED
-                </span>
-                <h3 className="mt-3 font-display text-3xl text-white">
-                  PASSCODE &amp; BUCKET SECURITY
-                </h3>
-                <p className="mt-2 text-sm font-medium text-[#b7c6c2]">
-                  Private photo storage and Postgres row-level policies enforce valid team passcodes and unique Roll Numbers.
-                </p>
-              </div>
-
-              {/* Code snippet in dark bg */}
-              <div className="mt-5 rounded-xl border border-[#b7c6c2]/15 bg-[#272727] p-4 font-mono text-xs text-[#b7c6c2]">
-                <p className="text-[#ffe17c]">// Supabase RLS &amp; Constraints</p>
-                <p className="mt-1">code: 42501 → Invalid Passcode</p>
-                <p>code: 23505 → Roll No Registered</p>
-                <p className="mt-1 text-white">bucket: member-photos (private)</p>
-              </div>
-            </div>
-
-            {/* Feature 3 (#171e19 dark contrast) */}
-            <div className="card-editorial flex flex-col justify-between rounded-2xl border border-[#b7c6c2]/10 bg-[#171e19] p-7 text-white hover:-translate-y-1 hover:shadow-xl">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[11px] font-bold text-[#171e19]">
-                  <HeartPulse className="h-3 w-3" />
-                  03 / PIT-BOX READY
-                </span>
-                <h3 className="mt-3 font-display text-3xl text-white">
-                  TRACKSIDE MEDICAL ROSTER
-                </h3>
-                <p className="mt-2 text-sm font-medium text-[#b7c6c2]">
-                  Blood groups, allergies, and guardian contacts verified upfront for instant pit-box printing.
-                </p>
-              </div>
-
-              {/* Avatar stack & blood badges */}
-              <div className="mt-5 flex items-center justify-between rounded-xl border border-[#b7c6c2]/15 bg-[#272727] p-4">
-                <div className="flex -space-x-2.5">
-                  {['AP', 'RK', 'MS', 'VD'].map((init) => (
-                    <div
-                      key={init}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#171e19] bg-[#ffe17c] font-display text-sm text-[#171e19]"
-                    >
-                      {init}
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-1.5 font-mono text-xs font-bold">
-                  <span className="rounded bg-[#171e19] px-2 py-1 text-[#ffe17c]">
-                    O+
-                  </span>
-                  <span className="rounded bg-[#171e19] px-2 py-1 text-white">
-                    AB+
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Feature 4 (Span 2, #f8f9fa) */}
-            <div className="card-editorial flex flex-col justify-between rounded-2xl border border-[#171e19]/10 bg-[#f8f9fa] p-7 hover:-translate-y-1 hover:shadow-xl lg:col-span-2">
-              <div>
-                <span className="rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[11px] font-bold text-[#171e19]">
-                  04 / ADMIN EXPORTS
-                </span>
-                <h3 className="mt-3 font-display text-3xl text-[#171e19]">
-                  COMPETITION EXPORT TOOLBAR
-                </h3>
-                <p className="mt-2 max-w-xl text-sm font-medium text-[#171e19]/70">
-                  Export verified or filtered team rosters to Excel, bundle signed passport JPEGs into a cleanly named ZIP archive, or print the Trackside Emergency Sheet.
-                </p>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="flex items-center gap-3 rounded-xl border border-[#171e19]/10 bg-white p-3.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#171e19] text-[#ffe17c]">
-                    <FileSpreadsheet className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-display text-lg text-[#171e19]">.XLSX</p>
-                    <p className="text-[11px] font-medium text-[#171e19]/60">
-                      Clean Roster Sheet
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 rounded-xl border border-[#171e19]/10 bg-white p-3.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#171e19] text-[#ffe17c]">
-                    <FolderArchive className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-display text-lg text-[#171e19]">.ZIP</p>
-                    <p className="text-[11px] font-medium text-[#171e19]/60">
-                      RollNo_Name.jpg
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 rounded-xl border border-[#171e19]/10 bg-white p-3.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#ffe17c] text-[#171e19] ring-1 ring-[#171e19]">
-                    <Printer className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-display text-lg text-[#171e19]">PRINT</p>
-                    <p className="text-[11px] font-medium text-[#171e19]/60">
-                      Pit-Box Medical PDF
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. HOW IT WORKS (1:2 ratio, sticky Anton title + 8xl yellow numerals) */}
-      <section
-        id="process"
-        className="bg-grid-dark border-b border-[#b7c6c2]/10 px-4 py-24 text-white sm:px-6"
-      >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12">
-          {/* Left 1/3 Sticky Title */}
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-28">
-              <span className="rounded-full bg-[#ffe17c] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#171e19]">
-                Onboarding Workflow
-              </span>
-              <h2 className="mt-5 font-display text-6xl text-white sm:text-7xl">
-                THREE STEPS TO THE GRID.
-              </h2>
-              <p className="mt-4 text-sm font-medium text-[#b7c6c2]">
-                Under two minutes from passcode entry to verified pit-lane credential.
-              </p>
-            </div>
-          </div>
-
-          {/* Right 2/3 Vertical Stack */}
-          <div className="space-y-6 lg:col-span-8">
-            {[
-              {
-                num: '01',
-                title: 'UNLOCK WITH TEAM PASSCODE',
-                desc: 'Enter the season passcode shared by your Team Captain, fill in your university roll number, subsystem, driver licenses, and distinct parent emergency phone.',
-              },
-              {
-                num: '02',
-                title: 'CROP YOUR PASSPORT PHOTO',
-                desc: 'Upload any clear portrait and align it inside our 3.5:4.5 interactive studio. Drag, zoom, and export an instant 420×540 JPEG under 300 KB.',
-              },
-              {
-                num: '03',
-                title: 'GET VERIFIED FOR RACE DAY',
-                desc: 'Subsystem leads inspect your record in the Admin Command Center, approve your status, and export competition-ready spreadsheets and pit-box medical sheets.',
-              },
-            ].map((step) => (
-              <div
-                key={step.num}
-                className="group card-editorial flex flex-col gap-4 rounded-2xl border border-[#b7c6c2]/10 bg-[#272727]/80 p-7 hover:border-[#ffe17c]/50 sm:flex-row sm:items-center sm:gap-8"
-              >
-                <span className="font-display text-8xl text-[#ffe17c]/20 transition-colors duration-300 group-hover:text-[#ffe17c]">
-                  {step.num}
-                </span>
-                <div>
-                  <h3 className="font-display text-3xl text-white">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm font-medium leading-relaxed text-[#b7c6c2]">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. TESTIMONIAL HIGH-CONTRAST CARDS */}
-      <section className="border-b border-[#171e19]/10 bg-white px-4 py-24 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-14 text-center">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#171e19]/60">
-              Paddock Feedback
-            </span>
-            <h2 className="mt-2 font-display text-5xl text-[#171e19] sm:text-6xl">
-              TRUSTED BY THE CREW
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
-            {/* Left Card (Light) */}
-            <div className="card-editorial rounded-2xl border border-[#171e19]/10 bg-white p-7 shadow-sm hover:shadow-xl">
-              <div className="flex gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-5 w-5 fill-[#ffe17c] text-[#171e19]"
-                  />
-                ))}
-              </div>
-              <p className="mt-5 text-lg font-medium leading-relaxed text-[#171e19]">
-                &ldquo;We cleared technical registration documentation in a single evening instead of chasing 30 students on WhatsApp.&rdquo;
-              </p>
-              <div className="mt-7 flex items-center gap-3.5 border-t border-[#171e19]/10 pt-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#171e19]/10 font-display text-lg text-[#171e19] grayscale">
-                  RS
-                </div>
-                <div>
-                  <p className="font-display text-lg text-[#171e19]">
-                    ROHAN SHARMA
-                  </p>
-                  <p className="text-xs font-medium text-[#171e19]/60">
-                    Team Captain · Chassis Lead
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Center Card (Dark, 4px/16px vertical offset) */}
-            <div className="card-editorial rounded-2xl border border-[#171e19] bg-[#171e19] p-7 text-white shadow-2xl lg:translate-y-4">
-              <div className="flex gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-5 w-5 fill-[#ffe17c] text-[#ffe17c]"
-                  />
-                ))}
-              </div>
-              <p className="mt-5 text-lg font-medium leading-relaxed text-white">
-                &ldquo;Having every driver&apos;s license, blood group, and parent emergency contact on one printable pit-box sheet is a massive safety win.&rdquo;
-              </p>
-              <div className="mt-7 flex items-center gap-3.5 border-t border-[#b7c6c2]/15 pt-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#b7c6c2]/20 font-display text-lg text-white grayscale">
-                  AK
-                </div>
-                <div>
-                  <p className="font-display text-lg text-white">
-                    ANANYA KULKARNI
-                  </p>
-                  <p className="text-xs font-medium text-[#b7c6c2]">
-                    Lead Driver · Powertrain
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Card (Light) */}
-            <div className="card-editorial rounded-2xl border border-[#171e19]/10 bg-white p-7 shadow-sm hover:shadow-xl">
-              <div className="flex gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-5 w-5 fill-[#ffe17c] text-[#171e19]"
-                  />
-                ))}
-              </div>
-              <p className="mt-5 text-lg font-medium leading-relaxed text-[#171e19]">
-                &ldquo;The built-in 3.5:4.5 cropper and bulk ZIP export saved hours of manual Photoshop resizing before submission.&rdquo;
-              </p>
-              <div className="mt-7 flex items-center gap-3.5 border-t border-[#171e19]/10 pt-5">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#171e19]/10 font-display text-lg text-[#171e19] grayscale">
-                  DM
-                </div>
-                <div>
-                  <p className="font-display text-lg text-[#171e19]">
-                    DEV MEHTA
-                  </p>
-                  <p className="text-xs font-medium text-[#171e19]/60">
-                    Management &amp; Sponsorship
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. LIVE REGISTRATION FORM SECTION */}
+      {/* 2. LIVE REGISTRATION FORM SECTION */}
       <section
         id="register"
         ref={registerSectionRef}
@@ -1571,54 +1129,6 @@ export default function OnboardingPage() {
               </form>
             </>
           )}
-        </div>
-      </section>
-
-      {/* 7. FINAL CTA SECTION (bg-#ffe17c + 10% decorative Anton overlays) */}
-      <section className="relative overflow-hidden bg-[#ffe17c] px-4 py-24 text-[#171e19] sm:px-6 sm:py-28">
-        {/* Background decorative massive Anton text overlays at 10% opacity */}
-        <div
-          className="pointer-events-none absolute inset-0 flex select-none flex-col items-center justify-center overflow-hidden opacity-10"
-          aria-hidden="true"
-        >
-          <span className="whitespace-nowrap font-display text-[10rem] leading-[0.8] sm:text-[15rem]">
-            GEPARD RACING
-          </span>
-          <span className="whitespace-nowrap font-display text-[10rem] leading-[0.8] sm:text-[15rem]">
-            SEASON 2026
-          </span>
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <h2 className="font-display text-6xl text-[#171e19] sm:text-8xl">
-            READY FOR TECH INSPECTION?
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg font-medium text-[#171e19]/80 sm:text-2xl">
-            Lock in your verified crew credential and trackside safety file in under two minutes.
-          </p>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              jumpToRegister(ctaRollInput);
-            }}
-            className="mx-auto mt-10 flex max-w-xl flex-col items-stretch justify-center gap-3 sm:flex-row"
-          >
-            <input
-              type="text"
-              value={ctaRollInput}
-              onChange={(e) => setCtaRollInput(e.target.value.toUpperCase())}
-              placeholder="ROLL NUMBER (E.G. 22ME041)"
-              aria-label="Enter Roll Number"
-              className="flex-1 rounded-lg border-2 border-[#171e19] bg-white px-6 py-4 font-mono text-sm font-bold uppercase text-[#171e19] placeholder-[#171e19]/45 outline-none"
-            />
-            <button
-              type="submit"
-              className="rounded-lg bg-[#171e19] px-8 py-4 font-display text-2xl text-white shadow-xl transition-transform duration-300 hover:scale-105"
-            >
-              COMPLETE PROFILE
-            </button>
-          </form>
         </div>
       </section>
 
