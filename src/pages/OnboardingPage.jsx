@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   KeyRound,
   User,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   ShieldAlert,
   ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import PassportPhotoCropper from '../components/PassportPhotoCropper';
@@ -106,7 +108,18 @@ const inputError =
   'border-rose-500 focus:border-rose-600 focus:ring-rose-200';
 
 export default function OnboardingPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const registerSectionRef = useRef(null);
+
+  const hasOnboardTrigger = (loc) => {
+    const params = new URLSearchParams(loc.search);
+    return loc.hash === '#onboard' || params.get('onboard') === 'true';
+  };
+
+  const [showOnboardingForm, setShowOnboardingForm] = useState(() =>
+    hasOnboardTrigger(location)
+  );
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [showPasscode, setShowPasscode] = useState(false);
@@ -119,6 +132,18 @@ export default function OnboardingPage() {
   const [submittedRecord, setSubmittedRecord] = useState(null);
 
   useEffect(() => {
+    const triggered = hasOnboardTrigger(location);
+    if (triggered) {
+      setShowOnboardingForm(true);
+      setTimeout(() => {
+        registerSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else if (!submittedRecord) {
+      setShowOnboardingForm(false);
+    }
+  }, [location.search, location.hash, submittedRecord]);
+
+  useEffect(() => {
     return () => {
       if (croppedPreviewUrl && !submittedRecord) {
         URL.revokeObjectURL(croppedPreviewUrl);
@@ -128,8 +153,19 @@ export default function OnboardingPage() {
 
   const isDriverRole = DRIVER_ROLES.includes(form.team_role);
 
-  const jumpToRegister = () => {
-    registerSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const handleStartOnboarding = () => {
+    setShowOnboardingForm(true);
+    if (!hasOnboardTrigger(location)) {
+      navigate('/?onboard=true');
+    } else {
+      registerSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleBackToHero = () => {
+    setShowOnboardingForm(false);
+    navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const updateField = (name, value) => {
@@ -371,75 +407,93 @@ export default function OnboardingPage() {
     setSubmitError('');
   };
 
+  const isFormVisible = showOnboardingForm || Boolean(submittedRecord);
+
   return (
-    <div className="min-h-screen bg-white text-[#171e19]">
+    <div className="flex min-h-screen flex-col bg-white text-[#171e19]">
       <Navbar />
 
-      {/* 1. FOCUSED HERO SECTION */}
-      <section
-        id="hero"
-        className="bg-grid-light border-b border-[#171e19]/10 px-4 pb-20 pt-32 sm:px-6 sm:pt-36"
-      >
-        <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#171e19]/15 bg-[#f8f9fa] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#171e19]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
-            Season 2026 Crew &amp; Driver Onboarding
-          </div>
-
-          <h1 className="mt-7 font-display text-6xl text-[#171e19] sm:text-7xl md:text-8xl lg:text-9xl">
-            BUILT FOR THE{' '}
-            <span className="relative inline-block px-2">
-              <span
-                className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#ffe17c]"
-                aria-hidden="true"
-              />
-              <span className="relative z-10">GRID.</span>
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-xl text-base font-medium text-[#171e19]/70 sm:text-lg">
-            Verify your team passcode, crop your 3.5:4.5 passport photo, and submit your pit-box safety clearance in under two minutes.
-          </p>
-
-          <div className="mt-9 flex justify-center">
-            <button
-              type="button"
-              onClick={jumpToRegister}
-              className="card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#171e19] bg-[#ffe17c] px-10 py-4 font-display text-2xl text-[#171e19] shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
-            >
-              START ONBOARDING
-              <ArrowRight className="h-6 w-6" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. LIVE REGISTRATION FORM SECTION */}
-      <section
-        id="register"
-        ref={registerSectionRef}
-        className="bg-grid-light border-b border-[#171e19]/10 px-4 py-24 sm:px-6"
-      >
-        <div className="mx-auto max-w-3xl">
-          <div className="mb-10 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#171e19]/15 bg-white px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#171e19]">
-              <span className="h-2 w-2 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
-              Official Crew Intake
+      {/* 1. FOCUSED HERO ENTRY SCREEN */}
+      {!isFormVisible && (
+        <main
+          id="hero"
+          className="bg-grid-light flex flex-1 items-center justify-center px-4 pb-20 pt-28 sm:px-6 sm:pt-32"
+        >
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#171e19]/15 bg-[#f8f9fa] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#171e19]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
+              Season 2026 Crew &amp; Driver Onboarding
             </div>
-            <h2 className="mt-4 font-display text-5xl text-[#171e19] sm:text-7xl">
-              MEMBER{' '}
+
+            <h1 className="mt-7 font-display text-6xl text-[#171e19] sm:text-7xl md:text-8xl lg:text-9xl">
+              BUILT FOR THE{' '}
               <span className="relative inline-block px-2">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
+                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#ffe17c]"
                   aria-hidden="true"
                 />
-                <span className="relative z-10">REGISTRATION</span>
+                <span className="relative z-10">GRID.</span>
               </span>
-            </h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-[#171e19]/70">
-              Complete all five sections accurately for competition registration, paddock passes, and trackside medical safety records.
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-xl text-base font-medium text-[#171e19]/70 sm:text-lg">
+              Verify your team passcode, crop your 3.5:4.5 passport photo, and complete your pit-box safety clearance.
             </p>
+
+            <div className="mt-10 flex justify-center">
+              <button
+                type="button"
+                onClick={handleStartOnboarding}
+                className="card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#171e19] bg-[#ffe17c] px-10 py-4 font-display text-2xl text-[#171e19] shadow-lg hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                START ONBOARDING
+                <ArrowRight className="h-6 w-6" />
+              </button>
+            </div>
           </div>
+        </main>
+      )}
+
+      {/* 2. CLICK-TO-REVEAL REGISTRATION FORM SECTION */}
+      {isFormVisible && (
+        <section
+          id="onboard"
+          ref={registerSectionRef}
+          className="bg-grid-light flex-1 px-4 pb-20 pt-28 transition-opacity duration-300 sm:px-6 sm:pt-32"
+        >
+          <div className="mx-auto max-w-3xl">
+            {!submittedRecord && (
+              <div className="mb-6">
+                <button
+                  type="button"
+                  onClick={handleBackToHero}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19]/20 bg-white px-4 py-1.5 text-xs font-bold text-[#171e19] transition hover:border-[#171e19] hover:bg-[#f8f9fa]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back
+                </button>
+              </div>
+            )}
+
+            <div className="mb-10 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#171e19]/15 bg-white px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#171e19]">
+                <span className="h-2 w-2 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
+                Official Crew Intake
+              </div>
+              <h1 className="mt-4 font-display text-5xl text-[#171e19] sm:text-7xl">
+                MEMBER{' '}
+                <span className="relative inline-block px-2">
+                  <span
+                    className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
+                    aria-hidden="true"
+                  />
+                  <span className="relative z-10">REGISTRATION</span>
+                </span>
+              </h1>
+              <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-[#171e19]/70">
+                Complete all five sections accurately for competition registration, paddock passes, and trackside medical safety records.
+              </p>
+            </div>
 
           {submittedRecord ? (
             /* Confirmation Summary Card */
@@ -1129,10 +1183,11 @@ export default function OnboardingPage() {
               </form>
             </>
           )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
-      {/* Footer */}
+      {/* Minimal Footer */}
       <footer className="border-t border-[#b7c6c2]/10 bg-[#171e19] px-4 py-8 text-xs text-[#b7c6c2] sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-baseline gap-1">
