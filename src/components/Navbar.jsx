@@ -21,75 +21,46 @@ export default function Navbar({ rightSlot = null }) {
           />
         </Link>
 
-        {/* Center Nav Links */}
-        <nav className="hidden items-center gap-8 md:flex">
-          {!isAdmin ? (
-            <>
-              <a
-                href="#hero"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Overview
-              </a>
-              <a
-                href="#features"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Features
-              </a>
-              <a
-                href="#process"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Process
-              </a>
-              <a
-                href="#register"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Onboarding Form
-              </a>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/admin"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Roster Dashboard
-              </Link>
-              <Link
-                to="/admin/emergency-print"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Emergency Sheet
-              </Link>
-              <Link
-                to="/"
-                className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-              >
-                Public Onboarding
-              </Link>
-            </>
-          )}
-        </nav>
+        {/* Center Nav Links (Admin only) */}
+        {isAdmin && (
+          <nav className="hidden items-center gap-8 md:flex">
+            <Link
+              to="/admin"
+              className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
+            >
+              Roster Dashboard
+            </Link>
+            <Link
+              to="/admin/emergency-print"
+              className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
+            >
+              Emergency Sheet
+            </Link>
+            <Link
+              to="/?onboard=true"
+              className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
+            >
+              Public Onboarding
+            </Link>
+          </nav>
+        )}
 
-        {/* Right Side: Text Link + Pill CTA */}
-        <div className="flex items-center gap-4 sm:gap-5">
+        {/* Right Side: Minimal Onboard & Admin Login */}
+        <div className="flex items-center gap-3 sm:gap-5">
           {!isAdmin ? (
             <>
               <Link
-                to="/admin"
-                className="text-sm font-medium text-[#171e19]/80 transition hover:text-[#171e19]"
+                to="/?onboard=true"
+                className="rounded-full bg-[#ffe17c] px-5 py-2 text-sm font-bold text-[#171e19] ring-1 ring-[#171e19] transition duration-300 hover:bg-[#ffd64f] sm:px-6"
               >
-                Login
+                Onboard
               </Link>
-              <a
-                href="#register"
-                className="rounded-full bg-[#171e19] px-5 py-2.5 text-sm font-bold text-white transition duration-300 hover:bg-[#272727] hover:shadow-lg sm:px-6"
+              <Link
+                to="/admin"
+                className="rounded-full bg-[#171e19] px-5 py-2 text-sm font-bold text-white transition duration-300 hover:bg-[#272727] hover:shadow-lg sm:px-6"
               >
-                Join Roster
-              </a>
+                Admin Login
+              </Link>
             </>
           ) : (
             <>
@@ -104,7 +75,7 @@ export default function Navbar({ rightSlot = null }) {
                   to="/admin"
                   className="rounded-full bg-[#171e19] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#272727] sm:px-6"
                 >
-                  Admin Portal
+                  Admin Login
                 </Link>
               )}
             </>
