@@ -2,36 +2,58 @@ import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { supabase, PHOTO_BUCKET } from '../lib/supabaseClient';
+import { computeMemberDuesSummary } from '../constants/teamOptions';
+
+function formatDueExportCell(installment) {
+  if (!installment || installment.status === 'unpaid') return 'UNPAID';
+  const statusTag = installment.status.toUpperCase();
+  const mode = installment.record?.payment_mode || 'UPI';
+  const ref = installment.record?.transaction_id;
+  return ref ? `${statusTag} (${mode}: ${ref})` : `${statusTag} (${mode})`;
+}
 
 /**
  * Exports an array of team_members rows into a formatted .xlsx workbook.
  */
 export function exportMembersToExcel(members, scopeLabel = 'Filtered') {
-  const rows = members.map((m, idx) => ({
-    'S.No': idx + 1,
-    'Full Name': m.full_name || '',
-    'Roll Number': m.roll_number || '',
-    'Year of Study': m.year_of_study || '',
-    Department: m.department || '',
-    Subsystem: m.subsystem || '',
-    'Team Role': m.team_role || '',
-    'Blood Group': m.blood_group || '',
-    'Phone Number': m.phone_number || '',
-    'Emergency Contact': m.emergency_contact || '',
-    "Father's Name": m.father_name || '',
-    "Mother's Name": m.mother_name || '',
-    'Permanent Address': m.permanent_address || '',
-    'T-Shirt Size': m.tshirt_size || '',
-    'Driving License No': m.driving_license_no || '',
-    'FMSCI License No': m.fmsci_license_no || '',
-    'Medical Notes / Allergies': m.medical_notes || 'None',
-    'Verification Status': (m.verification_status || 'pending').toUpperCase(),
-    'Admin Notes': m.admin_notes || '',
-    'Photo File': m.photo_path || '',
-    'Registered At': m.created_at
-      ? new Date(m.created_at).toLocaleString('en-IN')
-      : '',
-  }));
+  const rows = members.map((m, idx) => {
+    const duesSummary =
+      m.duesSummary || computeMemberDuesSummary(m.duePayments || []);
+    const due1 = duesSummary.installments.find((i) => i.number === 1);
+    const due2 = duesSummary.installments.find((i) => i.number === 2);
+    const due3 = duesSummary.installments.find((i) => i.number === 3);
+
+    return {
+      'S.No': idx + 1,
+      'Full Name': m.full_name || '',
+      'Roll Number': m.roll_number || '',
+      'Year of Study': m.year_of_study || '',
+      Department: m.department || '',
+      Subsystem: m.subsystem || '',
+      'Team Role': m.team_role || '',
+      'Blood Group': m.blood_group || '',
+      'Phone Number': m.phone_number || '',
+      'Emergency Contact': m.emergency_contact || '',
+      "Father's Name": m.father_name || '',
+      "Mother's Name": m.mother_name || '',
+      'Permanent Address': m.permanent_address || '',
+      'T-Shirt Size': m.tshirt_size || '',
+      'Driving License No': m.driving_license_no || '',
+      'FMSCI License No': m.fmsci_license_no || '',
+      'Medical Notes / Allergies': m.medical_notes || 'None',
+      'Verification Status': (m.verification_status || 'pending').toUpperCase(),
+      'Due 1 (₹4,000)': formatDueExportCell(due1),
+      'Due 2 (₹2,000)': formatDueExportCell(due2),
+      'Due 3 (₹2,000)': formatDueExportCell(due3),
+      'Total Verified Paid (₹)': duesSummary.verifiedTotal,
+      'Balance Due (₹)': duesSummary.balanceDue,
+      'Admin Notes': m.admin_notes || '',
+      'Photo File': m.photo_path || '',
+      'Registered At': m.created_at
+        ? new Date(m.created_at).toLocaleString('en-IN')
+        : '',
+    };
+  });
 
   const worksheet = XLSX.utils.json_to_sheet(rows);
   worksheet['!cols'] = [
@@ -53,6 +75,11 @@ export function exportMembersToExcel(members, scopeLabel = 'Filtered') {
     { wch: 18 }, // FMSCI
     { wch: 26 }, // Medical
     { wch: 16 }, // Status
+    { wch: 24 }, // Due 1
+    { wch: 24 }, // Due 2
+    { wch: 24 }, // Due 3
+    { wch: 20 }, // Total Verified Paid
+    { wch: 16 }, // Balance Due
     { wch: 24 }, // Admin Notes
     { wch: 28 }, // Photo
     { wch: 20 }, // Registered At
