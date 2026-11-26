@@ -20,4 +20,6 @@ export const supabase = createClient(
 );
 
 export const PHOTO_BUCKET = 'member-photos';
+export const PAYMENT_PROOFS_BUCKET = 'payment-proofs';
 export const TEAM_MEMBERS_TABLE = 'team_members';
+export const DUE_PAYMENTS_TABLE = 'due_payments';
