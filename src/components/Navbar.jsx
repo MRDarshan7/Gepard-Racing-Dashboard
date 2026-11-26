@@ -3,37 +3,42 @@ import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 
+const LOGO_CANDIDATES = ['/gepard-logo.jpg', '/gepard-logo.png'];
+
 export default function Navbar({ rightSlot = null }) {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
-  const [logoFailed, setLogoFailed] = useState(false);
+  const [logoIndex, setLogoIndex] = useState(0);
+
+  const showImageLogo = logoIndex < LOGO_CANDIDATES.length;
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        {/* Left: Optional PNG Logo + Dual-Tone Wordmark + ADMIN pill */}
+        {/* Left: Cropped Logo (with fallback dual-tone wordmark) + ADMIN pill */}
         <div className="flex items-center gap-3">
           <Link to="/" className="group flex items-center gap-2.5">
-            {!logoFailed && (
+            {showImageLogo ? (
               <img
-                src="/gepard-logo.png"
+                src={LOGO_CANDIDATES[logoIndex]}
                 alt="Gepard Racing"
-                onError={() => setLogoFailed(true)}
-                className="h-8 w-auto object-contain"
+                onError={() => setLogoIndex((idx) => idx + 1)}
+                className="h-10 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02]"
               />
-            )}
-            <span className="flex items-baseline gap-1 font-display text-2xl uppercase tracking-normal transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
-              <span>
-                <span className="text-[#111111]">G</span>
-                <span className="text-[#E63214]">EPARD</span>{' '}
-                <span className="text-[#111111]">R</span>
-                <span className="text-[#E63214]">ACING</span>
+            ) : (
+              <span className="flex items-baseline gap-1 font-display text-2xl uppercase tracking-normal transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
+                <span>
+                  <span className="text-[#111111]">G</span>
+                  <span className="text-[#E63214]">EPARD</span>{' '}
+                  <span className="text-[#111111]">R</span>
+                  <span className="text-[#E63214]">ACING</span>
+                </span>
+                <span
+                  className="inline-block h-2 w-2 rounded-full bg-[#E63214]"
+                  aria-hidden="true"
+                />
               </span>
-              <span
-                className="inline-block h-2 w-2 rounded-full bg-[#E63214]"
-                aria-hidden="true"
-              />
-            </span>
+            )}
           </Link>
 
           {isAdmin && (
