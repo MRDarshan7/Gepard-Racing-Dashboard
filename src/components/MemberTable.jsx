@@ -97,12 +97,12 @@ export default function MemberTable({
   );
 
   const selectCls =
-    'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c] sm:text-sm';
+    'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] sm:text-sm';
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
       {/* Progressive Filter Bar */}
-      <div className="border-b border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+      <div className="border-b border-slate-200 bg-[#FAFAFA] p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           {/* Primary Search */}
           <div className="relative flex-1">
@@ -112,7 +112,7 @@ export default function MemberTable({
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
               placeholder="Search by full name or roll number..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#171e19] placeholder-slate-400 outline-none transition focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]"
             />
           </div>
 
@@ -152,14 +152,14 @@ export default function MemberTable({
               onClick={() => setFiltersExpanded((v) => !v)}
               className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                 filtersExpanded || secondaryFilterCount > 0
-                  ? 'border-[#171e19] bg-[#171e19] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  ? 'border-[#111111] bg-[#111111] text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#111111]'
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Filters</span>
               {secondaryFilterCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ffe17c] px-1.5 font-mono text-[11px] font-bold text-[#171e19]">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E63214] px-1.5 font-mono text-[11px] font-bold text-white">
                   {secondaryFilterCount}
                 </span>
               )}
@@ -216,7 +216,7 @@ export default function MemberTable({
               type="button"
               onClick={onResetFilters}
               disabled={!hasActiveFilters}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:text-[#171e19] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <FilterX className="h-3.5 w-3.5" />
               Clear All
@@ -226,14 +226,14 @@ export default function MemberTable({
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
           <span>
-            Showing <strong className="text-[#171e19]">{members.length}</strong>{' '}
+            Showing <strong className="text-[#111111]">{members.length}</strong>{' '}
             {members.length === 1 ? 'member' : 'members'}
           </span>
           {hasActiveFilters && !filtersExpanded && (
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1 font-semibold text-slate-700 underline underline-offset-4 hover:text-[#171e19]"
+              className="inline-flex items-center gap-1 font-semibold text-slate-700 underline underline-offset-4 hover:text-[#111111]"
             >
               <FilterX className="h-3.5 w-3.5" />
               Clear filters
@@ -258,7 +258,7 @@ export default function MemberTable({
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
             <Users className="h-6 w-6" />
           </div>
-          <h3 className="font-display text-2xl text-[#171e19]">
+          <h3 className="font-display text-2xl text-[#111111]">
             NO MATCHING TEAM MEMBERS
           </h3>
           <p className="mt-1 max-w-sm text-xs font-medium text-slate-500">
@@ -297,7 +297,7 @@ export default function MemberTable({
                           name={member.full_name}
                         />
                         <div className="min-w-0">
-                          <div className="font-bold text-[#171e19]">
+                          <div className="font-bold text-[#111111]">
                             {member.full_name}
                           </div>
                           <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500">
@@ -343,7 +343,7 @@ export default function MemberTable({
                           e.stopPropagation();
                           onInspect(member);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#171e19] hover:bg-[#ffe17c] hover:text-[#171e19]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         Inspect
@@ -370,7 +370,7 @@ export default function MemberTable({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="truncate font-bold text-[#171e19]">
+                      <p className="truncate font-bold text-[#111111]">
                         {member.full_name}
                       </p>
                       <p className="font-mono text-xs font-semibold text-slate-600">

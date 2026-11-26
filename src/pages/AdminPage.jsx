@@ -370,8 +370,8 @@ export default function AdminPage() {
 
   if (authChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-grid-light text-[#171e19]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#171e19]" />
+      <div className="flex min-h-screen items-center justify-center bg-grid-light text-[#111111]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#E63214]" />
       </div>
     );
   }
@@ -381,15 +381,15 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-grid-light text-[#171e19]">
+    <div className="min-h-screen bg-grid-light text-[#111111]">
       <Navbar
         rightSlot={
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#171e19] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#272727] sm:px-5 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#262626] sm:px-5 sm:text-sm"
           >
-            <LogOut className="h-3.5 w-3.5 text-[#ffe17c]" />
+            <LogOut className="h-3.5 w-3.5 text-[#E63214]" />
             <span>Sign Out</span>
           </button>
         }
@@ -399,14 +399,14 @@ export default function AdminPage() {
         {/* Compact Page Header & Consolidated Export Toolbar */}
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end">
           <div>
-            <h1 className="font-display text-4xl text-[#171e19] sm:text-5xl">
+            <h1 className="font-display text-4xl text-[#111111] sm:text-5xl">
               ROSTER &amp;{' '}
-              <span className="relative inline-block px-1.5">
+              <span className="relative inline-block px-2">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#ffe17c]"
+                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
-                <span className="relative z-10">VERIFICATION</span>
+                <span className="relative z-10 text-white">VERIFICATION</span>
               </span>
             </h1>
             <p className="mt-1.5 text-xs font-medium text-slate-500">
@@ -425,8 +425,8 @@ export default function AdminPage() {
                 onClick={() => setExportScope('verified')}
                 className={`rounded-md px-3 py-1.5 font-semibold transition ${
                   exportScope === 'verified'
-                    ? 'bg-[#171e19] text-white'
-                    : 'text-slate-600 hover:text-[#171e19]'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-slate-600 hover:text-[#111111]'
                 }`}
               >
                 Verified ({verifiedMembers.length})
@@ -436,8 +436,8 @@ export default function AdminPage() {
                 onClick={() => setExportScope('filtered')}
                 className={`rounded-md px-3 py-1.5 font-semibold transition ${
                   exportScope === 'filtered'
-                    ? 'bg-[#171e19] text-white'
-                    : 'text-slate-600 hover:text-[#171e19]'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-slate-600 hover:text-[#111111]'
                 }`}
               >
                 Filtered ({filteredMembers.length})
@@ -450,7 +450,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={Boolean(zipProgress)}
                 onClick={() => setExportMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-2 text-xs font-bold text-[#171e19] shadow-xs transition hover:bg-[#ffd64f] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#E63214] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#C8270D] active:bg-[#A81F09] disabled:opacity-60"
               >
                 {zipProgress ? (
                   <>
@@ -480,7 +480,7 @@ export default function AdminPage() {
                       setExportMenuOpen(false);
                       handleExportExcel();
                     }}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#171e19]"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#111111]"
                   >
                     <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
                     <div>
@@ -499,7 +499,7 @@ export default function AdminPage() {
                       setExportMenuOpen(false);
                       handleDownloadPhotosZip();
                     }}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#171e19]"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#111111]"
                   >
                     <FolderArchive className="h-4 w-4 text-sky-600" />
                     <div>
@@ -515,9 +515,9 @@ export default function AdminPage() {
                   <Link
                     to="/admin/emergency-print"
                     onClick={() => setExportMenuOpen(false)}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#171e19]"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#111111]"
                   >
-                    <Printer className="h-4 w-4 text-rose-600" />
+                    <Printer className="h-4 w-4 text-[#E63214]" />
                     <div>
                       <p>Print Emergency Sheet</p>
                       <p className="text-[11px] font-normal text-slate-400">
@@ -535,7 +535,7 @@ export default function AdminPage() {
               disabled={loadingMembers}
               title="Refresh data"
               aria-label="Refresh data"
-              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition hover:border-slate-300 hover:text-[#171e19] disabled:opacity-50"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition hover:border-[#111111] hover:text-[#111111] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loadingMembers ? 'animate-spin' : ''}`}

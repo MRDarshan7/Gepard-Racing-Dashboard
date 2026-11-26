@@ -57,31 +57,31 @@ export default function AdminLogin({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-grid-light text-[#171e19]">
+    <div className="min-h-screen bg-grid-light text-[#111111]">
       <Navbar />
       <main className="mx-auto flex max-w-md flex-col justify-center px-4 pb-16 pt-32 sm:px-6 sm:pt-36">
-        <div className="rounded-2xl border-2 border-[#171e19] bg-white p-7 shadow-2xl sm:p-8">
+        <div className="rounded-2xl border-2 border-[#111111] bg-white p-7 shadow-2xl sm:p-8">
           <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#171e19] text-[#ffe17c]">
-              <ShieldCheck className="h-6 w-6" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#111111] text-white">
+              <ShieldCheck className="h-6 w-6 text-[#E63214]" />
             </div>
-            <h1 className="font-display text-4xl text-[#171e19]">
+            <h1 className="font-display text-4xl text-[#111111]">
               ADMIN COMMAND{' '}
-              <span className="relative inline-block px-1">
+              <span className="relative inline-block px-2">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
+                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
-                <span className="relative z-10">LOGIN.</span>
+                <span className="relative z-10 text-white">LOGIN.</span>
               </span>
             </h1>
-            <p className="mt-2 text-xs font-medium text-[#171e19]/65">
+            <p className="mt-2 text-xs font-medium text-slate-500">
               Authorized Gepard Racing Leads &amp; Faculty Coordinators only.
             </p>
           </div>
 
           {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-600 bg-rose-50 p-3 text-xs font-medium text-rose-900">
+            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
               <span>{error}</span>
             </div>
@@ -91,12 +91,12 @@ export default function AdminLogin({ onLoginSuccess }) {
             <div>
               <label
                 htmlFor="admin-email"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#111111]"
               >
                 Admin Email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   id="admin-email"
                   type="email"
@@ -104,7 +104,7 @@ export default function AdminLogin({ onLoginSuccess }) {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="captain@gepardracing.edu"
                   autoComplete="email"
-                  className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] py-2.5 pl-10 pr-3.5 text-sm font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                  className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] py-2.5 pl-10 pr-3.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
                 />
               </div>
             </div>
@@ -112,12 +112,12 @@ export default function AdminLogin({ onLoginSuccess }) {
             <div>
               <label
                 htmlFor="admin-password"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#111111]"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   id="admin-password"
                   type={showPassword ? 'text' : 'password'}
@@ -125,12 +125,12 @@ export default function AdminLogin({ onLoginSuccess }) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] py-2.5 pl-10 pr-10 text-sm font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                  className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] py-2.5 pl-10 pr-10 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#171e19]/50 hover:text-[#171e19]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (
@@ -145,7 +145,7 @@ export default function AdminLogin({ onLoginSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-3 font-display text-xl text-[#171e19] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-3 font-display text-xl text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-lg active:bg-[#A81F09] disabled:opacity-60"
             >
               {loading ? (
                 <>

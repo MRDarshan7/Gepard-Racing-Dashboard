@@ -153,25 +153,25 @@ function InstallmentCard({
 
   return (
     <div
-      className={`card-editorial flex flex-col justify-between rounded-2xl border-2 p-6 shadow-sm ${
+      className={`card-editorial flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs ${
         isVerified
-          ? 'border-emerald-700 bg-white'
+          ? 'border-emerald-600 bg-white'
           : isPending
-            ? 'border-[#171e19] bg-[#f8f9fa]'
-            : 'border-[#171e19]/20 bg-white hover:border-[#171e19]'
+            ? 'border-amber-300 bg-[#FAFAFA]'
+            : 'border-slate-200 bg-white hover:border-[#111111]'
       }`}
     >
       <div>
         {/* Card Header */}
-        <div className="flex h-[96px] items-start justify-between gap-2 border-b border-[#171e19]/10 pb-4">
+        <div className="flex h-[96px] items-start justify-between gap-2 border-b border-slate-200 pb-4">
           <div className="min-w-0">
-            <span className="block font-mono text-[11px] font-bold uppercase leading-none tracking-widest text-[#171e19]/55">
+            <span className="block font-mono text-[11px] font-bold uppercase leading-none tracking-widest text-slate-500">
               Due 0{item.number}
             </span>
-            <h3 className="mt-2 whitespace-nowrap font-display text-2xl text-[#171e19] xl:text-[26px]">
+            <h3 className="mt-2 whitespace-nowrap font-display text-2xl text-[#111111] xl:text-[26px]">
               {item.label}
             </h3>
-            <p className="mt-1.5 font-mono text-xl font-bold leading-none text-[#171e19]">
+            <p className="mt-1.5 font-mono text-xl font-bold leading-none text-[#111111]">
               {formatINR(item.amount)}
             </p>
           </div>
@@ -205,25 +205,25 @@ function InstallmentCard({
 
         {/* Verified State */}
         {isVerified && (
-          <div className="mt-5 space-y-3 rounded-xl border border-emerald-700/20 bg-emerald-50/70 p-4 text-xs">
+          <div className="mt-5 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs">
             <div>
-              <span className="text-[#171e19]/55">Payment Mode</span>
-              <p className="font-bold text-[#171e19]">
+              <span className="text-slate-500">Payment Mode</span>
+              <p className="font-bold text-[#111111]">
                 {item.record?.payment_mode || 'UPI'}
               </p>
             </div>
             <div>
-              <span className="text-[#171e19]/55">
+              <span className="text-slate-500">
                 Transaction ID / Reference
               </span>
-              <p className="break-all font-mono font-bold text-[#171e19]">
+              <p className="break-all font-mono font-bold text-[#111111]">
                 {item.record?.transaction_id || 'Direct Entry'}
               </p>
             </div>
             {item.record?.admin_notes && (
               <div>
-                <span className="text-[#171e19]/55">Admin Remark</span>
-                <p className="font-medium text-[#171e19]">
+                <span className="text-slate-500">Admin Remark</span>
+                <p className="font-medium text-[#111111]">
                   {item.record.admin_notes}
                 </p>
               </div>
@@ -233,17 +233,17 @@ function InstallmentCard({
 
         {/* Pending Verification State (Locked) */}
         {isPending && (
-          <div className="mt-5 space-y-3 rounded-xl border border-[#171e19]/15 bg-white p-4 text-xs">
-            <p className="font-bold text-[#171e19]">
+          <div className="mt-5 space-y-3 rounded-xl border border-amber-200 bg-white p-4 text-xs">
+            <p className="font-bold text-[#111111]">
               Screenshot submitted and awaiting team treasurer verification.
             </p>
             <div>
-              <span className="text-[#171e19]/55">Submitted UTR / Ref</span>
-              <p className="break-all font-mono font-bold text-[#171e19]">
+              <span className="text-slate-500">Submitted UTR / Ref</span>
+              <p className="break-all font-mono font-bold text-[#111111]">
                 {item.record?.transaction_id}
               </p>
             </div>
-            <p className="text-[11px] font-medium text-[#171e19]/60">
+            <p className="text-[11px] font-medium text-slate-500">
               Editing is locked while this installment is under review.
             </p>
           </div>
@@ -251,7 +251,7 @@ function InstallmentCard({
 
         {/* Rejected Alert */}
         {isRejected && (
-          <div className="mt-4 rounded-xl border border-rose-600 bg-rose-50 p-3.5 text-xs text-rose-900">
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
             <p className="font-bold">
               Previous proof was rejected — please upload a corrected screenshot.
             </p>
@@ -268,7 +268,7 @@ function InstallmentCard({
       {(item.status === 'unpaid' || isRejected) && (
         <form onSubmit={handleSubmitProof} className="mt-5 space-y-4">
           {cardError && (
-            <div className="flex items-start gap-2 rounded-lg border border-rose-600 bg-rose-50 p-2.5 text-xs font-bold text-rose-900">
+            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-bold text-rose-800">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
               <span>{cardError}</span>
             </div>
@@ -277,9 +277,9 @@ function InstallmentCard({
           <div>
             <label
               htmlFor={`utr-${item.number}`}
-              className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#171e19]"
+              className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#111111]"
             >
-              UPI Transaction ID / UTR <span className="text-rose-600">*</span>
+              UPI Transaction ID / UTR <span className="text-[#E63214]">*</span>
             </label>
             <input
               id={`utr-${item.number}`}
@@ -290,23 +290,23 @@ function InstallmentCard({
                 if (cardError) setCardError('');
               }}
               placeholder="e.g., 432198765432"
-              className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2 font-mono text-sm font-bold text-[#171e19] placeholder-[#171e19]/35 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+              className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-3.5 py-2 font-mono text-sm font-bold text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
             />
           </div>
 
           <div>
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#171e19]">
-              Payment Screenshot <span className="text-rose-600">*</span>
+            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#111111]">
+              Payment Screenshot <span className="text-[#E63214]">*</span>
             </span>
 
             {previewUrl ? (
-              <div className="relative overflow-hidden rounded-xl border border-[#171e19]/20 bg-[#f8f9fa] p-2">
+              <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-[#FAFAFA] p-2">
                 <img
                   src={previewUrl}
                   alt={`Due ${item.number} preview`}
                   className="mx-auto max-h-44 rounded-lg object-contain"
                 />
-                <div className="mt-2 flex items-center justify-between px-1 text-[11px] font-medium text-[#171e19]/70">
+                <div className="mt-2 flex items-center justify-between px-1 text-[11px] font-medium text-slate-600">
                   <span className="truncate font-mono">{file?.name}</span>
                   <button
                     type="button"
@@ -319,12 +319,12 @@ function InstallmentCard({
                 </div>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#171e19]/25 bg-[#f8f9fa] px-4 py-5 text-center transition hover:border-[#171e19] hover:bg-white">
-                <ImageIcon className="mb-1.5 h-6 w-6 text-[#171e19]/60" />
-                <span className="text-xs font-bold text-[#171e19]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-[#FAFAFA] px-4 py-5 text-center transition hover:border-[#E63214] hover:bg-white">
+                <ImageIcon className="mb-1.5 h-6 w-6 text-slate-500" />
+                <span className="text-xs font-bold text-[#111111]">
                   Choose Screenshot (JPG / PNG / WebP)
                 </span>
-                <span className="mt-0.5 text-[11px] text-[#171e19]/55">
+                <span className="mt-0.5 text-[11px] text-slate-500">
                   Max 10 MB · Ensure UTR &amp; amount are visible
                 </span>
                 <input
@@ -340,7 +340,7 @@ function InstallmentCard({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-2.5 font-display text-lg text-[#171e19] shadow-sm transition hover:bg-[#ffd64f] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-2.5 font-display text-lg text-white shadow-sm transition hover:bg-[#C8270D] active:bg-[#A81F09] disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -470,44 +470,44 @@ export default function DuesPage() {
     : 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#171e19]">
+    <div className="flex min-h-screen flex-col bg-white text-[#111111]">
       <Navbar />
 
       <main className="bg-grid-light flex-1 px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
         <div className="mx-auto max-w-6xl">
           {/* Page Header */}
           <div className="mb-10 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#171e19]/15 bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#171e19]">
-              <span className="h-2 w-2 rounded-full bg-[#ffe17c] ring-1 ring-[#171e19]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
+              <span className="h-2 w-2 rounded-full bg-[#E63214]" />
               Season 2026 Fee Tracker · ₹8,000 Total
             </div>
-            <h1 className="mt-4 font-display text-5xl text-[#171e19] sm:text-7xl">
+            <h1 className="mt-4 font-display text-5xl text-[#111111] sm:text-7xl">
               TEAM DUES &amp;{' '}
-              <span className="relative inline-block px-2">
+              <span className="relative inline-block px-3">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
+                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
-                <span className="relative z-10">PROOFS.</span>
+                <span className="relative z-10 text-white">PROOFS.</span>
               </span>
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-[#171e19]/70 sm:text-base">
+            <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-slate-600 sm:text-base">
               Look up your roll number to check verified installments (₹4,000 + ₹2,000 + ₹2,000) and upload UPI payment screenshots.
             </p>
           </div>
 
           {/* Step A: Member Lookup Card */}
           {!memberDues ? (
-            <div className="mx-auto max-w-md rounded-2xl border-2 border-[#171e19] bg-white p-6 shadow-2xl sm:p-8">
-              <div className="mb-6 flex items-center gap-3 border-b border-[#171e19]/10 pb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#171e19] text-[#ffe17c]">
-                  <Search className="h-5 w-5" />
+            <div className="mx-auto max-w-md rounded-2xl border-2 border-[#111111] bg-white p-6 shadow-2xl sm:p-8">
+              <div className="mb-6 flex items-center gap-3 border-b border-slate-200 pb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111111] text-white">
+                  <Search className="h-5 w-5 text-[#E63214]" />
                 </div>
                 <div>
-                  <h2 className="font-display text-2xl text-[#171e19]">
+                  <h2 className="font-display text-2xl text-[#111111]">
                     MEMBER LOOKUP
                   </h2>
-                  <p className="text-xs font-medium text-[#171e19]/60">
+                  <p className="text-xs font-medium text-slate-500">
                     Enter your registered Roll Number &amp; Team Passcode
                   </p>
                 </div>
@@ -516,7 +516,7 @@ export default function DuesPage() {
               {lookupError && (
                 <div
                   role="alert"
-                  className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-600 bg-rose-50 p-3.5 text-xs font-bold text-rose-900"
+                  className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-bold text-rose-800"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                   <span>{lookupError}</span>
@@ -527,9 +527,9 @@ export default function DuesPage() {
                 <div>
                   <label
                     htmlFor="dues-roll-number"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#111111]"
                   >
-                    Roll Number <span className="text-rose-600">*</span>
+                    Roll Number <span className="text-[#E63214]">*</span>
                   </label>
                   <input
                     id="dues-roll-number"
@@ -540,19 +540,19 @@ export default function DuesPage() {
                       if (lookupError) setLookupError('');
                     }}
                     placeholder="Enter your roll number"
-                    className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-4 py-2.5 font-mono text-sm font-bold uppercase text-[#171e19] placeholder-[#171e19]/35 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                    className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-4 py-2.5 font-mono text-sm font-bold uppercase text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="dues-access-code"
-                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#111111]"
                   >
-                    Team Access Passcode <span className="text-rose-600">*</span>
+                    Team Access Passcode <span className="text-[#E63214]">*</span>
                   </label>
                   <div className="relative">
-                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
+                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       id="dues-access-code"
                       type={showPasscode ? 'text' : 'password'}
@@ -563,12 +563,12 @@ export default function DuesPage() {
                       }}
                       placeholder="Enter team passcode"
                       autoComplete="off"
-                      className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] py-2.5 pl-10 pr-11 font-mono text-sm font-bold text-[#171e19] placeholder-[#171e19]/35 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                      className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] py-2.5 pl-10 pr-11 font-mono text-sm font-bold text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPasscode((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#171e19]/50 hover:text-[#171e19]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
                       aria-label={
                         showPasscode ? 'Hide passcode' : 'Show passcode'
                       }
@@ -585,7 +585,7 @@ export default function DuesPage() {
                 <button
                   type="submit"
                   disabled={lookupLoading}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-3 font-display text-xl text-[#171e19] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-3 font-display text-xl text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-lg active:bg-[#A81F09] disabled:opacity-60"
                 >
                   {lookupLoading ? (
                     <>
@@ -605,21 +605,21 @@ export default function DuesPage() {
             /* Step B: 3-Installment Dashboard */
             <div className="space-y-6">
               {toastMsg && (
-                <div className="flex items-center gap-2.5 rounded-xl border-2 border-[#171e19] bg-[#ffe17c] px-4 py-3 text-xs font-bold text-[#171e19] shadow-md">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                   <span>{toastMsg}</span>
                 </div>
               )}
 
               {/* Member Header + Progress Card */}
-              <div className="rounded-2xl border-2 border-[#171e19] bg-[#171e19] p-6 text-white shadow-xl">
+              <div className="rounded-2xl border border-[#111111] bg-[#111111] p-6 text-white shadow-xl">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[11px] font-bold text-[#171e19]">
+                      <span className="rounded bg-[#E63214] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
                         {memberDues.roll_number}
                       </span>
-                      <span className="rounded border border-[#b7c6c2]/25 px-2.5 py-0.5 text-xs font-bold text-[#b7c6c2]">
+                      <span className="rounded border border-white/20 px-2.5 py-0.5 text-xs font-bold text-slate-300">
                         {memberDues.subsystem}
                       </span>
                     </div>
@@ -631,7 +631,7 @@ export default function DuesPage() {
                   <button
                     type="button"
                     onClick={handleSwitchMember}
-                    className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c]"
+                    className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/25 bg-[#222222] px-4 py-2 text-xs font-bold text-white transition hover:border-[#E63214]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     Switch Member
@@ -639,16 +639,16 @@ export default function DuesPage() {
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mt-6 rounded-xl border border-[#b7c6c2]/15 bg-[#272727] p-4">
+                <div className="mt-6 rounded-xl border border-white/10 bg-[#1B1B1B] p-4">
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-display text-2xl text-emerald-400">
                       {formatINR(summary.verifiedTotal)} / ₹8,000 VERIFIED
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#b7c6c2]">
+                    <span className="font-mono text-xs font-bold text-slate-300">
                       Balance Due: {formatINR(summary.balanceDue)} ({progressPct}%)
                     </span>
                   </div>
-                  <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#171e19]">
+                  <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#111111]">
                     <div
                       className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                       style={{ width: `${progressPct}%` }}
@@ -675,15 +675,18 @@ export default function DuesPage() {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-[#b7c6c2]/10 bg-[#171e19] px-4 py-8 text-xs text-[#b7c6c2] sm:px-6">
+      <footer className="border-t border-slate-800 bg-[#111111] px-4 py-8 text-xs text-slate-300 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-baseline gap-1">
-            <span className="font-display text-2xl text-white">
-              GEPARD RACING
+            <span className="font-display text-2xl">
+              <span className="text-white">G</span>
+              <span className="text-[#E63214]">EPARD</span>{' '}
+              <span className="text-white">R</span>
+              <span className="text-[#E63214]">ACING</span>
             </span>
-            <span className="inline-block h-2 w-2 rounded-full bg-[#ffe17c]" />
+            <span className="inline-block h-2 w-2 rounded-full bg-[#E63214]" />
           </div>
-          <p className="font-medium">
+          <p className="font-medium text-slate-400">
             Collegiate Go-Kart Team · Roster &amp; Paddock Safety Portal
           </p>
         </div>
