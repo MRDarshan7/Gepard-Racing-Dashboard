@@ -431,15 +431,15 @@ export default function OnboardingPage() {
       {!isFormVisible && (
         <main
           id="hero"
-          className="bg-grid-light flex flex-1 flex-col items-center justify-center px-4 pt-16 sm:px-6"
+          className="bg-grid-light flex flex-1 flex-col items-center justify-center px-4 pt-16 sm:px-6 sm:pt-20"
         >
           <div className="mx-auto max-w-4xl text-center">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
+            <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
               <span className="h-2.5 w-2.5 rounded-full bg-[#E63214]" />
               Season 2026 Crew &amp; Driver Onboarding
             </div>
 
-            <h1 className="mt-7 font-display text-6xl text-[#111111] sm:text-7xl md:text-8xl lg:text-9xl">
+            <h1 className="font-display text-6xl leading-[0.95]! text-[#111111] sm:text-7xl md:text-8xl lg:text-9xl">
               BUILT FOR THE{' '}
               <span className="relative inline-block px-3">
                 <span
@@ -450,14 +450,14 @@ export default function OnboardingPage() {
               </span>
             </h1>
 
-            <div className="mt-8 flex justify-center">
+            <div className="mt-12 flex justify-center sm:mt-14">
               <button
                 type="button"
                 onClick={handleStartOnboarding}
-                className="card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E63214] px-10 py-4 font-display text-2xl text-white shadow-lg hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-xl active:bg-[#A81F09]"
+                className="card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E63214] px-9 py-4 text-base font-bold uppercase tracking-wider text-white shadow-lg hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-xl active:bg-[#A81F09] sm:text-lg"
               >
                 START ONBOARDING
-                <ArrowRight className="h-6 w-6" />
+                <ArrowRight className="h-5 w-5" />
               </button>
             </div>
           </div>

@@ -14,7 +14,7 @@ export default function Navbar({ rightSlot = null }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6">
         {/* Left: Cropped Logo (with fallback dual-tone wordmark) + ADMIN pill */}
         <div className="flex items-center gap-3">
           <Link to="/" className="group flex items-center gap-2.5">
@@ -23,7 +23,7 @@ export default function Navbar({ rightSlot = null }) {
                 src={LOGO_CANDIDATES[logoIndex]}
                 alt="Gepard Racing"
                 onError={() => setLogoIndex((idx) => idx + 1)}
-                className="h-10 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02]"
+                className="h-12 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02] sm:h-14"
               />
             ) : (
               <span className="flex items-baseline gap-1 font-display text-2xl uppercase tracking-normal transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
