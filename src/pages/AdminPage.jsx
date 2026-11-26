@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LogOut,
@@ -9,6 +9,8 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  Download,
+  ChevronDown,
 } from 'lucide-react';
 import {
   supabase,
@@ -52,8 +54,27 @@ export default function AdminPage() {
   const [selectedMemberId, setSelectedMemberId] = useState(null);
 
   const [exportScope, setExportScope] = useState('verified');
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [zipProgress, setZipProgress] = useState(null);
   const [toast, setToast] = useState(null);
+  const exportMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setExportMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -366,7 +387,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#171e19] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#272727] sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#171e19] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#272727] sm:px-5 sm:text-sm"
           >
             <LogOut className="h-3.5 w-3.5 text-[#ffe17c]" />
             <span>Sign Out</span>
@@ -374,32 +395,38 @@ export default function AdminPage() {
         }
       />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 pb-16 pt-28 sm:px-6">
-        {/* Top Command Header & Competition Export Toolbar */}
-        <div className="flex flex-col justify-between gap-5 rounded-2xl border-2 border-[#171e19] bg-[#171e19] p-6 text-white shadow-xl lg:flex-row lg:items-center">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pb-16 pt-24 sm:px-6">
+        {/* Compact Page Header & Consolidated Export Toolbar */}
+        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end">
           <div>
-            <span className="inline-block rounded bg-[#ffe17c] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#171e19]">
-              Command Center
-            </span>
-            <h1 className="mt-2 font-display text-4xl text-white sm:text-5xl">
-              ROSTER &amp; VERIFICATION
+            <h1 className="font-display text-4xl text-[#171e19] sm:text-5xl">
+              ROSTER &amp;{' '}
+              <span className="relative inline-block px-1.5">
+                <span
+                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#ffe17c]"
+                  aria-hidden="true"
+                />
+                <span className="relative z-10">VERIFICATION</span>
+              </span>
             </h1>
-            <p className="mt-1 text-xs font-medium text-[#b7c6c2]">
+            <p className="mt-1.5 text-xs font-medium text-slate-500">
               Signed in as{' '}
-              <span className="font-mono text-white">{session.user?.email}</span>
+              <span className="font-mono font-semibold text-slate-700">
+                {session.user?.email}
+              </span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Scope Toggle */}
-            <div className="flex items-center rounded-lg border border-[#b7c6c2]/20 bg-[#272727] p-1 text-xs">
+            {/* Segmented Scope Toggle */}
+            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-xs">
               <button
                 type="button"
                 onClick={() => setExportScope('verified')}
-                className={`rounded-md px-3 py-1.5 font-bold transition ${
+                className={`rounded-md px-3 py-1.5 font-semibold transition ${
                   exportScope === 'verified'
-                    ? 'bg-[#ffe17c] text-[#171e19]'
-                    : 'text-[#b7c6c2] hover:text-white'
+                    ? 'bg-[#171e19] text-white'
+                    : 'text-slate-600 hover:text-[#171e19]'
                 }`}
               >
                 Verified ({verifiedMembers.length})
@@ -407,58 +434,108 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setExportScope('filtered')}
-                className={`rounded-md px-3 py-1.5 font-bold transition ${
+                className={`rounded-md px-3 py-1.5 font-semibold transition ${
                   exportScope === 'filtered'
-                    ? 'bg-[#ffe17c] text-[#171e19]'
-                    : 'text-[#b7c6c2] hover:text-white'
+                    ? 'bg-[#171e19] text-white'
+                    : 'text-slate-600 hover:text-[#171e19]'
                 }`}
               >
                 Filtered ({filteredMembers.length})
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ffe17c] px-4 py-2 text-xs font-bold text-[#171e19] transition hover:bg-[#ffd64f]"
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              Export Excel (.xlsx)
-            </button>
+            {/* Consolidated Export Dropdown */}
+            <div className="relative" ref={exportMenuRef}>
+              <button
+                type="button"
+                disabled={Boolean(zipProgress)}
+                onClick={() => setExportMenuOpen((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-2 text-xs font-bold text-[#171e19] shadow-xs transition hover:bg-[#ffd64f] disabled:opacity-60"
+              >
+                {zipProgress ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>
+                      Zipping {zipProgress.current}/{zipProgress.total}...
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    <span>Export</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${
+                        exportMenuOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </>
+                )}
+              </button>
 
-            <button
-              type="button"
-              disabled={Boolean(zipProgress)}
-              onClick={handleDownloadPhotosZip}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#b7c6c2]/25 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c] disabled:opacity-60"
-            >
-              {zipProgress ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin text-[#ffe17c]" />
-                  Zipping {zipProgress.current}/{zipProgress.total}...
-                </>
-              ) : (
-                <>
-                  <FolderArchive className="h-4 w-4 text-[#ffe17c]" />
-                  Download Photos (.zip)
-                </>
+              {exportMenuOpen && (
+                <div className="absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExportMenuOpen(false);
+                      handleExportExcel();
+                    }}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#171e19]"
+                  >
+                    <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+                    <div>
+                      <p>Export Excel (.xlsx)</p>
+                      <p className="text-[11px] font-normal text-slate-400">
+                        {exportScope === 'verified'
+                          ? `${verifiedMembers.length} verified members`
+                          : `${filteredMembers.length} filtered rows`}
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExportMenuOpen(false);
+                      handleDownloadPhotosZip();
+                    }}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#171e19]"
+                  >
+                    <FolderArchive className="h-4 w-4 text-sky-600" />
+                    <div>
+                      <p>Download Photos (.zip)</p>
+                      <p className="text-[11px] font-normal text-slate-400">
+                        Passport JPEGs archive
+                      </p>
+                    </div>
+                  </button>
+
+                  <div className="my-1 border-t border-slate-100" />
+
+                  <Link
+                    to="/admin/emergency-print"
+                    onClick={() => setExportMenuOpen(false)}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#171e19]"
+                  >
+                    <Printer className="h-4 w-4 text-rose-600" />
+                    <div>
+                      <p>Print Emergency Sheet</p>
+                      <p className="text-[11px] font-normal text-slate-400">
+                        Pit-box blood &amp; medical PDF
+                      </p>
+                    </div>
+                  </Link>
+                </div>
               )}
-            </button>
-
-            <Link
-              to="/admin/emergency-print"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#b7c6c2]/25 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c]"
-            >
-              <Printer className="h-4 w-4 text-[#ffe17c]" />
-              Emergency Sheet
-            </Link>
+            </div>
 
             <button
               type="button"
               onClick={fetchMembers}
               disabled={loadingMembers}
               title="Refresh data"
-              className="inline-flex items-center justify-center rounded-lg border border-[#b7c6c2]/25 bg-[#272727] p-2 text-white transition hover:border-[#ffe17c] disabled:opacity-50"
+              aria-label="Refresh data"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition hover:border-slate-300 hover:text-[#171e19] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loadingMembers ? 'animate-spin' : ''}`}
@@ -470,14 +547,14 @@ export default function AdminPage() {
         {/* Toast Notification */}
         {toast && (
           <div
-            className={`flex items-center gap-2.5 rounded-xl border-2 px-4 py-3 text-xs font-bold shadow-md ${
+            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-sm ${
               toast.type === 'success'
-                ? 'border-[#171e19] bg-[#ffe17c] text-[#171e19]'
-                : 'border-rose-600 bg-rose-50 text-rose-900'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-rose-200 bg-rose-50 text-rose-800'
             }`}
           >
             {toast.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             ) : (
               <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
             )}

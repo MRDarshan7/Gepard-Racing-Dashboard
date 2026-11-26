@@ -8,50 +8,34 @@ export default function Navbar({ rightSlot = null }) {
   const isAdmin = location.pathname.startsWith('/admin');
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-[#171e19]/10 bg-white/90 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
-        {/* Left: Anton Logo with yellow period */}
-        <Link to="/" className="group flex items-baseline gap-1">
-          <span className="font-display text-3xl uppercase tracking-normal text-[#171e19] transition-transform duration-300 group-hover:translate-x-0.5">
-            GEPARD RACING
-          </span>
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-full bg-[#ffe17c] ring-2 ring-[#171e19]"
-            aria-hidden="true"
-          />
-        </Link>
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md print:hidden">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        {/* Left: Anton Logo with yellow period + optional ADMIN pill */}
+        <div className="flex items-center gap-3">
+          <Link to="/" className="group flex items-baseline gap-1">
+            <span className="font-display text-2xl uppercase tracking-normal text-[#171e19] transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
+              GEPARD RACING
+            </span>
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full bg-[#ffe17c] ring-2 ring-[#171e19]"
+              aria-hidden="true"
+            />
+          </Link>
 
-        {/* Center Nav Links (Admin only) */}
-        {isAdmin && (
-          <nav className="hidden items-center gap-8 md:flex">
-            <Link
-              to="/admin"
-              className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-            >
-              Roster Dashboard
-            </Link>
-            <Link
-              to="/admin/emergency-print"
-              className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-            >
-              Emergency Sheet
-            </Link>
-            <Link
-              to="/?onboard=true"
-              className="text-sm font-medium text-[#171e19]/75 transition hover:text-[#171e19]"
-            >
-              Public Onboarding
-            </Link>
-          </nav>
-        )}
+          {isAdmin && (
+            <span className="rounded-full border border-[#171e19]/15 bg-[#ffe17c] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#171e19]">
+              ADMIN
+            </span>
+          )}
+        </div>
 
-        {/* Right Side: Pay Dues, Onboard & Admin Login */}
-        <div className="flex items-center gap-2.5 sm:gap-4">
+        {/* Right Side: Clean Single-Row Actions */}
+        <div className="flex items-center gap-2 sm:gap-4">
           {!isAdmin ? (
             <>
               <Link
                 to="/dues"
-                className={`rounded-full px-4 py-2 text-xs font-bold transition duration-300 sm:px-5 sm:text-sm ${
+                className={`rounded-full px-4 py-1.5 text-xs font-bold transition duration-300 sm:px-5 sm:text-sm ${
                   location.pathname === '/dues'
                     ? 'bg-[#171e19] text-[#ffe17c]'
                     : 'border border-[#171e19]/25 bg-white text-[#171e19] hover:border-[#171e19]'
@@ -61,13 +45,13 @@ export default function Navbar({ rightSlot = null }) {
               </Link>
               <Link
                 to="/?onboard=true"
-                className="rounded-full bg-[#ffe17c] px-4 py-2 text-xs font-bold text-[#171e19] ring-1 ring-[#171e19] transition duration-300 hover:bg-[#ffd64f] sm:px-6 sm:text-sm"
+                className="rounded-full bg-[#ffe17c] px-4 py-1.5 text-xs font-bold text-[#171e19] ring-1 ring-[#171e19] transition duration-300 hover:bg-[#ffd64f] sm:px-5 sm:text-sm"
               >
                 Onboard
               </Link>
               <Link
                 to="/admin"
-                className="rounded-full bg-[#171e19] px-4 py-2 text-xs font-bold text-white transition duration-300 hover:bg-[#272727] hover:shadow-lg sm:px-6 sm:text-sm"
+                className="rounded-full bg-[#171e19] px-4 py-1.5 text-xs font-bold text-white transition duration-300 hover:bg-[#272727] sm:px-5 sm:text-sm"
               >
                 Admin Login
               </Link>
@@ -76,18 +60,17 @@ export default function Navbar({ rightSlot = null }) {
             <>
               <Link
                 to="/"
-                className="hidden text-sm font-medium text-[#171e19]/80 transition hover:text-[#171e19] sm:inline-block"
+                className="hidden text-xs font-semibold text-slate-600 transition hover:text-[#171e19] sm:inline-block sm:text-sm"
               >
-                Student Form
+                Student Onboarding
               </Link>
-              {rightSlot || (
-                <Link
-                  to="/admin"
-                  className="rounded-full bg-[#171e19] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#272727] sm:px-6"
-                >
-                  Admin Login
-                </Link>
-              )}
+              <Link
+                to="/dues"
+                className="hidden text-xs font-semibold text-slate-600 transition hover:text-[#171e19] sm:inline-block sm:text-sm"
+              >
+                Pay Dues
+              </Link>
+              {rightSlot}
             </>
           )}
         </div>
