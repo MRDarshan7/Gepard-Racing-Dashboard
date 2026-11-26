@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
-  Gauge,
   IndianRupee,
 } from 'lucide-react';
 import {
@@ -15,10 +14,18 @@ import {
 
 export default function StatsBar({ members }) {
   const total = members.length;
-  const verified = members.filter((m) => m.verification_status === 'verified').length;
-  const pending = members.filter((m) => m.verification_status === 'pending').length;
-  const rejected = members.filter((m) => m.verification_status === 'rejected').length;
-  const drivers = members.filter((m) => DRIVER_ROLES.includes(m.team_role)).length;
+  const verified = members.filter(
+    (m) => m.verification_status === 'verified'
+  ).length;
+  const pending = members.filter(
+    (m) => m.verification_status === 'pending'
+  ).length;
+  const rejected = members.filter(
+    (m) => m.verification_status === 'rejected'
+  ).length;
+  const drivers = members.filter((m) =>
+    DRIVER_ROLES.includes(m.team_role)
+  ).length;
 
   const totalCollected = members.reduce(
     (sum, m) => sum + (m.duesSummary?.verifiedTotal || 0),
@@ -29,104 +36,106 @@ export default function StatsBar({ members }) {
     (sum, m) => sum + (m.duesSummary?.pendingCount || 0),
     0
   );
+  const feePct =
+    expectedTotal > 0
+      ? Math.min(100, Math.round((totalCollected / expectedTotal) * 100))
+      : 0;
 
-  const cards = [
+  const statCards = [
     {
-      label: 'Total Members',
+      label: 'Total Roster',
       value: total,
-      icon: Users,
-      dark: false,
+      subtext: `${total} member${total === 1 ? '' : 's'} · ${drivers} driver${drivers === 1 ? '' : 's'}`,
+      topBar: 'bg-[#171e19]',
+      iconWrap: 'bg-slate-100 text-[#171e19]',
+      Icon: Users,
     },
     {
       label: 'Verified',
       value: verified,
-      icon: CheckCircle2,
-      dark: true,
+      subtext:
+        total > 0
+          ? `${Math.round((verified / total) * 100)}% cleared`
+          : 'No entries yet',
+      topBar: 'bg-emerald-500',
+      iconWrap: 'bg-emerald-50 text-emerald-600',
+      Icon: CheckCircle2,
     },
     {
       label: 'Pending Review',
       value: pending,
-      icon: Clock,
-      dark: false,
+      subtext: pending > 0 ? 'Awaiting lead check' : 'Queue clear',
+      topBar: 'bg-amber-400',
+      iconWrap: 'bg-amber-50 text-amber-600',
+      Icon: Clock,
     },
     {
-      label: 'Flagged / Rejected',
+      label: 'Flagged',
       value: rejected,
-      icon: XCircle,
-      dark: false,
-    },
-    {
-      label: 'Drivers',
-      value: drivers,
-      icon: Gauge,
-      dark: true,
-    },
-    {
-      label: 'Total Fee Collected',
-      value: formatINR(totalCollected),
-      subtext: `of ${formatINR(expectedTotal)} · ${pendingProofs} pending`,
-      icon: IndianRupee,
-      dark: false,
-      highlight: true,
+      subtext: rejected > 0 ? 'Needs re-submission' : 'No flagged profiles',
+      topBar: 'bg-rose-500',
+      iconWrap: 'bg-rose-50 text-rose-600',
+      Icon: XCircle,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      {cards.map((card) => {
-        const Icon = card.icon;
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {statCards.map((card) => {
+        const Icon = card.Icon;
         return (
           <div
             key={card.label}
-            className={`card-editorial flex flex-col justify-between rounded-2xl border p-4 sm:p-5 hover:-translate-y-0.5 hover:shadow-lg ${
-              card.dark
-                ? 'border-[#171e19] bg-[#171e19] text-white'
-                : card.highlight
-                  ? 'border-2 border-[#171e19] bg-[#ffe17c] text-[#171e19]'
-                  : 'border-[#171e19]/15 bg-white text-[#171e19]'
-            }`}
+            className="card-editorial relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:-translate-y-0.5 hover:shadow-md"
           >
+            <div className={`absolute inset-x-0 top-0 h-1 ${card.topBar}`} />
             <div className="flex items-center justify-between gap-2">
-              <span
-                className={`text-[11px] font-bold uppercase tracking-wide ${
-                  card.dark
-                    ? 'text-[#b7c6c2]'
-                    : card.highlight
-                      ? 'text-[#171e19]/80'
-                      : 'text-[#171e19]/60'
-                }`}
-              >
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 {card.label}
               </span>
               <div
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                  card.dark
-                    ? 'bg-[#ffe17c] text-[#171e19]'
-                    : card.highlight
-                      ? 'bg-[#171e19] text-[#ffe17c]'
-                      : 'bg-[#f8f9fa] text-[#171e19] ring-1 ring-[#171e19]/15'
-                }`}
+                className={`flex h-8 w-8 items-center justify-center rounded-lg ${card.iconWrap}`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-4 w-4" />
               </div>
             </div>
-            <div className="mt-3">
-              <p
-                className={`font-display text-3xl sm:text-4xl ${
-                  card.dark ? 'text-[#ffe17c]' : 'text-[#171e19]'
-                }`}
-              >
-                {card.value}
-              </p>
-              {card.subtext && (
-                <p className="mt-1 font-mono text-[10px] font-bold text-[#171e19]/75">
-                  {card.subtext}
-                </p>
-              )}
-            </div>
+            <p className="mt-3 font-display text-4xl text-[#171e19]">
+              {card.value}
+            </p>
+            <p className="mt-1.5 text-xs font-medium text-slate-500">
+              {card.subtext}
+            </p>
           </div>
         );
       })}
+
+      {/* 5th Card: Fees Collected */}
+      <div className="card-editorial relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:-translate-y-0.5 hover:shadow-md">
+        <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Fees Collected
+          </span>
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <IndianRupee className="h-4 w-4" />
+          </div>
+        </div>
+        <p className="mt-3 font-display text-4xl text-[#171e19]">
+          {formatINR(totalCollected)}
+        </p>
+
+        {/* Slim Green Progress Bar */}
+        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+            style={{ width: `${feePct}%` }}
+          />
+        </div>
+        <p className="mt-1.5 font-mono text-[11px] font-medium text-slate-500">
+          of {formatINR(expectedTotal)} · {pendingProofs} pending proof
+          {pendingProofs === 1 ? '' : 's'}
+        </p>
+      </div>
     </div>
   );
 }
