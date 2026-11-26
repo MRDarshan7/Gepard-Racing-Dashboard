@@ -481,11 +481,11 @@ export default function DuesPage() {
               <span className="h-2 w-2 rounded-full bg-[#E63214]" />
               Season 2026 Fee Tracker · ₹8,000 Total
             </div>
-            <h1 className="mt-4 font-display text-5xl text-[#111111] sm:text-7xl">
+            <h1 className="mt-3 mb-3 font-display text-5xl text-[#111111] sm:text-7xl">
               TEAM DUES &amp;{' '}
-              <span className="relative inline-block px-3">
+              <span className="relative inline-block px-3 py-0.5">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
+                  className="absolute inset-0 -z-0 -rotate-1 -skew-x-6 rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
                 <span className="relative z-10 text-white">PROOFS.</span>

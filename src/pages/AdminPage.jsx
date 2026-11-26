@@ -399,17 +399,17 @@ export default function AdminPage() {
         {/* Compact Page Header & Consolidated Export Toolbar */}
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end">
           <div>
-            <h1 className="font-display text-4xl text-[#111111] sm:text-5xl">
+            <h1 className="mt-3 mb-3 font-display text-4xl text-[#111111] sm:text-5xl">
               ROSTER &amp;{' '}
-              <span className="relative inline-block px-2">
+              <span className="relative inline-block px-3 py-0.5">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
+                  className="absolute inset-0 -z-0 -rotate-1 -skew-x-6 rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
                 <span className="relative z-10 text-white">VERIFICATION</span>
               </span>
             </h1>
-            <p className="mt-1.5 text-xs font-medium text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Signed in as{' '}
               <span className="font-mono font-semibold text-slate-700">
                 {session.user?.email}

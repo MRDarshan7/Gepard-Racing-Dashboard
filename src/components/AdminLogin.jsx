@@ -65,17 +65,17 @@ export default function AdminLogin({ onLoginSuccess }) {
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#111111] text-white">
               <ShieldCheck className="h-6 w-6 text-[#E63214]" />
             </div>
-            <h1 className="font-display text-4xl text-[#111111]">
+            <h1 className="mt-3 mb-3 font-display text-4xl text-[#111111]">
               ADMIN COMMAND{' '}
-              <span className="relative inline-block px-2">
+              <span className="relative inline-block px-3 py-0.5">
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
+                  className="absolute inset-0 -z-0 -rotate-1 -skew-x-6 rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
                 <span className="relative z-10 text-white">LOGIN.</span>
               </span>
             </h1>
-            <p className="mt-2 text-xs font-medium text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Authorized Gepard Racing Leads &amp; Faculty Coordinators only.
             </p>
           </div>
