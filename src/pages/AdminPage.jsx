@@ -191,6 +191,22 @@ export default function AdminPage() {
     );
   };
 
+  const handleMemberDeleted = (deletedRow, storageWarning = '') => {
+    setMembers((prev) => prev.filter((m) => m.id !== deletedRow.id));
+    setSelectedMemberId(null);
+    if (storageWarning) {
+      showToast(
+        'error',
+        `Deleted ${deletedRow.full_name} from roster, but ${storageWarning}`
+      );
+    } else {
+      showToast(
+        'success',
+        `Deleted ${deletedRow.full_name} (${deletedRow.roll_number}) and passport photo.`
+      );
+    }
+  };
+
   const handleExportExcel = () => {
     if (exportTargetMembers.length === 0) {
       showToast(
@@ -421,6 +437,7 @@ export default function AdminPage() {
         photoUrl={selectedMember ? signedUrls[selectedMember.photo_path] : null}
         onClose={() => setSelectedMemberId(null)}
         onMemberUpdated={handleMemberUpdated}
+        onMemberDeleted={handleMemberDeleted}
       />
     </div>
   );

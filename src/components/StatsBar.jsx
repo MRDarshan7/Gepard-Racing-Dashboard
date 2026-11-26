@@ -11,7 +11,7 @@ export default function StatsBar({ members }) {
 
   const cards = [
     {
-      label: 'Total Registered',
+      label: 'Total Members',
       value: total,
       icon: Users,
       dark: false,
@@ -29,13 +29,13 @@ export default function StatsBar({ members }) {
       dark: false,
     },
     {
-      label: 'Rejected',
+      label: 'Flagged / Rejected',
       value: rejected,
       icon: XCircle,
       dark: false,
     },
     {
-      label: 'Drivers & Co-Drivers',
+      label: 'Drivers',
       value: drivers,
       icon: Gauge,
       dark: true,

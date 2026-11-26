@@ -253,7 +253,7 @@ export default function MemberTable({
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-1.5 text-xs font-bold text-[#171e19] transition hover:border-[#171e19] hover:bg-[#ffe17c]"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        View
+                        Inspect / Edit
                       </button>
                     </td>
                   </tr>

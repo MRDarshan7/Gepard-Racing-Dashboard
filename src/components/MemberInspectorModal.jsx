@@ -12,8 +12,13 @@ import {
   HeartPulse,
   Loader2,
   AlertCircle,
+  Trash2,
 } from 'lucide-react';
-import { supabase, TEAM_MEMBERS_TABLE } from '../lib/supabaseClient';
+import {
+  supabase,
+  TEAM_MEMBERS_TABLE,
+  PHOTO_BUCKET,
+} from '../lib/supabaseClient';
 import {
   YEARS_OF_STUDY,
   BLOOD_GROUPS,
@@ -29,11 +34,13 @@ export default function MemberInspectorModal({
   photoUrl,
   onClose,
   onMemberUpdated,
+  onMemberDeleted,
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({});
   const [adminNotes, setAdminNotes] = useState('');
   const [savingAction, setSavingAction] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -58,6 +65,7 @@ export default function MemberInspectorModal({
       });
       setAdminNotes(member.admin_notes || '');
       setIsEditing(false);
+      setConfirmDelete(false);
       setError('');
     }
   }, [member]);
@@ -154,6 +162,42 @@ export default function MemberInspectorModal({
       setIsEditing(false);
     } catch (err) {
       setError(err?.message || 'Failed to update member record.');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const handleDeleteMember = async () => {
+    setError('');
+    setSavingAction('delete');
+
+    try {
+      const { error: deleteRowError } = await supabase
+        .from(TEAM_MEMBERS_TABLE)
+        .delete()
+        .eq('id', member.id);
+
+      if (deleteRowError) {
+        throw deleteRowError;
+      }
+
+      let storageWarning = '';
+      if (member.photo_path) {
+        const { error: removeFileError } = await supabase.storage
+          .from(PHOTO_BUCKET)
+          .remove([member.photo_path]);
+        if (removeFileError) {
+          storageWarning = `Photo file cleanup failed: ${removeFileError.message}`;
+        }
+      }
+
+      if (onMemberDeleted) {
+        onMemberDeleted(member, storageWarning);
+      }
+      onClose();
+    } catch (err) {
+      setError(err?.message || 'Failed to delete member record.');
+      setConfirmDelete(false);
     } finally {
       setSavingAction(null);
     }
@@ -641,21 +685,68 @@ export default function MemberInspectorModal({
           </div>
         </div>
 
+        {/* Delete Confirmation Banner */}
+        {confirmDelete && (
+          <div className="border-t-2 border-rose-600 bg-rose-50 px-5 py-3.5">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <p className="text-xs font-bold text-rose-900">
+                Permanently delete <span className="underline">{member.full_name}</span> ({member.roll_number}) and their passport photo?
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={Boolean(savingAction)}
+                  onClick={() => setConfirmDelete(false)}
+                  className="rounded-full border border-[#171e19]/20 bg-white px-3.5 py-1.5 text-xs font-bold text-[#171e19] hover:bg-[#f8f9fa]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(savingAction)}
+                  onClick={handleDeleteMember}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                >
+                  {savingAction === 'delete' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" />
+                  )}
+                  Confirm Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Sticky Action Footer */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#171e19]/15 bg-[#171e19] px-5 py-4">
-          <button
-            type="button"
-            disabled={Boolean(savingAction)}
-            onClick={() => handleUpdate(null)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c] disabled:opacity-50"
-          >
-            {savingAction === 'save' ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Save className="h-3.5 w-3.5" />
-            )}
-            Save Notes / Edits
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={Boolean(savingAction)}
+              onClick={() => handleUpdate(null)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c] disabled:opacity-50"
+            >
+              {savingAction === 'save' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              Save Notes / Edits
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(savingAction)}
+              onClick={() => setConfirmDelete((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-950/60 px-3.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
+              title="Delete member and photo"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete
+            </button>
+          </div>
 
           <div className="flex items-center gap-2.5">
             <button
