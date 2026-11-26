@@ -164,7 +164,7 @@ function DueInstallmentAdminCard({
   };
 
   return (
-    <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-5 sm:p-6">
+    <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -202,7 +202,7 @@ function DueInstallmentAdminCard({
 
       {/* Existing submission details + screenshot */}
       {record && (
-        <div className="mt-4 space-y-4 border-t border-[#171e19]/10 pt-4">
+        <div className="mt-4 space-y-4 border-t border-slate-200 pt-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {resolvedUrl && (
               <button
@@ -213,7 +213,7 @@ function DueInstallmentAdminCard({
                     title: `${member.full_name} — Due ${item.number} (${formatINR(item.amount)})`,
                   })
                 }
-                className="group relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border-2 border-[#171e19] bg-white shadow-sm"
+                className="group relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border-2 border-[#111111] bg-white shadow-sm"
                 title="Click to enlarge screenshot"
               >
                 <img
@@ -221,8 +221,8 @@ function DueInstallmentAdminCard({
                   alt={`Due ${item.number} proof`}
                   className="h-full w-full object-cover transition group-hover:scale-105"
                 />
-                <span className="absolute inset-0 flex items-center justify-center bg-[#171e19]/50 opacity-0 transition group-hover:opacity-100">
-                  <ZoomIn className="h-6 w-6 text-[#ffe17c]" />
+                <span className="absolute inset-0 flex items-center justify-center bg-[#111111]/55 opacity-0 transition group-hover:opacity-100">
+                  <ZoomIn className="h-6 w-6 text-[#E63214]" />
                 </span>
               </button>
             )}
@@ -252,7 +252,7 @@ function DueInstallmentAdminCard({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Admin note (e.g., UTR mismatch / verified)"
-                className="w-full rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-base font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none focus:border-[#171e19]"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-[#111111] placeholder-slate-400 outline-none focus:border-[#E63214]"
               />
 
               <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
@@ -290,12 +290,12 @@ function DueInstallmentAdminCard({
 
       {/* Manual Cash / Direct Override for Unpaid or Rejected */}
       {(item.status === 'unpaid' || item.status === 'rejected') && (
-        <div className="mt-4 border-t border-[#171e19]/10 pt-4">
+        <div className="mt-4 border-t border-slate-200 pt-4">
           {!manualOpen ? (
             <button
               type="button"
               onClick={() => setManualOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19]/25 bg-white px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#171e19] transition hover:border-[#171e19] hover:bg-[#ffe17c]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#111111] transition hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214]"
             >
               <Banknote className="h-4 w-4" />
               Mark Paid Manually (Cash / Direct)
@@ -303,7 +303,7 @@ function DueInstallmentAdminCard({
           ) : (
             <form
               onSubmit={handleManualVerify}
-              className="space-y-3 rounded-lg border border-[#171e19]/20 bg-white p-4"
+              className="space-y-3 rounded-lg border border-slate-200 bg-white p-4"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
@@ -313,7 +313,7 @@ function DueInstallmentAdminCard({
                   <select
                     value={manualMode}
                     onChange={(e) => setManualMode(e.target.value)}
-                    className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2.5 text-base font-semibold text-[#171e19]"
+                    className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-3.5 py-2.5 text-base font-semibold text-[#111111]"
                   >
                     <option value="Cash">Cash</option>
                     <option value="Direct UPI">Direct UPI</option>
@@ -328,7 +328,7 @@ function DueInstallmentAdminCard({
                     value={manualRef}
                     onChange={(e) => setManualRef(e.target.value)}
                     placeholder="e.g., Receipt #14"
-                    className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2.5 font-mono text-base text-[#171e19]"
+                    className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-3.5 py-2.5 font-mono text-base text-[#111111]"
                   />
                 </div>
               </div>
@@ -337,20 +337,20 @@ function DueInstallmentAdminCard({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Optional admin remark"
-                className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2.5 text-base text-[#171e19]"
+                className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-3.5 py-2.5 text-base text-[#111111]"
               />
               <div className="flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setManualOpen(false)}
-                  className="rounded-full border border-[#171e19]/20 px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#171e19]"
+                  className="rounded-full border border-slate-300 px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#111111]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#171e19] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#ffe17c] hover:bg-[#272727] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                 >
                   {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Confirm &amp; Mark Verified
@@ -576,7 +576,7 @@ export default function MemberInspectorModal({
   };
 
   const inputCls =
-    'w-full rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]';
+    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]';
 
   const statusMeta = {
     verified: {
@@ -618,7 +618,7 @@ export default function MemberInspectorModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Pinned Modal Header */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#171e19]/10 bg-[#171e19] px-6 py-4 text-white sm:px-8">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#111111] px-6 py-4 text-white sm:px-8">
           <div className="flex flex-wrap items-center gap-3.5">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               MEMBER INSPECTION
@@ -639,8 +639,8 @@ export default function MemberInspectorModal({
               }}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                 isEditing
-                  ? 'bg-[#ffe17c] text-[#171e19]'
-                  : 'border border-[#b7c6c2]/30 bg-[#272727] text-white hover:border-[#ffe17c]'
+                  ? 'bg-[#E63214] text-white'
+                  : 'border border-white/25 bg-[#1F1F1F] text-white hover:border-[#E63214]'
               }`}
             >
               <Edit3 className="h-4 w-4" />
@@ -649,7 +649,7 @@ export default function MemberInspectorModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-3.5 py-1.5 text-sm text-[#b7c6c2] hover:bg-[#272727] hover:text-white"
+              className="rounded-lg px-3.5 py-1.5 text-sm text-slate-300 hover:bg-[#1F1F1F] hover:text-white"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
@@ -667,8 +667,8 @@ export default function MemberInspectorModal({
           )}
 
           {/* Top Identity & High-Res Photo */}
-          <div className="flex flex-col items-center gap-6 rounded-2xl border border-[#171e19]/15 bg-[#f8f9fa] p-6 sm:flex-row sm:items-start sm:p-8">
-            <div className="shrink-0 overflow-hidden rounded-xl border-2 border-[#171e19] bg-white shadow-md">
+          <div className="flex flex-col items-center gap-6 rounded-2xl border border-slate-200 bg-[#FAFAFA] p-6 sm:flex-row sm:items-start sm:p-8">
+            <div className="shrink-0 overflow-hidden rounded-xl border-2 border-[#111111] bg-white shadow-md">
               {photoUrl ? (
                 <img
                   src={photoUrl}
@@ -676,7 +676,7 @@ export default function MemberInspectorModal({
                   className="h-56 w-44 object-cover sm:h-60 sm:w-48"
                 />
               ) : (
-                <div className="flex h-56 w-44 flex-col items-center justify-center p-3 text-center text-sm text-[#171e19]/50 sm:h-60 sm:w-48">
+                <div className="flex h-56 w-44 flex-col items-center justify-center p-3 text-center text-sm text-slate-400 sm:h-60 sm:w-48">
                   <span className="font-bold">Photo Unavailable</span>
                   <span className="mt-1 break-all font-mono text-xs">
                     {member.photo_path}
@@ -824,7 +824,7 @@ export default function MemberInspectorModal({
           </div>
 
           {isEditing && (
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-6 sm:grid-cols-3 sm:p-8">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#FAFAFA] p-6 sm:grid-cols-3 sm:p-8">
               <div>
                 <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Subsystem
@@ -878,7 +878,7 @@ export default function MemberInspectorModal({
           )}
 
           {/* Family & Emergency Info */}
-          <div className="rounded-xl border border-[#171e19]/15 bg-white p-6 sm:p-8">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
             <h4 className="mb-4 flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
               <Users className="h-5 w-5" />
               FAMILY &amp; EMERGENCY CONTACT
@@ -979,7 +979,7 @@ export default function MemberInspectorModal({
                     <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Emergency Phone
                     </span>
-                    <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#ffe17c] px-3 py-1 font-mono text-base sm:text-lg font-semibold text-[#171e19]">
+                    <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-3 py-1 font-mono text-base sm:text-lg font-semibold text-[#E63214]">
                       <Phone className="h-4 w-4" />
                       {member.emergency_contact}
                     </p>
@@ -999,7 +999,7 @@ export default function MemberInspectorModal({
           </div>
 
           {/* Licenses & Medical */}
-          <div className="rounded-xl border border-[#171e19]/15 bg-white p-6 sm:p-8">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
             <h4 className="mb-4 flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
               <HeartPulse className="h-5 w-5 text-rose-600" />
               LICENSES &amp; MEDICAL DETAILS
@@ -1127,7 +1127,7 @@ export default function MemberInspectorModal({
           </div>
 
           {/* Admin Notes */}
-          <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-6 sm:p-8">
+          <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-6 sm:p-8">
             <label
               htmlFor="admin-notes"
               className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
@@ -1141,7 +1141,7 @@ export default function MemberInspectorModal({
               value={adminNotes}
               onChange={(e) => setAdminNotes(e.target.value)}
               placeholder="Optional remarks (e.g., 'Photo background approved', 'Re-upload clearer DL')"
-              className="w-full rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder-[#171e19]/40 outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder-slate-400 outline-none focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]"
             />
           </div>
 
@@ -1173,7 +1173,7 @@ export default function MemberInspectorModal({
                   type="button"
                   disabled={Boolean(savingAction)}
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-full border border-[#171e19]/20 bg-white px-4 py-2 text-sm font-semibold text-[#171e19] hover:bg-[#f8f9fa]"
+                  className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#111111] hover:bg-[#FAFAFA]"
                 >
                   Cancel
                 </button>
@@ -1196,13 +1196,13 @@ export default function MemberInspectorModal({
         )}
 
         {/* Pinned Action Footer */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#171e19]/15 bg-[#171e19] px-6 py-4 sm:px-8">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-[#111111] px-6 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               disabled={Boolean(savingAction)}
               onClick={() => handleUpdate(null)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-5 py-2.5 text-sm sm:text-base font-semibold text-white transition hover:border-[#ffe17c] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#1F1F1F] px-5 py-2.5 text-sm sm:text-base font-semibold text-white transition hover:border-[#E63214] disabled:opacity-50"
             >
               {savingAction === 'save' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1266,7 +1266,7 @@ export default function MemberInspectorModal({
           }}
         >
           <div
-            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border-2 border-[#ffe17c] bg-[#171e19] p-3 shadow-2xl"
+            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border-2 border-[#E63214] bg-[#111111] p-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between gap-4 px-1 text-white">
@@ -1274,7 +1274,7 @@ export default function MemberInspectorModal({
               <button
                 type="button"
                 onClick={() => setEnlargedProof(null)}
-                className="rounded-lg bg-[#272727] p-1.5 text-white hover:bg-[#ffe17c] hover:text-[#171e19]"
+                className="rounded-lg bg-[#1F1F1F] p-1.5 text-white hover:bg-[#E63214]"
               >
                 <X className="h-5 w-5" />
               </button>

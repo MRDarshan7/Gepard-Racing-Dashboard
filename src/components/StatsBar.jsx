@@ -46,8 +46,8 @@ export default function StatsBar({ members }) {
       label: 'Total Roster',
       value: total,
       subtext: `${total} member${total === 1 ? '' : 's'} · ${drivers} driver${drivers === 1 ? '' : 's'}`,
-      topBar: 'bg-[#171e19]',
-      iconWrap: 'bg-slate-100 text-[#171e19]',
+      topBar: 'bg-[#111111]',
+      iconWrap: 'bg-slate-100 text-[#111111]',
       Icon: Users,
     },
     {
@@ -99,7 +99,7 @@ export default function StatsBar({ members }) {
                 <Icon className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-3 font-display text-4xl text-[#171e19]">
+            <p className="mt-3 font-display text-4xl text-[#111111]">
               {card.value}
             </p>
             <p className="mt-1.5 text-xs font-medium text-slate-500">
@@ -120,7 +120,7 @@ export default function StatsBar({ members }) {
             <IndianRupee className="h-4 w-4" />
           </div>
         </div>
-        <p className="mt-3 font-display text-4xl text-[#171e19]">
+        <p className="mt-3 font-display text-4xl text-[#111111]">
           {formatINR(totalCollected)}
         </p>
 
