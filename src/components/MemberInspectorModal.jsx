@@ -1,0 +1,693 @@
+import React, { useState, useEffect } from 'react';
+import {
+  X,
+  CheckCircle2,
+  XCircle,
+  Save,
+  Edit3,
+  Phone,
+  FileText,
+  MapPin,
+  Users,
+  HeartPulse,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
+import { supabase, TEAM_MEMBERS_TABLE } from '../lib/supabaseClient';
+import {
+  YEARS_OF_STUDY,
+  BLOOD_GROUPS,
+  SUBSYSTEMS,
+  TEAM_ROLES,
+  TSHIRT_SIZES,
+  DRIVER_ROLES,
+} from '../constants/teamOptions';
+import { VerificationBadge, BloodGroupBadge } from './StatusBadge';
+
+export default function MemberInspectorModal({
+  member,
+  photoUrl,
+  onClose,
+  onMemberUpdated,
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState({});
+  const [adminNotes, setAdminNotes] = useState('');
+  const [savingAction, setSavingAction] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (member) {
+      setDraft({
+        full_name: member.full_name || '',
+        roll_number: member.roll_number || '',
+        year_of_study: member.year_of_study || '',
+        department: member.department || '',
+        blood_group: member.blood_group || '',
+        phone_number: member.phone_number || '',
+        emergency_contact: member.emergency_contact || '',
+        father_name: member.father_name || '',
+        mother_name: member.mother_name || '',
+        permanent_address: member.permanent_address || '',
+        subsystem: member.subsystem || '',
+        team_role: member.team_role || '',
+        tshirt_size: member.tshirt_size || '',
+        driving_license_no: member.driving_license_no || '',
+        fmsci_license_no: member.fmsci_license_no || '',
+        medical_notes: member.medical_notes || '',
+      });
+      setAdminNotes(member.admin_notes || '');
+      setIsEditing(false);
+      setError('');
+    }
+  }, [member]);
+
+  if (!member) return null;
+
+  const updateDraft = (field, value) => {
+    setDraft((prev) => ({
+      ...prev,
+      [field]: field === 'roll_number' ? value.toUpperCase() : value,
+    }));
+    if (error) setError('');
+  };
+
+  const validateEdits = () => {
+    if (!draft.full_name?.trim()) return 'Full name cannot be empty.';
+    if (!draft.roll_number?.trim()) return 'Roll number cannot be empty.';
+    if (!/^\d{10}$/.test(draft.phone_number || '')) {
+      return 'Phone number must be exactly 10 digits.';
+    }
+    if (!/^\d{10}$/.test(draft.emergency_contact || '')) {
+      return 'Emergency contact must be exactly 10 digits.';
+    }
+    if (draft.emergency_contact === draft.phone_number) {
+      return 'Emergency contact must differ from phone number.';
+    }
+    if (
+      DRIVER_ROLES.includes(draft.team_role) &&
+      !draft.driving_license_no?.trim()
+    ) {
+      return 'Driving License Number is required for Drivers / Co-Drivers.';
+    }
+    return null;
+  };
+
+  const handleUpdate = async (nextStatus = null) => {
+    setError('');
+    if (isEditing) {
+      const validationError = validateEdits();
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+    }
+
+    setSavingAction(nextStatus || 'save');
+
+    try {
+      const updatePayload = {
+        admin_notes: adminNotes.trim() || null,
+      };
+
+      if (nextStatus) {
+        updatePayload.verification_status = nextStatus;
+      }
+
+      if (isEditing) {
+        Object.assign(updatePayload, {
+          full_name: draft.full_name.trim(),
+          roll_number: draft.roll_number.trim().toUpperCase(),
+          year_of_study: draft.year_of_study,
+          department: draft.department.trim(),
+          blood_group: draft.blood_group,
+          phone_number: draft.phone_number.trim(),
+          emergency_contact: draft.emergency_contact.trim(),
+          father_name: draft.father_name.trim(),
+          mother_name: draft.mother_name.trim(),
+          permanent_address: draft.permanent_address.trim(),
+          subsystem: draft.subsystem,
+          team_role: draft.team_role,
+          tshirt_size: draft.tshirt_size || null,
+          driving_license_no: draft.driving_license_no.trim() || null,
+          fmsci_license_no: draft.fmsci_license_no.trim() || null,
+          medical_notes: draft.medical_notes.trim() || null,
+        });
+      }
+
+      const { data, error: updateError } = await supabase
+        .from(TEAM_MEMBERS_TABLE)
+        .update(updatePayload)
+        .eq('id', member.id)
+        .select()
+        .single();
+
+      if (updateError) {
+        if (String(updateError.code) === '23505') {
+          setError('This Roll Number is already registered to another member.');
+          return;
+        }
+        throw updateError;
+      }
+
+      onMemberUpdated(data);
+      setIsEditing(false);
+    } catch (err) {
+      setError(err?.message || 'Failed to update member record.');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const inputCls =
+    'w-full rounded-lg border border-[#171e19]/20 bg-white px-3 py-1.5 text-sm font-medium text-[#171e19] outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]';
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-[#171e19]/70 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-2xl flex-col border-l-2 border-[#171e19] bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between border-b border-[#171e19]/10 bg-[#171e19] px-5 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <h2 className="font-display text-2xl text-white">
+              MEMBER INSPECTION
+            </h2>
+            <VerificationBadge status={member.verification_status} />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsEditing((v) => !v);
+                setError('');
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                isEditing
+                  ? 'bg-[#ffe17c] text-[#171e19]'
+                  : 'border border-[#b7c6c2]/30 bg-[#272727] text-white hover:border-[#ffe17c]'
+              }`}
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              {isEditing ? 'Cancel Edit' : 'Edit Fields'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-[#b7c6c2] hover:bg-[#272727] hover:text-white"
+              aria-label="Close modal"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+          {error && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-rose-600 bg-rose-50 p-3 text-xs font-bold text-rose-900">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Top Identity & High-Res Photo */}
+          <div className="flex flex-col items-center gap-5 rounded-2xl border border-[#171e19]/15 bg-[#f8f9fa] p-5 sm:flex-row sm:items-start">
+            <div className="shrink-0 overflow-hidden rounded-xl border-2 border-[#171e19] bg-white shadow-md">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={member.full_name}
+                  className="h-[225px] w-[175px] object-cover"
+                />
+              ) : (
+                <div className="flex h-[225px] w-[175px] flex-col items-center justify-center p-2 text-center text-xs text-[#171e19]/50">
+                  <span className="font-bold">Photo Unavailable</span>
+                  <span className="mt-1 break-all font-mono text-[10px]">
+                    {member.photo_path}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="w-full flex-1 space-y-3">
+              {isEditing ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.full_name}
+                      onChange={(e) => updateDraft('full_name', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                      Roll Number
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.roll_number}
+                      onChange={(e) =>
+                        updateDraft('roll_number', e.target.value)
+                      }
+                      className={`${inputCls} font-mono uppercase`}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                      Blood Group
+                    </label>
+                    <select
+                      value={draft.blood_group}
+                      onChange={(e) =>
+                        updateDraft('blood_group', e.target.value)
+                      }
+                      className={inputCls}
+                    >
+                      {BLOOD_GROUPS.map((bg) => (
+                        <option key={bg} value={bg}>
+                          {bg}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                      Year of Study
+                    </label>
+                    <select
+                      value={draft.year_of_study}
+                      onChange={(e) =>
+                        updateDraft('year_of_study', e.target.value)
+                      }
+                      className={inputCls}
+                    >
+                      {YEARS_OF_STUDY.map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                      Department
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.department}
+                      onChange={(e) =>
+                        updateDraft('department', e.target.value)
+                      }
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-display text-3xl text-[#171e19]">
+                        {member.full_name}
+                      </h3>
+                      <p className="font-mono text-sm font-bold text-[#171e19]/70">
+                        {member.roll_number}
+                      </p>
+                    </div>
+                    <BloodGroupBadge bloodGroup={member.blood_group} />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
+                    <div>
+                      <span className="text-[#171e19]/50">Academic</span>
+                      <p className="font-bold text-[#171e19]">
+                        {member.year_of_study}
+                      </p>
+                      <p className="font-medium text-[#171e19]/70">
+                        {member.department}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#171e19]/50">Assignment</span>
+                      <p className="font-bold text-[#171e19]">
+                        {member.subsystem}
+                      </p>
+                      <p className="font-bold text-[#171e19]/75">
+                        {member.team_role}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#171e19]/50">Personal Phone</span>
+                      <p className="font-mono font-bold text-[#171e19]">
+                        {member.phone_number}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[#171e19]/50">Jersey Size</span>
+                      <p className="font-mono font-bold text-[#171e19]">
+                        {member.tshirt_size || 'Not specified'}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {isEditing && (
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  Subsystem
+                </label>
+                <select
+                  value={draft.subsystem}
+                  onChange={(e) => updateDraft('subsystem', e.target.value)}
+                  className={inputCls}
+                >
+                  {SUBSYSTEMS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  Team Role
+                </label>
+                <select
+                  value={draft.team_role}
+                  onChange={(e) => updateDraft('team_role', e.target.value)}
+                  className={inputCls}
+                >
+                  {TEAM_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  T-Shirt Size
+                </label>
+                <select
+                  value={draft.tshirt_size}
+                  onChange={(e) => updateDraft('tshirt_size', e.target.value)}
+                  className={inputCls}
+                >
+                  <option value="">None</option>
+                  {TSHIRT_SIZES.map((sz) => (
+                    <option key={sz} value={sz}>
+                      {sz}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          {/* Family & Emergency Info */}
+          <div className="rounded-xl border border-[#171e19]/15 bg-white p-4">
+            <h4 className="mb-3 flex items-center gap-2 font-display text-lg text-[#171e19]">
+              <Users className="h-4 w-4" />
+              FAMILY &amp; EMERGENCY CONTACT
+            </h4>
+
+            {isEditing ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Father&apos;s Name
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.father_name}
+                    onChange={(e) => updateDraft('father_name', e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Mother&apos;s Name
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.mother_name}
+                    onChange={(e) => updateDraft('mother_name', e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={draft.phone_number}
+                    onChange={(e) =>
+                      updateDraft(
+                        'phone_number',
+                        e.target.value.replace(/\D/g, '')
+                      )
+                    }
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Emergency Contact
+                  </label>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={draft.emergency_contact}
+                    onChange={(e) =>
+                      updateDraft(
+                        'emergency_contact',
+                        e.target.value.replace(/\D/g, '')
+                      )
+                    }
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Permanent Address
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={draft.permanent_address}
+                    onChange={(e) =>
+                      updateDraft('permanent_address', e.target.value)
+                    }
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3 text-xs">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <span className="text-[#171e19]/50">Father&apos;s Name</span>
+                    <p className="font-bold text-[#171e19]">
+                      {member.father_name}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[#171e19]/50">Mother&apos;s Name</span>
+                    <p className="font-bold text-[#171e19]">
+                      {member.mother_name}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[#171e19]/50">Emergency Phone</span>
+                    <p className="inline-flex items-center gap-1 rounded bg-[#ffe17c] px-2 py-0.5 font-mono font-bold text-[#171e19]">
+                      <Phone className="h-3 w-3" />
+                      {member.emergency_contact}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <span className="inline-flex items-center gap-1 text-[#171e19]/50">
+                    <MapPin className="h-3 w-3" />
+                    Permanent Address
+                  </span>
+                  <p className="mt-0.5 font-medium leading-relaxed text-[#171e19]">
+                    {member.permanent_address}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Licenses & Medical */}
+          <div className="rounded-xl border border-[#171e19]/15 bg-white p-4">
+            <h4 className="mb-3 flex items-center gap-2 font-display text-lg text-[#171e19]">
+              <HeartPulse className="h-4 w-4 text-rose-600" />
+              LICENSES &amp; MEDICAL DETAILS
+            </h4>
+
+            {isEditing ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Driving License No.
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.driving_license_no}
+                    onChange={(e) =>
+                      updateDraft('driving_license_no', e.target.value)
+                    }
+                    className={`${inputCls} font-mono uppercase`}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    FMSCI License No.
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.fmsci_license_no}
+                    onChange={(e) =>
+                      updateDraft('fmsci_license_no', e.target.value)
+                    }
+                    className={`${inputCls} font-mono uppercase`}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    Medical Notes / Allergies
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.medical_notes}
+                    onChange={(e) =>
+                      updateDraft('medical_notes', e.target.value)
+                    }
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                <div>
+                  <span className="text-[#171e19]/50">Driving License No.</span>
+                  <p className="font-mono font-bold text-[#171e19]">
+                    {member.driving_license_no || '—'}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[#171e19]/50">FMSCI License No.</span>
+                  <p className="font-mono font-bold text-[#171e19]">
+                    {member.fmsci_license_no || '—'}
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-[#171e19]/50">
+                    Medical Notes / Allergies
+                  </span>
+                  <p className="mt-0.5 font-bold text-[#171e19]">
+                    {member.medical_notes || 'No medical conditions reported'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Admin Notes */}
+          <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4">
+            <label
+              htmlFor="admin-notes"
+              className="mb-2 flex items-center gap-2 font-display text-lg text-[#171e19]"
+            >
+              <FileText className="h-4 w-4" />
+              ADMIN VERIFICATION NOTES
+            </label>
+            <textarea
+              id="admin-notes"
+              rows={2}
+              value={adminNotes}
+              onChange={(e) => setAdminNotes(e.target.value)}
+              placeholder="Optional remarks (e.g., 'Photo background approved', 'Re-upload clearer DL')"
+              className="w-full rounded-lg border border-[#171e19]/20 bg-white px-3 py-2 text-sm font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-[#171e19]/55">
+            <span>
+              Storage Path:{' '}
+              <code className="font-mono text-[#171e19]">
+                {member.photo_path}
+              </code>
+            </span>
+            <span>
+              Registered:{' '}
+              {member.created_at
+                ? new Date(member.created_at).toLocaleString('en-IN')
+                : '—'}
+            </span>
+          </div>
+        </div>
+
+        {/* Sticky Action Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#171e19]/15 bg-[#171e19] px-5 py-4">
+          <button
+            type="button"
+            disabled={Boolean(savingAction)}
+            onClick={() => handleUpdate(null)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c] disabled:opacity-50"
+          >
+            {savingAction === 'save' ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            Save Notes / Edits
+          </button>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={Boolean(savingAction)}
+              onClick={() => handleUpdate('rejected')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-500 disabled:opacity-50"
+            >
+              {savingAction === 'rejected' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <XCircle className="h-4 w-4" />
+              )}
+              Flag (Rejected)
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(savingAction)}
+              onClick={() => handleUpdate('verified')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffe17c] px-5 py-2 text-xs font-bold text-[#171e19] shadow-md transition hover:bg-[#ffd64f] disabled:opacity-50"
+            >
+              {savingAction === 'verified' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4" />
+              )}
+              Approve (Verified)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

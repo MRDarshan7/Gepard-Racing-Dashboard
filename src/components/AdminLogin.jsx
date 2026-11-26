@@ -1,0 +1,164 @@
+import React, { useState } from 'react';
+import {
+  ShieldCheck,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
+import Navbar from './Navbar';
+
+export default function AdminLogin({ onLoginSuccess }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!isSupabaseConfigured) {
+      setError(
+        'Supabase environment variables are missing. Configure .env first.'
+      );
+      return;
+    }
+
+    if (!email.trim() || !password) {
+      setError('Please enter both your admin email and password.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (authError) {
+        setError(authError.message || 'Invalid login credentials.');
+        return;
+      }
+
+      if (data?.session && onLoginSuccess) {
+        onLoginSuccess(data.session);
+      }
+    } catch (err) {
+      setError(err?.message || 'Unable to sign in right now.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-grid-light text-[#171e19]">
+      <Navbar />
+      <main className="mx-auto flex max-w-md flex-col justify-center px-4 pb-16 pt-32 sm:px-6 sm:pt-36">
+        <div className="rounded-2xl border-2 border-[#171e19] bg-white p-7 shadow-2xl sm:p-8">
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#171e19] text-[#ffe17c]">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <h1 className="font-display text-4xl text-[#171e19]">
+              ADMIN COMMAND{' '}
+              <span className="relative inline-block px-1">
+                <span
+                  className="absolute inset-0 -z-0 rotate-[15deg] bg-[#ffe17c]"
+                  aria-hidden="true"
+                />
+                <span className="relative z-10">LOGIN.</span>
+              </span>
+            </h1>
+            <p className="mt-2 text-xs font-medium text-[#171e19]/65">
+              Authorized Gepard Racing Leads &amp; Faculty Coordinators only.
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-600 bg-rose-50 p-3 text-xs font-medium text-rose-900">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+              >
+                Admin Email
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
+                <input
+                  id="admin-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="captain@gepardracing.edu"
+                  autoComplete="email"
+                  className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] py-2.5 pl-10 pr-3.5 text-sm font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#171e19]"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#171e19]/45" />
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] py-2.5 pl-10 pr-10 text-sm font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none transition focus:border-[#171e19] focus:bg-white focus:ring-2 focus:ring-[#ffe17c]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#171e19]/50 hover:text-[#171e19]"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#171e19] bg-[#ffe17c] px-4 py-3 font-display text-xl text-[#171e19] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  SIGNING IN...
+                </>
+              ) : (
+                'SIGN IN TO DASHBOARD'
+              )}
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  );
+}
