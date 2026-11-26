@@ -36,7 +36,6 @@ import {
   formatINR,
   computeMemberDuesSummary,
 } from '../constants/teamOptions';
-import { VerificationBadge, BloodGroupBadge } from './StatusBadge';
 
 function DueInstallmentAdminCard({
   member,
@@ -165,37 +164,37 @@ function DueInstallmentAdminCard({
   };
 
   return (
-    <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#171e19]/55">
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
             Due {item.number}
           </span>
-          <p className="font-display text-xl text-[#171e19]">
+          <p className="mt-0.5 text-xl font-bold text-slate-900">
             {item.label} · {formatINR(item.amount)}
           </p>
         </div>
 
         {item.status === 'verified' && (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-emerald-700">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             Verified ✓
           </span>
         )}
         {item.status === 'pending' && (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-            <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-amber-800">
+            <Clock className="h-4 w-4 shrink-0 text-amber-600" />
             Pending Proof
           </span>
         )}
         {item.status === 'rejected' && (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
-            <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-rose-700">
+            <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
             Rejected
           </span>
         )}
         {item.status === 'unpaid' && (
-          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1 text-xs sm:text-sm font-semibold text-slate-600">
             Unpaid
           </span>
         )}
@@ -203,8 +202,8 @@ function DueInstallmentAdminCard({
 
       {/* Existing submission details + screenshot */}
       {record && (
-        <div className="mt-3 space-y-3 border-t border-[#171e19]/10 pt-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="mt-4 space-y-4 border-t border-[#171e19]/10 pt-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {resolvedUrl && (
               <button
                 type="button"
@@ -214,7 +213,7 @@ function DueInstallmentAdminCard({
                     title: `${member.full_name} — Due ${item.number} (${formatINR(item.amount)})`,
                   })
                 }
-                className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 border-[#171e19] bg-white"
+                className="group relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border-2 border-[#171e19] bg-white shadow-sm"
                 title="Click to enlarge screenshot"
               >
                 <img
@@ -223,22 +222,26 @@ function DueInstallmentAdminCard({
                   className="h-full w-full object-cover transition group-hover:scale-105"
                 />
                 <span className="absolute inset-0 flex items-center justify-center bg-[#171e19]/50 opacity-0 transition group-hover:opacity-100">
-                  <ZoomIn className="h-5 w-5 text-[#ffe17c]" />
+                  <ZoomIn className="h-6 w-6 text-[#ffe17c]" />
                 </span>
               </button>
             )}
 
-            <div className="flex-1 space-y-2 text-xs">
-              <div className="grid grid-cols-2 gap-2">
+            <div className="flex-1 space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <span className="text-[#171e19]/55">Mode</span>
-                  <p className="font-bold text-[#171e19]">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    Mode
+                  </span>
+                  <p className="mt-1 text-base font-semibold text-slate-900">
                     {record.payment_mode || 'UPI'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[#171e19]/55">UTR / Ref</span>
-                  <p className="break-all font-mono font-bold text-[#171e19]">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    UTR / Ref
+                  </span>
+                  <p className="mt-1 break-all font-mono text-base font-semibold text-slate-900">
                     {record.transaction_id || '—'}
                   </p>
                 </div>
@@ -249,21 +252,21 @@ function DueInstallmentAdminCard({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Admin note (e.g., UTR mismatch / verified)"
-                className="w-full rounded-lg border border-[#171e19]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none focus:border-[#171e19]"
+                className="w-full rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-base font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none focus:border-[#171e19]"
               />
 
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
                 {item.status !== 'verified' && (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => handleStatusChange('verified')}
-                    className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                   >
                     {busy ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <CheckCircle2 className="h-3 w-3" />
+                      <CheckCircle2 className="h-4 w-4" />
                     )}
                     Approve
                   </button>
@@ -273,9 +276,9 @@ function DueInstallmentAdminCard({
                     type="button"
                     disabled={busy}
                     onClick={() => handleStatusChange('rejected')}
-                    className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                   >
-                    <XCircle className="h-3 w-3" />
+                    <XCircle className="h-4 w-4" />
                     Reject
                   </button>
                 )}
@@ -287,37 +290,37 @@ function DueInstallmentAdminCard({
 
       {/* Manual Cash / Direct Override for Unpaid or Rejected */}
       {(item.status === 'unpaid' || item.status === 'rejected') && (
-        <div className="mt-3 border-t border-[#171e19]/10 pt-3">
+        <div className="mt-4 border-t border-[#171e19]/10 pt-4">
           {!manualOpen ? (
             <button
               type="button"
               onClick={() => setManualOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19]/25 bg-white px-3 py-1 text-[11px] font-bold text-[#171e19] transition hover:border-[#171e19] hover:bg-[#ffe17c]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#171e19]/25 bg-white px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#171e19] transition hover:border-[#171e19] hover:bg-[#ffe17c]"
             >
-              <Banknote className="h-3.5 w-3.5" />
+              <Banknote className="h-4 w-4" />
               Mark Paid Manually (Cash / Direct)
             </button>
           ) : (
             <form
               onSubmit={handleManualVerify}
-              className="space-y-2.5 rounded-lg border border-[#171e19]/20 bg-white p-3 text-xs"
+              className="space-y-3 rounded-lg border border-[#171e19]/20 bg-white p-4"
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[10px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Payment Mode
                   </label>
                   <select
                     value={manualMode}
                     onChange={(e) => setManualMode(e.target.value)}
-                    className="w-full rounded border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1.5 text-xs font-bold text-[#171e19]"
+                    className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2.5 text-base font-semibold text-[#171e19]"
                   >
                     <option value="Cash">Cash</option>
                     <option value="Direct UPI">Direct UPI</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Reference / Receipt (Optional)
                   </label>
                   <input
@@ -325,7 +328,7 @@ function DueInstallmentAdminCard({
                     value={manualRef}
                     onChange={(e) => setManualRef(e.target.value)}
                     placeholder="e.g., Receipt #14"
-                    className="w-full rounded border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1.5 font-mono text-xs text-[#171e19]"
+                    className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2.5 font-mono text-base text-[#171e19]"
                   />
                 </div>
               </div>
@@ -334,22 +337,22 @@ function DueInstallmentAdminCard({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Optional admin remark"
-                className="w-full rounded border border-[#171e19]/20 bg-[#f8f9fa] px-2.5 py-1.5 text-xs text-[#171e19]"
+                className="w-full rounded-lg border border-[#171e19]/20 bg-[#f8f9fa] px-3.5 py-2.5 text-base text-[#171e19]"
               />
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setManualOpen(false)}
-                  className="rounded-full border border-[#171e19]/20 px-3 py-1 text-[11px] font-bold text-[#171e19]"
+                  className="rounded-full border border-[#171e19]/20 px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#171e19]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#171e19] px-3.5 py-1 text-[11px] font-bold text-[#ffe17c] hover:bg-[#272727] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#171e19] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#ffe17c] hover:bg-[#272727] disabled:opacity-50"
                 >
-                  {busy && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Confirm &amp; Mark Verified
                 </button>
               </div>
@@ -573,7 +576,34 @@ export default function MemberInspectorModal({
   };
 
   const inputCls =
-    'w-full rounded-lg border border-[#171e19]/20 bg-white px-3 py-1.5 text-sm font-medium text-[#171e19] outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]';
+    'w-full rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]';
+
+  const statusMeta = {
+    verified: {
+      label: 'Verified',
+      classes: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+      iconCls: 'text-emerald-600',
+      Icon: CheckCircle2,
+    },
+    pending: {
+      label: 'Pending Review',
+      classes: 'border-amber-200 bg-amber-50 text-amber-800',
+      iconCls: 'text-amber-600',
+      Icon: Clock,
+    },
+    rejected: {
+      label: 'Rejected',
+      classes: 'border-rose-200 bg-rose-50 text-rose-700',
+      iconCls: 'text-rose-600',
+      Icon: XCircle,
+    },
+  }[member.verification_status] || {
+    label: 'Pending Review',
+    classes: 'border-amber-200 bg-amber-50 text-amber-800',
+    iconCls: 'text-amber-600',
+    Icon: Clock,
+  };
+  const StatusIcon = statusMeta.Icon;
 
   return (
     <div
@@ -584,37 +614,42 @@ export default function MemberInspectorModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Member inspection for ${member.full_name}`}
-        className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="relative flex max-h-[92vh] w-[94vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Pinned Modal Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-[#171e19]/10 bg-[#171e19] px-5 py-4 text-white">
-          <div className="flex items-center gap-3">
-            <h2 className="font-display text-2xl text-white">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#171e19]/10 bg-[#171e19] px-6 py-4 text-white sm:px-8">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               MEMBER INSPECTION
             </h2>
-            <VerificationBadge status={member.verification_status} />
+            <span
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold ${statusMeta.classes}`}
+            >
+              <StatusIcon className={`h-4 w-4 shrink-0 ${statusMeta.iconCls}`} />
+              {statusMeta.label}
+            </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
                 setIsEditing((v) => !v);
                 setError('');
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                 isEditing
                   ? 'bg-[#ffe17c] text-[#171e19]'
                   : 'border border-[#b7c6c2]/30 bg-[#272727] text-white hover:border-[#ffe17c]'
               }`}
             >
-              <Edit3 className="h-3.5 w-3.5" />
+              <Edit3 className="h-4 w-4" />
               {isEditing ? 'Cancel Edit' : 'Edit Fields'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#b7c6c2] hover:bg-[#272727] hover:text-white"
+              className="rounded-lg px-3.5 py-1.5 text-sm text-[#b7c6c2] hover:bg-[#272727] hover:text-white"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
@@ -623,38 +658,38 @@ export default function MemberInspectorModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-6">
+        <div className="flex-1 space-y-6 overflow-y-auto p-6 sm:p-8">
           {error && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-600 bg-rose-50 p-3 text-xs font-bold text-rose-900">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <div className="flex items-start gap-3 rounded-xl border border-rose-600 bg-rose-50 p-4 text-sm font-bold text-rose-900">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Top Identity & High-Res Photo */}
-          <div className="flex flex-col items-center gap-5 rounded-2xl border border-[#171e19]/15 bg-[#f8f9fa] p-5 sm:flex-row sm:items-start">
+          <div className="flex flex-col items-center gap-6 rounded-2xl border border-[#171e19]/15 bg-[#f8f9fa] p-6 sm:flex-row sm:items-start sm:p-8">
             <div className="shrink-0 overflow-hidden rounded-xl border-2 border-[#171e19] bg-white shadow-md">
               {photoUrl ? (
                 <img
                   src={photoUrl}
                   alt={member.full_name}
-                  className="h-[225px] w-[175px] object-cover"
+                  className="h-56 w-44 object-cover sm:h-60 sm:w-48"
                 />
               ) : (
-                <div className="flex h-[225px] w-[175px] flex-col items-center justify-center p-2 text-center text-xs text-[#171e19]/50">
+                <div className="flex h-56 w-44 flex-col items-center justify-center p-3 text-center text-sm text-[#171e19]/50 sm:h-60 sm:w-48">
                   <span className="font-bold">Photo Unavailable</span>
-                  <span className="mt-1 break-all font-mono text-[10px]">
+                  <span className="mt-1 break-all font-mono text-xs">
                     {member.photo_path}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="w-full flex-1 space-y-3">
+            <div className="w-full flex-1 space-y-4">
               {isEditing ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Full Name
                     </label>
                     <input
@@ -665,7 +700,7 @@ export default function MemberInspectorModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Roll Number
                     </label>
                     <input
@@ -678,7 +713,7 @@ export default function MemberInspectorModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Blood Group
                     </label>
                     <select
@@ -696,7 +731,7 @@ export default function MemberInspectorModal({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Year of Study
                     </label>
                     <select
@@ -714,7 +749,7 @@ export default function MemberInspectorModal({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Department
                     </label>
                     <input
@@ -729,46 +764,56 @@ export default function MemberInspectorModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-3xl text-[#171e19]">
+                      <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                         {member.full_name}
                       </h3>
-                      <p className="font-mono text-sm font-bold text-[#171e19]/70">
+                      <p className="mt-1 font-mono text-lg font-semibold text-slate-600">
                         {member.roll_number}
                       </p>
                     </div>
-                    <BloodGroupBadge bloodGroup={member.blood_group} />
+                    <span className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-1 font-mono text-base font-bold text-slate-900">
+                      {member.blood_group}
+                    </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
+                  <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
                     <div>
-                      <span className="text-[#171e19]/50">Academic</span>
-                      <p className="font-bold text-[#171e19]">
+                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Academic
+                      </span>
+                      <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
                         {member.year_of_study}
                       </p>
-                      <p className="font-medium text-[#171e19]/70">
+                      <p className="text-sm sm:text-base font-medium text-slate-600">
                         {member.department}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#171e19]/50">Assignment</span>
-                      <p className="font-bold text-[#171e19]">
+                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Assignment
+                      </span>
+                      <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
                         {member.subsystem}
                       </p>
-                      <p className="font-bold text-[#171e19]/75">
+                      <p className="text-sm sm:text-base font-semibold text-slate-700">
                         {member.team_role}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#171e19]/50">Personal Phone</span>
-                      <p className="font-mono font-bold text-[#171e19]">
+                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Personal Phone
+                      </span>
+                      <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
                         {member.phone_number}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[#171e19]/50">Jersey Size</span>
-                      <p className="font-mono font-bold text-[#171e19]">
+                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Jersey Size
+                      </span>
+                      <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
                         {member.tshirt_size || 'Not specified'}
                       </p>
                     </div>
@@ -779,9 +824,9 @@ export default function MemberInspectorModal({
           </div>
 
           {isEditing && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-6 sm:grid-cols-3 sm:p-8">
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Subsystem
                 </label>
                 <select
@@ -797,7 +842,7 @@ export default function MemberInspectorModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Team Role
                 </label>
                 <select
@@ -813,7 +858,7 @@ export default function MemberInspectorModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                   T-Shirt Size
                 </label>
                 <select
@@ -833,16 +878,16 @@ export default function MemberInspectorModal({
           )}
 
           {/* Family & Emergency Info */}
-          <div className="rounded-xl border border-[#171e19]/15 bg-white p-4">
-            <h4 className="mb-3 flex items-center gap-2 font-display text-lg text-[#171e19]">
-              <Users className="h-4 w-4" />
+          <div className="rounded-xl border border-[#171e19]/15 bg-white p-6 sm:p-8">
+            <h4 className="mb-4 flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+              <Users className="h-5 w-5" />
               FAMILY &amp; EMERGENCY CONTACT
             </h4>
 
             {isEditing ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Father&apos;s Name
                   </label>
                   <input
@@ -853,7 +898,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Mother&apos;s Name
                   </label>
                   <input
@@ -864,7 +909,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Phone Number
                   </label>
                   <input
@@ -881,7 +926,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Emergency Contact
                   </label>
                   <input
@@ -898,7 +943,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Permanent Address
                   </label>
                   <textarea
@@ -912,34 +957,40 @@ export default function MemberInspectorModal({
                 </div>
               </div>
             ) : (
-              <div className="space-y-3 text-xs">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
-                    <span className="text-[#171e19]/50">Father&apos;s Name</span>
-                    <p className="font-bold text-[#171e19]">
+                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      Father&apos;s Name
+                    </span>
+                    <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
                       {member.father_name}
                     </p>
                   </div>
                   <div>
-                    <span className="text-[#171e19]/50">Mother&apos;s Name</span>
-                    <p className="font-bold text-[#171e19]">
+                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      Mother&apos;s Name
+                    </span>
+                    <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
                       {member.mother_name}
                     </p>
                   </div>
                   <div>
-                    <span className="text-[#171e19]/50">Emergency Phone</span>
-                    <p className="inline-flex items-center gap-1 rounded bg-[#ffe17c] px-2 py-0.5 font-mono font-bold text-[#171e19]">
-                      <Phone className="h-3 w-3" />
+                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      Emergency Phone
+                    </span>
+                    <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#ffe17c] px-3 py-1 font-mono text-base sm:text-lg font-semibold text-[#171e19]">
+                      <Phone className="h-4 w-4" />
                       {member.emergency_contact}
                     </p>
                   </div>
                 </div>
                 <div>
-                  <span className="inline-flex items-center gap-1 text-[#171e19]/50">
-                    <MapPin className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <MapPin className="h-4 w-4" />
                     Permanent Address
                   </span>
-                  <p className="mt-0.5 font-medium leading-relaxed text-[#171e19]">
+                  <p className="mt-1 text-base sm:text-lg font-semibold leading-relaxed text-slate-900">
                     {member.permanent_address}
                   </p>
                 </div>
@@ -948,16 +999,16 @@ export default function MemberInspectorModal({
           </div>
 
           {/* Licenses & Medical */}
-          <div className="rounded-xl border border-[#171e19]/15 bg-white p-4">
-            <h4 className="mb-3 flex items-center gap-2 font-display text-lg text-[#171e19]">
-              <HeartPulse className="h-4 w-4 text-rose-600" />
+          <div className="rounded-xl border border-[#171e19]/15 bg-white p-6 sm:p-8">
+            <h4 className="mb-4 flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+              <HeartPulse className="h-5 w-5 text-rose-600" />
               LICENSES &amp; MEDICAL DETAILS
             </h4>
 
             {isEditing ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Driving License No.
                   </label>
                   <input
@@ -970,7 +1021,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     FMSCI License No.
                   </label>
                   <input
@@ -983,7 +1034,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-bold uppercase text-[#171e19]/60">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Medical Notes / Allergies
                   </label>
                   <input
@@ -997,24 +1048,28 @@ export default function MemberInspectorModal({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <span className="text-[#171e19]/50">Driving License No.</span>
-                  <p className="font-mono font-bold text-[#171e19]">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    Driving License No.
+                  </span>
+                  <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
                     {member.driving_license_no || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[#171e19]/50">FMSCI License No.</span>
-                  <p className="font-mono font-bold text-[#171e19]">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    FMSCI License No.
+                  </span>
+                  <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
                     {member.fmsci_license_no || '—'}
                   </p>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-[#171e19]/50">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                     Medical Notes / Allergies
                   </span>
-                  <p className="mt-0.5 font-bold text-[#171e19]">
+                  <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
                     {member.medical_notes || 'No medical conditions reported'}
                   </p>
                 </div>
@@ -1023,10 +1078,10 @@ export default function MemberInspectorModal({
           </div>
 
           {/* Dues & Payment Proofs (₹8,000) */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-              <h4 className="flex items-center gap-2 font-display text-lg text-[#171e19]">
-                <IndianRupee className="h-4 w-4" />
+          <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <h4 className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+                <IndianRupee className="h-5 w-5" />
                 DUES &amp; PAYMENT PROOFS (₹8,000)
               </h4>
               {(() => {
@@ -1041,7 +1096,7 @@ export default function MemberInspectorModal({
                       : 'border-slate-200 bg-slate-100 text-slate-600';
                 return (
                   <span
-                    className={`rounded-full border px-3 py-0.5 font-mono text-xs font-bold ${pillCls}`}
+                    className={`rounded-full border px-3.5 py-1 font-mono text-sm font-bold ${pillCls}`}
                   >
                     {formatINR(ds.verifiedTotal)} / {formatINR(TOTAL_TEAM_FEE)} Verified
                   </span>
@@ -1049,7 +1104,7 @@ export default function MemberInspectorModal({
               })()}
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               {(
                 member.duesSummary ||
                 computeMemberDuesSummary(member.duePayments || [])
@@ -1072,12 +1127,12 @@ export default function MemberInspectorModal({
           </div>
 
           {/* Admin Notes */}
-          <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-4">
+          <div className="rounded-xl border border-[#171e19]/15 bg-[#f8f9fa] p-6 sm:p-8">
             <label
               htmlFor="admin-notes"
-              className="mb-2 flex items-center gap-2 font-display text-lg text-[#171e19]"
+              className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="h-5 w-5" />
               ADMIN VERIFICATION NOTES
             </label>
             <textarea
@@ -1086,14 +1141,14 @@ export default function MemberInspectorModal({
               value={adminNotes}
               onChange={(e) => setAdminNotes(e.target.value)}
               placeholder="Optional remarks (e.g., 'Photo background approved', 'Re-upload clearer DL')"
-              className="w-full rounded-lg border border-[#171e19]/20 bg-white px-3 py-2 text-sm font-medium text-[#171e19] placeholder-[#171e19]/40 outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]"
+              className="w-full rounded-lg border border-[#171e19]/20 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder-[#171e19]/40 outline-none focus:border-[#171e19] focus:ring-2 focus:ring-[#ffe17c]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-[#171e19]/55">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
             <span>
               Storage Path:{' '}
-              <code className="font-mono text-[#171e19]">
+              <code className="font-mono text-slate-800">
                 {member.photo_path}
               </code>
             </span>
@@ -1108,17 +1163,17 @@ export default function MemberInspectorModal({
 
         {/* Delete Confirmation Banner */}
         {confirmDelete && (
-          <div className="shrink-0 border-t-2 border-rose-600 bg-rose-50 px-5 py-3.5">
+          <div className="shrink-0 border-t-2 border-rose-600 bg-rose-50 px-6 py-4">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <p className="text-xs font-bold text-rose-900">
+              <p className="text-sm font-bold text-rose-900">
                 Permanently delete <span className="underline">{member.full_name}</span> ({member.roll_number}) and their passport photo?
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={Boolean(savingAction)}
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-full border border-[#171e19]/20 bg-white px-3.5 py-1.5 text-xs font-bold text-[#171e19] hover:bg-[#f8f9fa]"
+                  className="rounded-full border border-[#171e19]/20 bg-white px-4 py-2 text-sm font-semibold text-[#171e19] hover:bg-[#f8f9fa]"
                 >
                   Cancel
                 </button>
@@ -1126,12 +1181,12 @@ export default function MemberInspectorModal({
                   type="button"
                   disabled={Boolean(savingAction)}
                   onClick={handleDeleteMember}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
                 >
                   {savingAction === 'delete' ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   )}
                   Confirm Delete
                 </button>
@@ -1141,18 +1196,18 @@ export default function MemberInspectorModal({
         )}
 
         {/* Pinned Action Footer */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#171e19]/15 bg-[#171e19] px-5 py-4">
-          <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#171e19]/15 bg-[#171e19] px-6 py-4 sm:px-8">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               disabled={Boolean(savingAction)}
               onClick={() => handleUpdate(null)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-4 py-2 text-xs font-bold text-white transition hover:border-[#ffe17c] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-[#b7c6c2]/30 bg-[#272727] px-5 py-2.5 text-sm sm:text-base font-semibold text-white transition hover:border-[#ffe17c] disabled:opacity-50"
             >
               {savingAction === 'save' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Save className="h-3.5 w-3.5" />
+                <Save className="h-4 w-4" />
               )}
               Save Notes / Edits
             </button>
@@ -1161,23 +1216,23 @@ export default function MemberInspectorModal({
               type="button"
               disabled={Boolean(savingAction)}
               onClick={() => setConfirmDelete((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-950/60 px-3.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-950/60 px-5 py-2.5 text-sm sm:text-base font-semibold text-rose-300 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
               title="Delete member and photo"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-4 w-4" />
               Delete
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               disabled={Boolean(savingAction)}
               onClick={() => handleUpdate('rejected')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm sm:text-base font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
             >
               {savingAction === 'rejected' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <XCircle className="h-4 w-4" />
               )}
@@ -1188,10 +1243,10 @@ export default function MemberInspectorModal({
               type="button"
               disabled={Boolean(savingAction)}
               onClick={() => handleUpdate('verified')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm sm:text-base font-semibold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-50"
             >
               {savingAction === 'verified' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <CheckCircle2 className="h-4 w-4" />
               )}
