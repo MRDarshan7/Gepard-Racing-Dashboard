@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { supabase, TEAM_MEMBERS_TABLE } from '../lib/supabaseClient';
 import { DRIVER_ROLES } from '../constants/teamOptions';
+import Navbar from '../components/Navbar';
 import AdminLogin from '../components/AdminLogin';
 
 export default function EmergencyPrintPage() {
@@ -77,6 +78,11 @@ export default function EmergencyPrintPage() {
     return members;
   }, [members, scope]);
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    setMembers([]);
+  };
+
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-grid-light text-[#111111]">
@@ -90,7 +96,8 @@ export default function EmergencyPrintPage() {
   }
 
   return (
-    <div className="min-h-screen bg-grid-light text-[#111111] print:min-h-0 print:bg-white print:text-black">
+    <div className="min-h-screen bg-grid-light pt-16 text-[#111111] sm:pt-20 print:min-h-0 print:bg-white print:pt-0 print:text-black">
+      <Navbar onSignOut={handleSignOut} />
       {/* Screen-only toolbar */}
       <div className="border-b border-slate-800 bg-[#111111] px-4 py-3.5 text-white print:hidden sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">

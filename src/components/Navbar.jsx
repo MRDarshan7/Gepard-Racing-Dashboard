@@ -5,12 +5,15 @@ import { isSupabaseConfigured } from '../lib/supabaseClient';
 
 const LOGO_CANDIDATES = ['/gepard-logo.jpg', '/gepard-logo.png'];
 
-export default function Navbar({ rightSlot = null }) {
+export default function Navbar({ onSignOut = null }) {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
+  const isDues = location.pathname === '/dues';
   const [logoIndex, setLogoIndex] = useState(0);
 
   const showImageLogo = logoIndex < LOGO_CANDIDATES.length;
+  const pillBase =
+    'inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:px-5 sm:py-2 sm:text-sm';
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md print:hidden">
@@ -48,49 +51,41 @@ export default function Navbar({ rightSlot = null }) {
           )}
         </div>
 
-        {/* Right Side: Clean Single-Row Actions */}
-        <div className="flex items-center gap-2 sm:gap-3.5">
-          {!isAdmin ? (
-            <>
-              <Link
-                to="/dues"
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition duration-300 sm:px-5 sm:text-sm ${
-                  location.pathname === '/dues'
-                    ? 'bg-[#111111] text-white'
-                    : 'border border-slate-300 bg-white text-[#111111] hover:border-[#111111]'
-                }`}
-              >
-                Pay Dues
-              </Link>
-              <Link
-                to="/?onboard=true"
-                className="rounded-full bg-[#E63214] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition duration-300 hover:bg-[#C8270D] active:bg-[#A81F09] sm:px-5 sm:text-sm"
-              >
-                Onboard
-              </Link>
-              <Link
-                to="/admin"
-                className="rounded-full bg-[#111111] px-4 py-1.5 text-xs font-bold text-white transition duration-300 hover:bg-[#262626] sm:px-5 sm:text-sm"
-              >
-                Admin Login
-              </Link>
-            </>
+        {/* Right Side: Identical Three-Pill Navigation Across All Routes */}
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <Link
+            to="/dues"
+            className={`${pillBase} ${
+              isDues
+                ? 'border-[#E63214] bg-[#FEF3F1] text-[#E63214]'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            Pay Dues
+          </Link>
+
+          <Link
+            to="/?onboard=true"
+            className={`${pillBase} border-transparent bg-[#E63214] text-white hover:bg-[#C8270D]`}
+          >
+            Onboard
+          </Link>
+
+          {isAdmin && typeof onSignOut === 'function' ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className={`${pillBase} border-transparent bg-[#111111] text-white hover:bg-neutral-800`}
+            >
+              Sign Out
+            </button>
           ) : (
-            <>
-              <Link
-                to="/"
-                className="hidden text-xs font-semibold text-slate-600 transition hover:text-[#111111] sm:inline-block sm:text-sm"
-              >
-                Student Onboarding
-              </Link>
-              <Link
-                to="/dues"
-                className="hidden text-xs font-semibold text-slate-600 transition hover:text-[#111111] sm:inline-block sm:text-sm"
-              >
-                Pay Dues
-              </Link>
-              {rightSlot}
-            </>
+            <Link
+              to="/admin"
+              className={`${pillBase} border-transparent bg-[#111111] text-white hover:bg-neutral-800`}
+            >
+              Admin Login
+            </Link>
           )}
         </div>
       </div>

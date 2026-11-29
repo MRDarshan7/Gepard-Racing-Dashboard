@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  LogOut,
   RefreshCw,
   FileSpreadsheet,
   FolderArchive,
@@ -382,20 +381,9 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-grid-light text-[#111111]">
-      <Navbar
-        rightSlot={
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#262626] sm:px-5 sm:text-sm"
-          >
-            <LogOut className="h-3.5 w-3.5 text-[#E63214]" />
-            <span>Sign Out</span>
-          </button>
-        }
-      />
+      <Navbar onSignOut={handleSignOut} />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 pb-16 pt-24 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
         {/* Compact Page Header & Consolidated Export Toolbar */}
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end">
           <div>
