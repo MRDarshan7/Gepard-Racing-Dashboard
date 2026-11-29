@@ -13,7 +13,7 @@ export default function Navbar({ onSignOut = null }) {
 
   const showImageLogo = logoIndex < LOGO_CANDIDATES.length;
   const pillBase =
-    'inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 sm:px-5 sm:py-2 sm:text-sm';
+    'inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ease-out active:scale-95 sm:px-5 sm:py-2 sm:text-sm';
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md print:hidden">
@@ -22,7 +22,7 @@ export default function Navbar({ onSignOut = null }) {
         <div className="flex items-center gap-3">
           <Link
             to="/"
-            className="group flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.02]"
+            className="group flex items-center gap-2.5 transition-transform duration-300 ease-out hover:scale-[1.02]"
           >
             {showImageLogo ? (
               <img

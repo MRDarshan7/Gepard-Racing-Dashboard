@@ -101,7 +101,7 @@ function FieldLabel({ htmlFor, label, required = false, hint }) {
 }
 
 const inputBase =
-  'w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-200 focus:ring-2';
+  'w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:ring-2';
 const inputNormal =
   'border-slate-300 focus:border-[#E63214] focus:ring-[#FBD5CE]';
 const inputError =
@@ -443,15 +443,16 @@ export default function OnboardingPage() {
       {/* 1. FOCUSED HERO ENTRY SCREEN */}
       {!isFormVisible && (
         <main
+          key="hero-view"
           id="hero"
           ref={heroRef}
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={handleHeroMouseLeave}
-          className="bg-grid-light relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 pt-16 sm:px-6 sm:pt-20"
+          className="animate-fade-in bg-grid-light relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 pt-16 sm:px-6 sm:pt-20"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out"
             style={{
               opacity: 'var(--spot-opacity, 0)',
               background:
@@ -477,7 +478,7 @@ export default function OnboardingPage() {
                 style={{ animationDelay: '140ms' }}
               >
                 <span
-                  className="absolute inset-0 -z-0 rotate-[10deg] rounded-sm bg-[#E63214]"
+                  className="absolute inset-0 -z-0 rotate-[2deg] rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
                 <span className="relative z-10 text-white">GRID.</span>
@@ -491,10 +492,10 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={handleStartOnboarding}
-                className="group card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E63214] px-9 py-4 text-base font-bold uppercase tracking-wider text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-xl active:scale-[0.98] active:bg-[#A81F09] sm:text-lg"
+                className="group card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E63214] px-9 py-4 text-base font-bold uppercase tracking-wider text-white shadow-lg transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-xl active:scale-[0.98] active:bg-[#A81F09] sm:text-lg"
               >
                 START ONBOARDING
-                <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
+                <ArrowRight className="h-5 w-5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
               </button>
             </div>
           </div>
@@ -504,6 +505,7 @@ export default function OnboardingPage() {
       {/* 2. CLICK-TO-REVEAL REGISTRATION FORM SECTION */}
       {isFormVisible && (
         <section
+          key="onboard-view"
           id="onboard"
           ref={registerSectionRef}
           className="bg-grid-light flex-1 px-4 pb-20 pt-28 sm:px-6 sm:pt-32"
@@ -514,7 +516,7 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={handleBackToHero}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111111] transition hover:border-[#111111] hover:bg-[#FAFAFA]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111111] transition-all duration-300 ease-out hover:border-[#111111] hover:bg-[#FAFAFA]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back

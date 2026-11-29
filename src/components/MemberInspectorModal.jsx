@@ -576,7 +576,7 @@ export default function MemberInspectorModal({
   };
 
   const inputCls =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 outline-none focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]';
+    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]';
 
   const statusMeta = {
     verified: {

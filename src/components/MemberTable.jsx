@@ -97,7 +97,7 @@ export default function MemberTable({
   );
 
   const selectCls =
-    'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] sm:text-sm';
+    'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] sm:text-sm';
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
@@ -112,7 +112,7 @@ export default function MemberTable({
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
               placeholder="Search by full name or roll number..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]"
             />
           </div>
 
@@ -169,7 +169,7 @@ export default function MemberTable({
 
         {/* Collapsible Secondary Filters */}
         <div
-          className={`grid transition-all duration-200 ease-out ${
+          className={`grid transition-all duration-300 ease-out ${
             filtersExpanded
               ? 'mt-3 grid-rows-[1fr] opacity-100'
               : 'pointer-events-none grid-rows-[0fr] opacity-0'
@@ -356,9 +356,9 @@ export default function MemberTable({
                           e.stopPropagation();
                           onInspect(member);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-150 hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214] active:scale-95"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-300 ease-out hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214] active:scale-95"
                       >
-                        <Eye className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                        <Eye className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
                         Inspect
                       </button>
                     </td>

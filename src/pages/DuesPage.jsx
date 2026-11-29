@@ -166,7 +166,7 @@ function InstallmentCard({
   return (
     <div
       style={{ animationDelay: `${index * 70}ms` }}
-      className={`animate-fade-up flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+      className={`animate-fade-up flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md ${
         isVerified
           ? 'border-emerald-600 bg-white'
           : isPending
@@ -303,7 +303,7 @@ function InstallmentCard({
                 if (cardError) setCardError('');
               }}
               placeholder="e.g., 432198765432"
-              className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-3.5 py-2 font-mono text-sm font-bold text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
+              className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-3.5 py-2 font-mono text-sm font-bold text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
             />
           </div>
 
@@ -339,14 +339,14 @@ function InstallmentCard({
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition-all duration-200 ${
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition-all duration-300 ease-out ${
                   isDragging
                     ? 'scale-[1.01] border-[#E63214] bg-[#FEF3F1]'
                     : 'border-slate-300 bg-[#FAFAFA] hover:border-[#E63214] hover:bg-[#FEF3F1]/40'
                 }`}
               >
                 <ImageIcon
-                  className={`mb-1.5 h-6 w-6 transition-colors duration-200 ${
+                  className={`mb-1.5 h-6 w-6 transition-colors duration-300 ease-out ${
                     isDragging ? 'text-[#E63214]' : 'text-slate-500'
                   }`}
                 />
@@ -369,7 +369,7 @@ function InstallmentCard({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-2.5 font-display text-lg text-white shadow-sm transition hover:bg-[#C8270D] active:bg-[#A81F09] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-2.5 font-display text-lg text-white shadow-sm transition-all duration-300 ease-out hover:bg-[#C8270D] active:scale-[0.98] active:bg-[#A81F09] disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -537,7 +537,10 @@ export default function DuesPage() {
 
           {/* Step A: Member Lookup Card */}
           {!memberDues ? (
-            <div className="mx-auto max-w-md rounded-2xl border-2 border-[#111111] bg-white p-6 shadow-2xl sm:p-8">
+            <div
+              key="dues-lookup"
+              className="animate-fade-up mx-auto max-w-md rounded-2xl border-2 border-[#111111] bg-white p-6 shadow-2xl sm:p-8"
+            >
               <div className="mb-6 flex items-center gap-3 border-b border-slate-200 pb-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111111] text-white">
                   <Search className="h-5 w-5 text-[#E63214]" />
@@ -579,7 +582,7 @@ export default function DuesPage() {
                       if (lookupError) setLookupError('');
                     }}
                     placeholder="Enter your roll number"
-                    className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-4 py-2.5 font-mono text-sm font-bold uppercase text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
+                    className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] px-4 py-2.5 font-mono text-sm font-bold uppercase text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
                   />
                 </div>
 
@@ -602,7 +605,7 @@ export default function DuesPage() {
                       }}
                       placeholder="Enter team passcode"
                       autoComplete="off"
-                      className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] py-2.5 pl-10 pr-11 font-mono text-sm font-bold text-[#111111] placeholder-slate-400 outline-none transition focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
+                      className="w-full rounded-lg border border-slate-300 bg-[#FAFAFA] py-2.5 pl-10 pr-11 font-mono text-sm font-bold text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:bg-white focus:ring-2 focus:ring-[#FBD5CE]"
                     />
                     <button
                       type="button"
@@ -624,7 +627,7 @@ export default function DuesPage() {
                 <button
                   type="submit"
                   disabled={lookupLoading}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-3 font-display text-xl text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-lg active:bg-[#A81F09] disabled:opacity-60"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-4 py-3 font-display text-xl text-white shadow-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-lg active:scale-[0.98] active:bg-[#A81F09] disabled:opacity-60"
                 >
                   {lookupLoading ? (
                     <>
@@ -642,7 +645,7 @@ export default function DuesPage() {
             </div>
           ) : (
             /* Step B: 3-Installment Dashboard */
-            <div className="animate-fade-up space-y-6">
+            <div key="dues-dashboard" className="animate-fade-up space-y-6">
               {toastMsg && (
                 <div className="animate-fade-up flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />

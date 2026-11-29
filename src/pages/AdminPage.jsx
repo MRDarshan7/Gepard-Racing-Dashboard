@@ -438,7 +438,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={Boolean(zipProgress)}
                 onClick={() => setExportMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#E63214] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#C8270D] active:bg-[#A81F09] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#E63214] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-300 ease-out hover:bg-[#C8270D] active:scale-[0.98] active:bg-[#A81F09] disabled:opacity-60"
               >
                 {zipProgress ? (
                   <>
@@ -523,7 +523,7 @@ export default function AdminPage() {
               disabled={loadingMembers}
               title="Refresh data"
               aria-label="Refresh data"
-              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition hover:border-[#111111] hover:text-[#111111] disabled:opacity-50"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition-all duration-300 ease-out hover:border-[#111111] hover:text-[#111111] active:scale-95 disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loadingMembers ? 'animate-spin' : ''}`}
