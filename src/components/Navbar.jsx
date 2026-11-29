@@ -13,23 +13,26 @@ export default function Navbar({ onSignOut = null }) {
 
   const showImageLogo = logoIndex < LOGO_CANDIDATES.length;
   const pillBase =
-    'inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:px-5 sm:py-2 sm:text-sm';
+    'inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 sm:px-5 sm:py-2 sm:text-sm';
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6">
         {/* Left: Cropped Logo (with fallback dual-tone wordmark) + ADMIN pill */}
         <div className="flex items-center gap-3">
-          <Link to="/" className="group flex items-center gap-2.5">
+          <Link
+            to="/"
+            className="group flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.02]"
+          >
             {showImageLogo ? (
               <img
                 src={LOGO_CANDIDATES[logoIndex]}
                 alt="Gepard Racing"
                 onError={() => setLogoIndex((idx) => idx + 1)}
-                className="h-12 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.02] sm:h-14"
+                className="h-12 w-auto object-contain mix-blend-multiply sm:h-14"
               />
             ) : (
-              <span className="flex items-baseline gap-1 font-display text-2xl uppercase tracking-normal transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
+              <span className="flex items-baseline gap-1 font-display text-2xl uppercase tracking-normal sm:text-3xl">
                 <span>
                   <span className="text-[#111111]">G</span>
                   <span className="text-[#E63214]">EPARD</span>{' '}

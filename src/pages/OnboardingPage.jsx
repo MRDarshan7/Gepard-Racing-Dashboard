@@ -101,7 +101,7 @@ function FieldLabel({ htmlFor, label, required = false, hint }) {
 }
 
 const inputBase =
-  'w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition focus:ring-2';
+  'w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-200 focus:ring-2';
 const inputNormal =
   'border-slate-300 focus:border-[#E63214] focus:ring-[#FBD5CE]';
 const inputError =
@@ -111,6 +111,7 @@ export default function OnboardingPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const registerSectionRef = useRef(null);
+  const heroRef = useRef(null);
 
   const hasOnboardTrigger = (loc) => {
     const params = new URLSearchParams(loc.search);
@@ -417,13 +418,25 @@ export default function OnboardingPage() {
     setSubmitError('');
   };
 
+  const handleHeroMouseMove = (e) => {
+    const el = heroRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--x', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--y', `${e.clientY - rect.top}px`);
+    el.style.setProperty('--spot-opacity', '1');
+  };
+
+  const handleHeroMouseLeave = () => {
+    heroRef.current?.style.setProperty('--spot-opacity', '0');
+  };
+
   const isFormVisible = showOnboardingForm || Boolean(submittedRecord);
 
   return (
     <div
-      className={`flex flex-col justify-between bg-white text-[#111111] ${
-        isFormVisible ? 'min-h-dvh' : 'h-dvh overflow-hidden'
-      }`}
+      className={`flex flex-col justify-between bg-white text-[#111111] ${isFormVisible ? 'min-h-dvh' : 'h-dvh overflow-hidden'
+        }`}
     >
       <Navbar />
 
@@ -431,33 +444,57 @@ export default function OnboardingPage() {
       {!isFormVisible && (
         <main
           id="hero"
-          className="bg-grid-light flex flex-1 flex-col items-center justify-center px-4 pt-16 sm:px-6 sm:pt-20"
+          ref={heroRef}
+          onMouseMove={handleHeroMouseMove}
+          onMouseLeave={handleHeroMouseLeave}
+          className="bg-grid-light relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 pt-16 sm:px-6 sm:pt-20"
         >
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            style={{
+              opacity: 'var(--spot-opacity, 0)',
+              background:
+                'radial-gradient(480px circle at var(--x, 50%) var(--y, 50%), rgba(230, 50, 20, 0.055), transparent 80%)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-4xl text-center">
+            <div className="animate-fade-up mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
               <span className="h-2.5 w-2.5 rounded-full bg-[#E63214]" />
               Season 2026 Crew &amp; Driver Onboarding
             </div>
 
             <h1 className="font-display text-6xl leading-[0.95]! text-[#111111] sm:text-7xl md:text-8xl lg:text-9xl">
-              BUILT FOR THE{' '}
-              <span className="relative inline-block px-3">
+              <span
+                className="animate-fade-up inline-block"
+                style={{ animationDelay: '70ms' }}
+              >
+                BUILT FOR THE
+              </span>{' '}
+              <span
+                className="animate-grid-reveal relative inline-block px-3"
+                style={{ animationDelay: '140ms' }}
+              >
                 <span
-                  className="absolute inset-0 -z-0 rotate-[15deg] rounded-sm bg-[#E63214]"
+                  className="absolute inset-0 -z-0 rotate-[10deg] rounded-sm bg-[#E63214]"
                   aria-hidden="true"
                 />
                 <span className="relative z-10 text-white">GRID.</span>
               </span>
             </h1>
 
-            <div className="mt-12 flex justify-center sm:mt-14">
+            <div
+              className="animate-fade-up mt-12 flex justify-center sm:mt-14"
+              style={{ animationDelay: '210ms' }}
+            >
               <button
                 type="button"
                 onClick={handleStartOnboarding}
-                className="card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E63214] px-9 py-4 text-base font-bold uppercase tracking-wider text-white shadow-lg hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-xl active:bg-[#A81F09] sm:text-lg"
+                className="group card-editorial inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#E63214] px-9 py-4 text-base font-bold uppercase tracking-wider text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-xl active:scale-[0.98] active:bg-[#A81F09] sm:text-lg"
               >
                 START ONBOARDING
-                <ArrowRight className="h-5 w-5" />
+                <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </div>
           </div>
@@ -469,9 +506,9 @@ export default function OnboardingPage() {
         <section
           id="onboard"
           ref={registerSectionRef}
-          className="bg-grid-light flex-1 px-4 pb-20 pt-28 transition-opacity duration-300 sm:px-6 sm:pt-32"
+          className="bg-grid-light flex-1 px-4 pb-20 pt-28 sm:px-6 sm:pt-32"
         >
-          <div className="mx-auto max-w-3xl">
+          <div className="animate-fade-up mx-auto max-w-3xl">
             {!submittedRecord && (
               <div className="mb-6">
                 <button
@@ -505,694 +542,694 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-          {submittedRecord ? (
-            /* Confirmation Summary Card */
-            <div className="overflow-hidden rounded-2xl border-2 border-[#111111] bg-white shadow-2xl">
-              <div className="border-b border-slate-200 bg-[#111111] px-6 py-6 text-white">
-                <div className="flex items-center gap-3.5">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white">
-                    <CheckCircle2 className="h-7 w-7" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#E63214]">
-                      Registration Submitted
-                    </span>
-                    <h3 className="font-display text-3xl text-white">
-                      WELCOME TO GEPARD RACING.
-                    </h3>
-                  </div>
-                </div>
-                <p className="mt-3 text-sm font-medium text-slate-300">
-                  Your profile and cropped passport photograph have been saved. Team leads will verify your credentials shortly.
-                </p>
-              </div>
-
-              <div className="p-6">
-                <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-                  {submittedRecord.localPhotoUrl && (
-                    <img
-                      src={submittedRecord.localPhotoUrl}
-                      alt={submittedRecord.full_name}
-                      className="h-44 w-36 shrink-0 rounded-xl border-2 border-[#111111] object-cover shadow-md"
-                    />
-                  )}
-
-                  <div className="w-full flex-1 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h4 className="font-display text-2xl text-[#111111]">
-                          {submittedRecord.full_name}
-                        </h4>
-                        <p className="font-mono text-sm font-bold text-slate-600">
-                          {submittedRecord.roll_number}
-                        </p>
-                      </div>
-                      <VerificationBadge status="pending" />
+            {submittedRecord ? (
+              /* Confirmation Summary Card */
+              <div className="overflow-hidden rounded-2xl border-2 border-[#111111] bg-white shadow-2xl">
+                <div className="border-b border-slate-200 bg-[#111111] px-6 py-6 text-white">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white">
+                      <CheckCircle2 className="h-7 w-7" />
                     </div>
+                    <div>
+                      <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#E63214]">
+                        Registration Submitted
+                      </span>
+                      <h3 className="font-display text-3xl text-white">
+                        WELCOME TO GEPARD RACING.
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm font-medium text-slate-300">
+                    Your profile and cropped passport photograph have been saved. Team leads will verify your credentials shortly.
+                  </p>
+                </div>
 
-                    <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#FAFAFA] p-4 text-xs sm:grid-cols-2">
-                      <div>
-                        <span className="text-slate-500">Year &amp; Dept</span>
-                        <p className="font-bold text-[#111111]">
-                          {submittedRecord.year_of_study} ·{' '}
-                          {submittedRecord.department}
-                        </p>
+                <div className="p-6">
+                  <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+                    {submittedRecord.localPhotoUrl && (
+                      <img
+                        src={submittedRecord.localPhotoUrl}
+                        alt={submittedRecord.full_name}
+                        className="h-44 w-36 shrink-0 rounded-xl border-2 border-[#111111] object-cover shadow-md"
+                      />
+                    )}
+
+                    <div className="w-full flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="font-display text-2xl text-[#111111]">
+                            {submittedRecord.full_name}
+                          </h4>
+                          <p className="font-mono text-sm font-bold text-slate-600">
+                            {submittedRecord.roll_number}
+                          </p>
+                        </div>
+                        <VerificationBadge status="pending" />
                       </div>
-                      <div>
-                        <span className="text-slate-500">
-                          Subsystem &amp; Role
-                        </span>
-                        <p className="font-bold text-[#111111]">
-                          {submittedRecord.subsystem} ·{' '}
-                          {submittedRecord.team_role}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-slate-500">Blood Group</span>
-                        <div className="mt-0.5">
-                          <BloodGroupBadge
-                            bloodGroup={submittedRecord.blood_group}
-                          />
+
+                      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#FAFAFA] p-4 text-xs sm:grid-cols-2">
+                        <div>
+                          <span className="text-slate-500">Year &amp; Dept</span>
+                          <p className="font-bold text-[#111111]">
+                            {submittedRecord.year_of_study} ·{' '}
+                            {submittedRecord.department}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-slate-500">
+                            Subsystem &amp; Role
+                          </span>
+                          <p className="font-bold text-[#111111]">
+                            {submittedRecord.subsystem} ·{' '}
+                            {submittedRecord.team_role}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-slate-500">Blood Group</span>
+                          <div className="mt-0.5">
+                            <BloodGroupBadge
+                              bloodGroup={submittedRecord.blood_group}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-slate-500">
+                            Contact / Emergency
+                          </span>
+                          <p className="font-mono font-bold text-[#111111]">
+                            {submittedRecord.phone_number} /{' '}
+                            {submittedRecord.emergency_contact}
+                          </p>
                         </div>
                       </div>
-                      <div>
-                        <span className="text-slate-500">
-                          Contact / Emergency
-                        </span>
-                        <p className="font-mono font-bold text-[#111111]">
-                          {submittedRecord.phone_number} /{' '}
-                          {submittedRecord.emergency_contact}
-                        </p>
-                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-                  <p className="text-xs font-medium text-slate-500">
-                    Stored path:{' '}
-                    <code className="rounded bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[#111111]">
-                      {submittedRecord.photo_path}
-                    </code>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleRegisterAnother}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#262626]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Submit Another Registration
-                  </button>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
+                    <p className="text-xs font-medium text-slate-500">
+                      Stored path:{' '}
+                      <code className="rounded bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[#111111]">
+                        {submittedRecord.photo_path}
+                      </code>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleRegisterAnother}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#262626]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Submit Another Registration
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <>
-              {submitError && (
-                <div
-                  role="alert"
-                  className="mb-6 flex items-start gap-3 rounded-xl border-2 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-md"
-                >
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-                  <div>
-                    <p className="font-bold">Submission Blocked</p>
-                    <p className="mt-0.5 font-medium">{submitError}</p>
-                  </div>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                {/* Section 1: Team Verification */}
-                <section className="card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
-                  <SectionHeader
-                    icon={KeyRound}
-                    step="01"
-                    title="Team Verification"
-                    subtitle="Enter the current season passcode provided by your Team Captain or Subsystem Lead."
-                  />
-
-                  <div>
-                    <FieldLabel
-                      htmlFor="access_code"
-                      label="Team Access Passcode"
-                      required
-                    />
-                    <div className="relative">
-                      <input
-                        id="access_code"
-                        type={showPasscode ? 'text' : 'password'}
-                        value={form.access_code}
-                        onChange={(e) =>
-                          updateField('access_code', e.target.value)
-                        }
-                        placeholder="Enter team passcode"
-                        autoComplete="off"
-                        className={`${inputBase} pr-11 font-mono ${
-                          errors.access_code ? inputError : inputNormal
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPasscode((v) => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
-                        aria-label={
-                          showPasscode ? 'Hide passcode' : 'Show passcode'
-                        }
-                      >
-                        {showPasscode ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                    {errors.access_code && (
-                      <p className="mt-1.5 text-xs font-bold text-rose-600">
-                        {errors.access_code}
-                      </p>
-                    )}
-                  </div>
-                </section>
-
-                {/* Section 2: Personal & Academic Details */}
-                <section className="card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
-                  <SectionHeader
-                    icon={User}
-                    step="02"
-                    title="Personal & Academic Details"
-                    subtitle="Use your official college ID details as printed on university records."
-                  />
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                      <FieldLabel
-                        htmlFor="full_name"
-                        label="Full Name"
-                        required
-                      />
-                      <input
-                        id="full_name"
-                        type="text"
-                        value={form.full_name}
-                        onChange={(e) =>
-                          updateField('full_name', e.target.value)
-                        }
-                        placeholder="e.g., Aarav Patel"
-                        className={`${inputBase} ${
-                          errors.full_name ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.full_name && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.full_name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="roll_number"
-                        label="Roll Number"
-                        required
-                        hint="Auto-uppercase"
-                      />
-                      <input
-                        id="roll_number"
-                        type="text"
-                        value={form.roll_number}
-                        onChange={(e) =>
-                          updateField('roll_number', e.target.value)
-                        }
-                        placeholder="e.g., 22ME041"
-                        className={`${inputBase} font-mono uppercase ${
-                          errors.roll_number ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.roll_number && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.roll_number}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="year_of_study"
-                        label="Year of Study"
-                        required
-                      />
-                      <select
-                        id="year_of_study"
-                        value={form.year_of_study}
-                        onChange={(e) =>
-                          updateField('year_of_study', e.target.value)
-                        }
-                        className={`${inputBase} ${
-                          errors.year_of_study ? inputError : inputNormal
-                        }`}
-                      >
-                        <option value="">Select year</option>
-                        {YEARS_OF_STUDY.map((y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.year_of_study && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.year_of_study}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="department"
-                        label="Department"
-                        required
-                      />
-                      <select
-                        id="department"
-                        value={form.department}
-                        onChange={(e) =>
-                          updateField('department', e.target.value)
-                        }
-                        className={`${inputBase} ${
-                          errors.department ? inputError : inputNormal
-                        }`}
-                      >
-                        <option value="">Select department</option>
-                        {DEPARTMENTS.map((dept) => (
-                          <option key={dept} value={dept}>
-                            {dept}
-                          </option>
-                        ))}
-                      </select>
-                      {form.department === 'Other' && (
-                        <input
-                          type="text"
-                          value={form.custom_department}
-                          onChange={(e) =>
-                            updateField('custom_department', e.target.value)
-                          }
-                          placeholder="Specify your department"
-                          className={`${inputBase} mt-2 ${
-                            errors.department ? inputError : inputNormal
-                          }`}
-                        />
-                      )}
-                      {errors.department && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.department}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="blood_group"
-                        label="Blood Group"
-                        required
-                      />
-                      <select
-                        id="blood_group"
-                        value={form.blood_group}
-                        onChange={(e) =>
-                          updateField('blood_group', e.target.value)
-                        }
-                        className={`${inputBase} ${
-                          errors.blood_group ? inputError : inputNormal
-                        }`}
-                      >
-                        <option value="">Select blood group</option>
-                        {BLOOD_GROUPS.map((bg) => (
-                          <option key={bg} value={bg}>
-                            {bg}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.blood_group && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.blood_group}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <FieldLabel
-                        htmlFor="phone_number"
-                        label="Personal Mobile Number"
-                        required
-                        hint="10 digits (WhatsApp active)"
-                      />
-                      <input
-                        id="phone_number"
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={10}
-                        value={form.phone_number}
-                        onChange={(e) =>
-                          handlePhoneInput('phone_number', e.target.value)
-                        }
-                        placeholder="9876543210"
-                        className={`${inputBase} font-mono ${
-                          errors.phone_number ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.phone_number && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.phone_number}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 3: Family & Emergency Details */}
-                <section className="card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
-                  <SectionHeader
-                    icon={Users}
-                    step="03"
-                    title="Family & Emergency Details"
-                    subtitle="Required for trackside emergency sheets and competition travel indemnity."
-                  />
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <FieldLabel
-                        htmlFor="father_name"
-                        label="Father's Name"
-                        required
-                      />
-                      <input
-                        id="father_name"
-                        type="text"
-                        value={form.father_name}
-                        onChange={(e) =>
-                          updateField('father_name', e.target.value)
-                        }
-                        placeholder="Father's full name"
-                        className={`${inputBase} ${
-                          errors.father_name ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.father_name && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.father_name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="mother_name"
-                        label="Mother's Name"
-                        required
-                      />
-                      <input
-                        id="mother_name"
-                        type="text"
-                        value={form.mother_name}
-                        onChange={(e) =>
-                          updateField('mother_name', e.target.value)
-                        }
-                        placeholder="Mother's full name"
-                        className={`${inputBase} ${
-                          errors.mother_name ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.mother_name && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.mother_name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <FieldLabel
-                        htmlFor="emergency_contact"
-                        label="Parent / Guardian Emergency Contact"
-                        required
-                        hint="10 digits, must differ from personal number"
-                      />
-                      <input
-                        id="emergency_contact"
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={10}
-                        value={form.emergency_contact}
-                        onChange={(e) =>
-                          handlePhoneInput('emergency_contact', e.target.value)
-                        }
-                        placeholder="Parent or guardian 10-digit number"
-                        className={`${inputBase} font-mono ${
-                          errors.emergency_contact ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.emergency_contact && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.emergency_contact}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <FieldLabel
-                        htmlFor="permanent_address"
-                        label="Permanent Residential Address"
-                        required
-                      />
-                      <textarea
-                        id="permanent_address"
-                        rows={3}
-                        value={form.permanent_address}
-                        onChange={(e) =>
-                          updateField('permanent_address', e.target.value)
-                        }
-                        placeholder="House/Flat No, Street, City, State, PIN Code"
-                        className={`${inputBase} resize-y ${
-                          errors.permanent_address ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.permanent_address && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.permanent_address}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 4: Team Role, Medical & Licenses */}
-                <section className="card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
-                  <SectionHeader
-                    icon={Wrench}
-                    step="04"
-                    title="Team Role, Medical & Licenses"
-                    subtitle="Specify your subsystem, karting/driving licenses, and any medical conditions."
-                  />
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <FieldLabel
-                        htmlFor="subsystem"
-                        label="Subsystem"
-                        required
-                      />
-                      <select
-                        id="subsystem"
-                        value={form.subsystem}
-                        onChange={(e) =>
-                          updateField('subsystem', e.target.value)
-                        }
-                        className={`${inputBase} ${
-                          errors.subsystem ? inputError : inputNormal
-                        }`}
-                      >
-                        <option value="">Select subsystem</option>
-                        {SUBSYSTEMS.map((sub) => (
-                          <option key={sub} value={sub}>
-                            {sub}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.subsystem && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.subsystem}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="team_role"
-                        label="Team Role"
-                        required
-                      />
-                      <select
-                        id="team_role"
-                        value={form.team_role}
-                        onChange={(e) =>
-                          updateField('team_role', e.target.value)
-                        }
-                        className={`${inputBase} ${
-                          errors.team_role ? inputError : inputNormal
-                        }`}
-                      >
-                        <option value="">Select role</option>
-                        {TEAM_ROLES.map((role) => (
-                          <option key={role} value={role}>
-                            {role}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.team_role && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.team_role}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="tshirt_size"
-                        label="Team Jersey / T-Shirt Size"
-                        hint="Optional"
-                      />
-                      <select
-                        id="tshirt_size"
-                        value={form.tshirt_size}
-                        onChange={(e) =>
-                          updateField('tshirt_size', e.target.value)
-                        }
-                        className={`${inputBase} ${inputNormal}`}
-                      >
-                        <option value="">Select size</option>
-                        {TSHIRT_SIZES.map((sz) => (
-                          <option key={sz} value={sz}>
-                            {sz}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="driving_license_no"
-                        label="Driving License No."
-                        required={isDriverRole}
-                        hint={isDriverRole ? 'Required for drivers' : 'Optional'}
-                      />
-                      <input
-                        id="driving_license_no"
-                        type="text"
-                        value={form.driving_license_no}
-                        onChange={(e) =>
-                          updateField('driving_license_no', e.target.value)
-                        }
-                        placeholder="e.g., GJ01 20220012345"
-                        className={`${inputBase} font-mono uppercase ${
-                          errors.driving_license_no ? inputError : inputNormal
-                        }`}
-                      />
-                      {errors.driving_license_no && (
-                        <p className="mt-1 text-xs font-bold text-rose-600">
-                          {errors.driving_license_no}
-                        </p>
-                      )}
-                    </div>
-
-                    {isDriverRole && (
-                      <div className="flex items-start gap-2.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-3 text-xs font-medium text-[#111111] sm:col-span-2">
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E63214]" />
-                        <span>
-                          As a <strong>{form.team_role}</strong>, a valid Driving License Number is mandatory for dynamic events. Add your FMSCI competition license below if issued.
-                        </span>
-                      </div>
-                    )}
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="fmsci_license_no"
-                        label="FMSCI License No."
-                        hint="Optional"
-                      />
-                      <input
-                        id="fmsci_license_no"
-                        type="text"
-                        value={form.fmsci_license_no}
-                        onChange={(e) =>
-                          updateField('fmsci_license_no', e.target.value)
-                        }
-                        placeholder="If applicable"
-                        className={`${inputBase} font-mono uppercase ${inputNormal}`}
-                      />
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        htmlFor="medical_notes"
-                        label="Medical Notes / Allergies"
-                        hint="Optional"
-                      />
-                      <input
-                        id="medical_notes"
-                        type="text"
-                        value={form.medical_notes}
-                        onChange={(e) =>
-                          updateField('medical_notes', e.target.value)
-                        }
-                        placeholder="Asthma, drug allergies, or 'None'"
-                        className={`${inputBase} ${inputNormal}`}
-                      />
-                    </div>
-                  </div>
-                </section>
-
-                {/* Section 5: Passport Photo Upload */}
-                <section className="card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
-                  <SectionHeader
-                    icon={Camera}
-                    step="05"
-                    title="Passport Photo Upload"
-                    subtitle="Crop your portrait to standard 3.5 : 4.5 passport dimensions (420×540 px)."
-                  />
-
-                  <PassportPhotoCropper
-                    croppedPreviewUrl={croppedPreviewUrl}
-                    croppedSizeBytes={croppedBlob?.size}
-                    onCropComplete={handleCropComplete}
-                    onClear={handleClearCrop}
-                    error={errors.photo}
-                  />
-                </section>
-
-                {/* Submit Bar */}
-                <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#111111] bg-[#111111] p-6 text-white sm:flex-row">
-                  <p className="text-xs font-medium text-slate-300">
-                    By submitting, you confirm all personal, medical, and emergency information is accurate.
-                  </p>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-8 py-3.5 font-display text-xl text-white shadow-lg transition hover:scale-[1.02] hover:bg-[#C8270D] active:bg-[#A81F09] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            ) : (
+              <>
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="mb-6 flex items-start gap-3 rounded-xl border-2 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-md"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        SUBMITTING...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-4 w-4" />
-                        SUBMIT REGISTRATION
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            </>
-          )}
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                    <div>
+                      <p className="font-bold">Submission Blocked</p>
+                      <p className="mt-0.5 font-medium">{submitError}</p>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                  {/* Section 1: Team Verification */}
+                  <section
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    style={{ animationDelay: '60ms' }}
+                  >
+                    <SectionHeader
+                      icon={KeyRound}
+                      step="01"
+                      title="Team Verification"
+                      subtitle="Enter the current season passcode provided by your Team Captain or Subsystem Lead."
+                    />
+
+                    <div>
+                      <FieldLabel
+                        htmlFor="access_code"
+                        label="Team Access Passcode"
+                        required
+                      />
+                      <div className="relative">
+                        <input
+                          id="access_code"
+                          type={showPasscode ? 'text' : 'password'}
+                          value={form.access_code}
+                          onChange={(e) =>
+                            updateField('access_code', e.target.value)
+                          }
+                          placeholder="Enter team passcode"
+                          autoComplete="off"
+                          className={`${inputBase} pr-11 font-mono ${errors.access_code ? inputError : inputNormal
+                            }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPasscode((v) => !v)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
+                          aria-label={
+                            showPasscode ? 'Hide passcode' : 'Show passcode'
+                          }
+                        >
+                          {showPasscode ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                      {errors.access_code && (
+                        <p className="mt-1.5 text-xs font-bold text-rose-600">
+                          {errors.access_code}
+                        </p>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Section 2: Personal & Academic Details */}
+                  <section
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    style={{ animationDelay: '120ms' }}
+                  >
+                    <SectionHeader
+                      icon={User}
+                      step="02"
+                      title="Personal & Academic Details"
+                      subtitle="Use your official college ID details as printed on university records."
+                    />
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <FieldLabel
+                          htmlFor="full_name"
+                          label="Full Name"
+                          required
+                        />
+                        <input
+                          id="full_name"
+                          type="text"
+                          value={form.full_name}
+                          onChange={(e) =>
+                            updateField('full_name', e.target.value)
+                          }
+                          placeholder="e.g., Aarav Patel"
+                          className={`${inputBase} ${errors.full_name ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.full_name && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.full_name}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="roll_number"
+                          label="Roll Number"
+                          required
+                          hint="Auto-uppercase"
+                        />
+                        <input
+                          id="roll_number"
+                          type="text"
+                          value={form.roll_number}
+                          onChange={(e) =>
+                            updateField('roll_number', e.target.value)
+                          }
+                          placeholder="e.g., 22ME041"
+                          className={`${inputBase} font-mono uppercase ${errors.roll_number ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.roll_number && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.roll_number}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="year_of_study"
+                          label="Year of Study"
+                          required
+                        />
+                        <select
+                          id="year_of_study"
+                          value={form.year_of_study}
+                          onChange={(e) =>
+                            updateField('year_of_study', e.target.value)
+                          }
+                          className={`${inputBase} ${errors.year_of_study ? inputError : inputNormal
+                            }`}
+                        >
+                          <option value="">Select year</option>
+                          {YEARS_OF_STUDY.map((y) => (
+                            <option key={y} value={y}>
+                              {y}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.year_of_study && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.year_of_study}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="department"
+                          label="Department"
+                          required
+                        />
+                        <select
+                          id="department"
+                          value={form.department}
+                          onChange={(e) =>
+                            updateField('department', e.target.value)
+                          }
+                          className={`${inputBase} ${errors.department ? inputError : inputNormal
+                            }`}
+                        >
+                          <option value="">Select department</option>
+                          {DEPARTMENTS.map((dept) => (
+                            <option key={dept} value={dept}>
+                              {dept}
+                            </option>
+                          ))}
+                        </select>
+                        {form.department === 'Other' && (
+                          <input
+                            type="text"
+                            value={form.custom_department}
+                            onChange={(e) =>
+                              updateField('custom_department', e.target.value)
+                            }
+                            placeholder="Specify your department"
+                            className={`${inputBase} mt-2 ${errors.department ? inputError : inputNormal
+                              }`}
+                          />
+                        )}
+                        {errors.department && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.department}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="blood_group"
+                          label="Blood Group"
+                          required
+                        />
+                        <select
+                          id="blood_group"
+                          value={form.blood_group}
+                          onChange={(e) =>
+                            updateField('blood_group', e.target.value)
+                          }
+                          className={`${inputBase} ${errors.blood_group ? inputError : inputNormal
+                            }`}
+                        >
+                          <option value="">Select blood group</option>
+                          {BLOOD_GROUPS.map((bg) => (
+                            <option key={bg} value={bg}>
+                              {bg}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.blood_group && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.blood_group}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <FieldLabel
+                          htmlFor="phone_number"
+                          label="Personal Mobile Number"
+                          required
+                          hint="10 digits (WhatsApp active)"
+                        />
+                        <input
+                          id="phone_number"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={form.phone_number}
+                          onChange={(e) =>
+                            handlePhoneInput('phone_number', e.target.value)
+                          }
+                          placeholder="9876543210"
+                          className={`${inputBase} font-mono ${errors.phone_number ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.phone_number && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.phone_number}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Section 3: Family & Emergency Details */}
+                  <section
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    style={{ animationDelay: '180ms' }}
+                  >
+                    <SectionHeader
+                      icon={Users}
+                      step="03"
+                      title="Family & Emergency Details"
+                      subtitle="Required for trackside emergency sheets and competition travel indemnity."
+                    />
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <FieldLabel
+                          htmlFor="father_name"
+                          label="Father's Name"
+                          required
+                        />
+                        <input
+                          id="father_name"
+                          type="text"
+                          value={form.father_name}
+                          onChange={(e) =>
+                            updateField('father_name', e.target.value)
+                          }
+                          placeholder="Father's full name"
+                          className={`${inputBase} ${errors.father_name ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.father_name && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.father_name}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="mother_name"
+                          label="Mother's Name"
+                          required
+                        />
+                        <input
+                          id="mother_name"
+                          type="text"
+                          value={form.mother_name}
+                          onChange={(e) =>
+                            updateField('mother_name', e.target.value)
+                          }
+                          placeholder="Mother's full name"
+                          className={`${inputBase} ${errors.mother_name ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.mother_name && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.mother_name}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <FieldLabel
+                          htmlFor="emergency_contact"
+                          label="Parent / Guardian Emergency Contact"
+                          required
+                          hint="10 digits, must differ from personal number"
+                        />
+                        <input
+                          id="emergency_contact"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={form.emergency_contact}
+                          onChange={(e) =>
+                            handlePhoneInput('emergency_contact', e.target.value)
+                          }
+                          placeholder="Parent or guardian 10-digit number"
+                          className={`${inputBase} font-mono ${errors.emergency_contact ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.emergency_contact && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.emergency_contact}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <FieldLabel
+                          htmlFor="permanent_address"
+                          label="Permanent Residential Address"
+                          required
+                        />
+                        <textarea
+                          id="permanent_address"
+                          rows={3}
+                          value={form.permanent_address}
+                          onChange={(e) =>
+                            updateField('permanent_address', e.target.value)
+                          }
+                          placeholder="House/Flat No, Street, City, State, PIN Code"
+                          className={`${inputBase} resize-y ${errors.permanent_address ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.permanent_address && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.permanent_address}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Section 4: Team Role, Medical & Licenses */}
+                  <section
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    style={{ animationDelay: '240ms' }}
+                  >
+                    <SectionHeader
+                      icon={Wrench}
+                      step="04"
+                      title="Team Role, Medical & Licenses"
+                      subtitle="Specify your subsystem, karting/driving licenses, and any medical conditions."
+                    />
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <FieldLabel
+                          htmlFor="subsystem"
+                          label="Subsystem"
+                          required
+                        />
+                        <select
+                          id="subsystem"
+                          value={form.subsystem}
+                          onChange={(e) =>
+                            updateField('subsystem', e.target.value)
+                          }
+                          className={`${inputBase} ${errors.subsystem ? inputError : inputNormal
+                            }`}
+                        >
+                          <option value="">Select subsystem</option>
+                          {SUBSYSTEMS.map((sub) => (
+                            <option key={sub} value={sub}>
+                              {sub}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.subsystem && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.subsystem}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="team_role"
+                          label="Team Role"
+                          required
+                        />
+                        <select
+                          id="team_role"
+                          value={form.team_role}
+                          onChange={(e) =>
+                            updateField('team_role', e.target.value)
+                          }
+                          className={`${inputBase} ${errors.team_role ? inputError : inputNormal
+                            }`}
+                        >
+                          <option value="">Select role</option>
+                          {TEAM_ROLES.map((role) => (
+                            <option key={role} value={role}>
+                              {role}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.team_role && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.team_role}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="tshirt_size"
+                          label="Team Jersey / T-Shirt Size"
+                          hint="Optional"
+                        />
+                        <select
+                          id="tshirt_size"
+                          value={form.tshirt_size}
+                          onChange={(e) =>
+                            updateField('tshirt_size', e.target.value)
+                          }
+                          className={`${inputBase} ${inputNormal}`}
+                        >
+                          <option value="">Select size</option>
+                          {TSHIRT_SIZES.map((sz) => (
+                            <option key={sz} value={sz}>
+                              {sz}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="driving_license_no"
+                          label="Driving License No."
+                          required={isDriverRole}
+                          hint={isDriverRole ? 'Required for drivers' : 'Optional'}
+                        />
+                        <input
+                          id="driving_license_no"
+                          type="text"
+                          value={form.driving_license_no}
+                          onChange={(e) =>
+                            updateField('driving_license_no', e.target.value)
+                          }
+                          placeholder="e.g., GJ01 20220012345"
+                          className={`${inputBase} font-mono uppercase ${errors.driving_license_no ? inputError : inputNormal
+                            }`}
+                        />
+                        {errors.driving_license_no && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.driving_license_no}
+                          </p>
+                        )}
+                      </div>
+
+                      {isDriverRole && (
+                        <div className="flex items-start gap-2.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-3 text-xs font-medium text-[#111111] sm:col-span-2">
+                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E63214]" />
+                          <span>
+                            As a <strong>{form.team_role}</strong>, a valid Driving License Number is mandatory for dynamic events. Add your FMSCI competition license below if issued.
+                          </span>
+                        </div>
+                      )}
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="fmsci_license_no"
+                          label="FMSCI License No."
+                          hint="Optional"
+                        />
+                        <input
+                          id="fmsci_license_no"
+                          type="text"
+                          value={form.fmsci_license_no}
+                          onChange={(e) =>
+                            updateField('fmsci_license_no', e.target.value)
+                          }
+                          placeholder="If applicable"
+                          className={`${inputBase} font-mono uppercase ${inputNormal}`}
+                        />
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="medical_notes"
+                          label="Medical Notes / Allergies"
+                          hint="Optional"
+                        />
+                        <input
+                          id="medical_notes"
+                          type="text"
+                          value={form.medical_notes}
+                          onChange={(e) =>
+                            updateField('medical_notes', e.target.value)
+                          }
+                          placeholder="Asthma, drug allergies, or 'None'"
+                          className={`${inputBase} ${inputNormal}`}
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Section 5: Passport Photo Upload */}
+                  <section
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    style={{ animationDelay: '300ms' }}
+                  >
+                    <SectionHeader
+                      icon={Camera}
+                      step="05"
+                      title="Passport Photo Upload"
+                      subtitle="Crop your portrait to standard 3.5 : 4.5 passport dimensions (420×540 px)."
+                    />
+
+                    <PassportPhotoCropper
+                      croppedPreviewUrl={croppedPreviewUrl}
+                      croppedSizeBytes={croppedBlob?.size}
+                      onCropComplete={handleCropComplete}
+                      onClear={handleClearCrop}
+                      error={errors.photo}
+                    />
+                  </section>
+
+                  {/* Submit Bar */}
+                  <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#111111] bg-[#111111] p-6 text-white sm:flex-row">
+                    <p className="text-xs font-medium text-slate-300">
+                      By submitting, you confirm all personal, medical, and emergency information is accurate.
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#E63214] px-8 py-3.5 font-display text-xl text-white shadow-lg transition hover:scale-[1.02] hover:bg-[#C8270D] active:bg-[#A81F09] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          SUBMITTING...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4" />
+                          SUBMIT REGISTRATION
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
           </div>
         </section>
       )}
