@@ -168,61 +168,74 @@ export default function MemberTable({
         </div>
 
         {/* Collapsible Secondary Filters */}
-        {filtersExpanded && (
-          <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-4">
-            <select
-              value={filters.year_of_study}
-              onChange={(e) => onFilterChange('year_of_study', e.target.value)}
-              aria-label="Filter by Year"
-              className={selectCls}
-            >
-              <option value="">All Years</option>
-              {YEARS_OF_STUDY.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
+        <div
+          className={`grid transition-all duration-200 ease-out ${
+            filtersExpanded
+              ? 'mt-3 grid-rows-[1fr] opacity-100'
+              : 'pointer-events-none grid-rows-[0fr] opacity-0'
+          }`}
+          aria-hidden={!filtersExpanded}
+        >
+          <div className="overflow-hidden">
+            <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-4">
+              <select
+                value={filters.year_of_study}
+                onChange={(e) => onFilterChange('year_of_study', e.target.value)}
+                aria-label="Filter by Year"
+                tabIndex={filtersExpanded ? 0 : -1}
+                className={selectCls}
+              >
+                <option value="">All Years</option>
+                {YEARS_OF_STUDY.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={filters.subsystem}
-              onChange={(e) => onFilterChange('subsystem', e.target.value)}
-              aria-label="Filter by Subsystem"
-              className={selectCls}
-            >
-              <option value="">All Subsystems</option>
-              {SUBSYSTEMS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+              <select
+                value={filters.subsystem}
+                onChange={(e) => onFilterChange('subsystem', e.target.value)}
+                aria-label="Filter by Subsystem"
+                tabIndex={filtersExpanded ? 0 : -1}
+                className={selectCls}
+              >
+                <option value="">All Subsystems</option>
+                {SUBSYSTEMS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={filters.blood_group}
-              onChange={(e) => onFilterChange('blood_group', e.target.value)}
-              aria-label="Filter by Blood Group"
-              className={selectCls}
-            >
-              <option value="">All Blood Groups</option>
-              {BLOOD_GROUPS.map((bg) => (
-                <option key={bg} value={bg}>
-                  {bg}
-                </option>
-              ))}
-            </select>
+              <select
+                value={filters.blood_group}
+                onChange={(e) => onFilterChange('blood_group', e.target.value)}
+                aria-label="Filter by Blood Group"
+                tabIndex={filtersExpanded ? 0 : -1}
+                className={selectCls}
+              >
+                <option value="">All Blood Groups</option>
+                {BLOOD_GROUPS.map((bg) => (
+                  <option key={bg} value={bg}>
+                    {bg}
+                  </option>
+                ))}
+              </select>
 
-            <button
-              type="button"
-              onClick={onResetFilters}
-              disabled={!hasActiveFilters}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <FilterX className="h-3.5 w-3.5" />
-              Clear All
-            </button>
+              <button
+                type="button"
+                onClick={onResetFilters}
+                disabled={!hasActiveFilters}
+                tabIndex={filtersExpanded ? 0 : -1}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FilterX className="h-3.5 w-3.5" />
+                Clear All
+              </button>
+            </div>
           </div>
-        )}
+        </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
           <span>
@@ -288,7 +301,7 @@ export default function MemberTable({
                   <tr
                     key={member.id}
                     onClick={() => onInspect(member)}
-                    className="cursor-pointer transition duration-150 hover:bg-slate-50/90"
+                    className="group cursor-pointer transition-colors duration-150 hover:bg-slate-50/90"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3.5">
@@ -343,9 +356,9 @@ export default function MemberTable({
                           e.stopPropagation();
                           onInspect(member);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-150 hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214] active:scale-95"
                       >
-                        <Eye className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                         Inspect
                       </button>
                     </td>

@@ -34,12 +34,14 @@ function InstallmentCard({
   rollNumber,
   accessCode,
   onSubmitted,
+  index = 0,
 }) {
   const [transactionId, setTransactionId] = useState(
     item.status === 'rejected' ? item.record?.transaction_id || '' : ''
   );
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cardError, setCardError] = useState('');
 
@@ -49,10 +51,8 @@ function InstallmentCard({
     };
   }, [previewUrl]);
 
-  const handleFileChange = (e) => {
+  const applySelectedFile = (selected) => {
     setCardError('');
-    const selected = e.target.files?.[0];
-    e.target.value = '';
     if (!selected) return;
 
     if (!selected.type.startsWith('image/')) {
@@ -67,6 +67,18 @@ function InstallmentCard({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(selected);
     setPreviewUrl(URL.createObjectURL(selected));
+  };
+
+  const handleFileChange = (e) => {
+    const selected = e.target.files?.[0];
+    e.target.value = '';
+    applySelectedFile(selected);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    applySelectedFile(e.dataTransfer.files?.[0]);
   };
 
   const handleClearFile = () => {
@@ -153,7 +165,8 @@ function InstallmentCard({
 
   return (
     <div
-      className={`card-editorial flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs ${
+      style={{ animationDelay: `${index * 70}ms` }}
+      className={`animate-fade-up flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
         isVerified
           ? 'border-emerald-600 bg-white'
           : isPending
@@ -319,8 +332,24 @@ function InstallmentCard({
                 </div>
               </div>
             ) : (
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-[#FAFAFA] px-4 py-5 text-center transition hover:border-[#E63214] hover:bg-white">
-                <ImageIcon className="mb-1.5 h-6 w-6 text-slate-500" />
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition-all duration-200 ${
+                  isDragging
+                    ? 'scale-[1.01] border-[#E63214] bg-[#FEF3F1]'
+                    : 'border-slate-300 bg-[#FAFAFA] hover:border-[#E63214] hover:bg-[#FEF3F1]/40'
+                }`}
+              >
+                <ImageIcon
+                  className={`mb-1.5 h-6 w-6 transition-colors duration-200 ${
+                    isDragging ? 'text-[#E63214]' : 'text-slate-500'
+                  }`}
+                />
                 <span className="text-xs font-bold text-[#111111]">
                   Choose Screenshot (JPG / PNG / WebP)
                 </span>
@@ -468,6 +497,16 @@ export default function DuesPage() {
   const progressPct = summary
     ? Math.min(100, Math.round((summary.verifiedTotal / TOTAL_TEAM_FEE) * 100))
     : 0;
+  const [displayPct, setDisplayPct] = useState(0);
+
+  useEffect(() => {
+    if (!memberDues) {
+      setDisplayPct(0);
+      return;
+    }
+    const id = requestAnimationFrame(() => setDisplayPct(progressPct));
+    return () => cancelAnimationFrame(id);
+  }, [progressPct, memberDues]);
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#111111]">
@@ -603,9 +642,9 @@ export default function DuesPage() {
             </div>
           ) : (
             /* Step B: 3-Installment Dashboard */
-            <div className="space-y-6">
+            <div className="animate-fade-up space-y-6">
               {toastMsg && (
-                <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs">
+                <div className="animate-fade-up flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                   <span>{toastMsg}</span>
                 </div>
@@ -650,8 +689,8 @@ export default function DuesPage() {
                   </div>
                   <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#111111]">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                      style={{ width: `${progressPct}%` }}
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-700 ease-out"
+                      style={{ width: `${displayPct}%` }}
                     />
                   </div>
                 </div>
@@ -659,10 +698,11 @@ export default function DuesPage() {
 
               {/* 3 Installment Cards */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-                {summary.installments.map((item) => (
+                {summary.installments.map((item, idx) => (
                   <InstallmentCard
                     key={item.number}
                     item={item}
+                    index={idx}
                     rollNumber={verifiedCredentials.roll}
                     accessCode={verifiedCredentials.code}
                     onSubmitted={handleInstallmentSubmitted}

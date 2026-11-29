@@ -461,7 +461,7 @@ export default function AdminPage() {
               </button>
 
               {exportMenuOpen && (
-                <div className="absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
+                <div className="animate-modal-pop absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
                   <button
                     type="button"
                     onClick={() => {
@@ -535,7 +535,7 @@ export default function AdminPage() {
         {/* Toast Notification */}
         {toast && (
           <div
-            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-sm ${
+            className={`animate-fade-up flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-sm ${
               toast.type === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                 : 'border-rose-200 bg-rose-50 text-rose-800'

@@ -81,12 +81,13 @@ export default function StatsBar({ members }) {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      {statCards.map((card) => {
+      {statCards.map((card, idx) => {
         const Icon = card.Icon;
         return (
           <div
             key={card.label}
-            className="card-editorial relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:-translate-y-0.5 hover:shadow-md"
+            style={{ animationDelay: `${idx * 50}ms` }}
+            className="animate-fade-up card-editorial relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
           >
             <div className={`absolute inset-x-0 top-0 h-1 ${card.topBar}`} />
             <div className="flex items-center justify-between gap-2">
@@ -110,7 +111,10 @@ export default function StatsBar({ members }) {
       })}
 
       {/* 5th Card: Fees Collected */}
-      <div className="card-editorial relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:-translate-y-0.5 hover:shadow-md">
+      <div
+        style={{ animationDelay: '200ms' }}
+        className="animate-fade-up card-editorial relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+      >
         <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">

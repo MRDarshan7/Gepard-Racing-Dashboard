@@ -607,14 +607,14 @@ export default function MemberInspectorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm sm:p-6"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm sm:p-6"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`Member inspection for ${member.full_name}`}
-        className="relative flex max-h-[92vh] w-[94vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="animate-modal-pop relative flex max-h-[92vh] w-[94vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Pinned Modal Header */}
@@ -1259,14 +1259,14 @@ export default function MemberInspectorModal({
       {/* Full-Screen Payment Screenshot Lightbox */}
       {enlargedProof && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
+          className="animate-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
           onClick={(e) => {
             e.stopPropagation();
             setEnlargedProof(null);
           }}
         >
           <div
-            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border-2 border-[#E63214] bg-[#111111] p-3 shadow-2xl"
+            className="animate-modal-pop relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border-2 border-[#E63214] bg-[#111111] p-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between gap-4 px-1 text-white">
