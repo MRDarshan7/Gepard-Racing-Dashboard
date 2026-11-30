@@ -74,12 +74,6 @@ export default function AdminPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (user && isAdmin) {
-      fetchMembers();
-    }
-  }, [user, isAdmin, fetchMembers]);
-
   const showToast = (type, message) => {
     setToast({ type, message });
     setTimeout(() => setToast(null), 5000);
@@ -159,10 +153,10 @@ export default function AdminPage() {
   }, [loadBucketSignedUrls]);
 
   useEffect(() => {
-    if (session) {
+    if (user && isAdmin) {
       fetchMembers();
     }
-  }, [session, fetchMembers]);
+  }, [user, isAdmin, fetchMembers]);
 
   const membersWithDues = useMemo(() => {
     const duesByMember = {};
