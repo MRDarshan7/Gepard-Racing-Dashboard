@@ -102,7 +102,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       setIsAdmin(false);
       setLoading(false);
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
       return;
     }
 
@@ -140,7 +140,7 @@ export function AuthProvider({ children }) {
     const urlError = consumeOAuthUrlError();
     if (urlError) {
       setAuthError(urlError);
-      supabase.auth.signOut().finally(() => {
+      supabase.auth.signOut({ scope: 'local' }).finally(() => {
         if (active) {
           setSession(null);
           setUser(null);
@@ -176,6 +176,9 @@ export function AuthProvider({ children }) {
       provider: 'google',
       options: {
         redirectTo: window.location.origin,
+        queryParams: {
+          prompt: 'select_account',
+        },
       },
     });
     if (error) {
@@ -185,7 +188,7 @@ export function AuthProvider({ children }) {
 
   const signOut = async () => {
     setAuthError('');
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     setSession(null);
     setUser(null);
     setIsAdmin(false);
