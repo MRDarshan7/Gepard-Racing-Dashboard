@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   IndianRupee,
   KeyRound,
@@ -8,17 +9,21 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
-  Upload,
   Loader2,
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   Image as ImageIcon,
   Send,
   Trash2,
+  UserCheck,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import {
   supabase,
+  TEAM_MEMBERS_TABLE,
+  DUE_PAYMENTS_TABLE,
   PAYMENT_PROOFS_BUCKET,
   isSupabaseConfigured,
 } from '../lib/supabaseClient';
@@ -31,6 +36,7 @@ import {
 
 function InstallmentCard({
   item,
+  memberId,
   rollNumber,
   accessCode,
   onSubmitted,
@@ -130,24 +136,67 @@ function InstallmentCard({
         throw new Error(`Screenshot upload failed: ${uploadErr.message}`);
       }
 
-      const { error: rpcErr } = await supabase.rpc('submit_due_payment', {
-        p_roll_number: rollNumber,
-        p_access_code: accessCode,
-        p_installment_number: item.number,
-        p_transaction_id: trimmedUtr,
-        p_screenshot_path: screenshotPath,
-      });
+      const saveDirectToTable = async () => {
+        const proofPayload = {
+          transaction_id: trimmedUtr,
+          screenshot_path: screenshotPath,
+          payment_mode: 'UPI',
+          status: 'pending',
+          admin_notes: null,
+          updated_at: new Date().toISOString(),
+        };
 
-      if (rpcErr) {
-        const code = String(rpcErr.code || '');
-        const msg = (rpcErr.message || '').toLowerCase();
-        if (code === '42501' || msg.includes('passcode')) {
-          throw new Error('Invalid Team Access Passcode.');
+        const { error: tableErr } = item.record?.id
+          ? await supabase
+              .from(DUE_PAYMENTS_TABLE)
+              .update(proofPayload)
+              .eq('id', item.record.id)
+          : await supabase.from(DUE_PAYMENTS_TABLE).insert([
+              {
+                member_id: memberId,
+                installment_number: item.number,
+                amount: item.amount,
+                ...proofPayload,
+              },
+            ]);
+
+        if (tableErr) {
+          throw new Error(
+            tableErr.message || 'Failed to save payment proof record.'
+          );
         }
-        if (code === 'P0002' || msg.includes('not found')) {
-          throw new Error('Member record not found. Please re-verify lookup.');
+      };
+
+      if (accessCode) {
+        const { error: rpcErr } = await supabase.rpc('submit_due_payment', {
+          p_roll_number: rollNumber,
+          p_access_code: accessCode,
+          p_installment_number: item.number,
+          p_transaction_id: trimmedUtr,
+          p_screenshot_path: screenshotPath,
+        });
+
+        if (rpcErr) {
+          const code = String(rpcErr.code || '');
+          const msg = (rpcErr.message || '').toLowerCase();
+          if (memberId && (code === '42501' || msg.includes('passcode'))) {
+            await saveDirectToTable();
+          } else if (code === '42501' || msg.includes('passcode')) {
+            throw new Error('Invalid Team Access Passcode.');
+          } else if (code === 'P0002' || msg.includes('not found')) {
+            throw new Error(
+              'Member record not found. Please re-verify lookup.'
+            );
+          } else {
+            throw new Error(rpcErr.message || 'Failed to submit payment proof.');
+          }
         }
-        throw new Error(rpcErr.message || 'Failed to submit payment proof.');
+      } else if (memberId) {
+        await saveDirectToTable();
+      } else {
+        throw new Error(
+          'Unable to verify member credentials for payment submission.'
+        );
       }
 
       handleClearFile();
@@ -390,6 +439,8 @@ function InstallmentCard({
 }
 
 export default function DuesPage() {
+  const { user, isAdmin, loading: authLoading } = useAuth();
+
   const [rollNumber, setRollNumber] = useState('');
   const [accessCode, setAccessCode] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
@@ -397,11 +448,14 @@ export default function DuesPage() {
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState('');
 
+  const [autoLoading, setAutoLoading] = useState(() => !isAdmin);
+  const [autoError, setAutoError] = useState('');
+
   const [memberDues, setMemberDues] = useState(null);
   const [verifiedCredentials, setVerifiedCredentials] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
 
-  const fetchDuesStatus = async (roll, code) => {
+  const fetchDuesStatus = useCallback(async (roll, code) => {
     const { data, error } = await supabase.rpc('get_member_dues_status', {
       p_roll_number: roll,
       p_access_code: code,
@@ -433,7 +487,105 @@ export default function DuesPage() {
     }
 
     return payload;
-  };
+  }, []);
+
+  const loadMemberDuesByAccount = useCallback(async () => {
+    const normalizedEmail = (user?.email || '').trim().toLowerCase();
+    if (!normalizedEmail || !isSupabaseConfigured) {
+      setAutoLoading(false);
+      return;
+    }
+
+    setAutoLoading(true);
+    setAutoError('');
+
+    try {
+      let memberRow = null;
+
+      if (user?.id) {
+        const { data: byUser, error: userErr } = await supabase
+          .from(TEAM_MEMBERS_TABLE)
+          .select('*')
+          .eq('user_id', user.id)
+          .limit(1)
+          .maybeSingle();
+        if (userErr) throw userErr;
+        if (byUser) memberRow = byUser;
+      }
+
+      if (!memberRow) {
+        const escapedEmail = normalizedEmail.replace(/([%_\\])/g, '\\$1');
+        const { data: byEmail, error: emailErr } = await supabase
+          .from(TEAM_MEMBERS_TABLE)
+          .select('*')
+          .ilike('email', escapedEmail)
+          .limit(1)
+          .maybeSingle();
+        if (emailErr) throw emailErr;
+        if (
+          byEmail &&
+          (byEmail.email || '').trim().toLowerCase() === normalizedEmail
+        ) {
+          memberRow = byEmail;
+        }
+      }
+
+      if (!memberRow) {
+        setMemberDues(null);
+        setVerifiedCredentials(null);
+        return;
+      }
+
+      const { data: dueRows, error: duesErr } = await supabase
+        .from(DUE_PAYMENTS_TABLE)
+        .select('*')
+        .eq('member_id', memberRow.id)
+        .order('installment_number', { ascending: true });
+
+      if (duesErr) {
+        if (memberRow.access_code && memberRow.roll_number) {
+          const rpcPayload = await fetchDuesStatus(
+            memberRow.roll_number,
+            memberRow.access_code
+          );
+          setMemberDues(rpcPayload);
+          setVerifiedCredentials({
+            roll: memberRow.roll_number,
+            code: memberRow.access_code,
+          });
+          return;
+        }
+        throw duesErr;
+      }
+
+      setMemberDues({
+        member_id: memberRow.id,
+        full_name: memberRow.full_name,
+        roll_number: memberRow.roll_number,
+        subsystem: memberRow.subsystem,
+        dues: dueRows || [],
+      });
+      setVerifiedCredentials({
+        roll: memberRow.roll_number,
+        code: memberRow.access_code || '',
+      });
+    } catch (err) {
+      setAutoError(
+        err?.message || 'Unable to load your team dues status right now.'
+      );
+    } finally {
+      setAutoLoading(false);
+    }
+  }, [user?.id, user?.email, fetchDuesStatus]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (isAdmin) {
+      setAutoLoading(false);
+      return;
+    }
+    loadMemberDuesByAccount();
+  }, [authLoading, isAdmin, loadMemberDuesByAccount]);
 
   const handleLookup = async (e) => {
     e.preventDefault();
@@ -472,12 +624,15 @@ export default function DuesPage() {
   };
 
   const handleInstallmentSubmitted = async (installmentNumber) => {
-    if (!verifiedCredentials) return;
-    const refreshed = await fetchDuesStatus(
-      verifiedCredentials.roll,
-      verifiedCredentials.code
-    );
-    setMemberDues(refreshed);
+    if (isAdmin && verifiedCredentials?.roll && verifiedCredentials?.code) {
+      const refreshed = await fetchDuesStatus(
+        verifiedCredentials.roll,
+        verifiedCredentials.code
+      );
+      setMemberDues(refreshed);
+    } else {
+      await loadMemberDuesByAccount();
+    }
     setToastMsg(
       `Installment ${installmentNumber} payment proof uploaded and queued for verification.`
     );
@@ -485,6 +640,7 @@ export default function DuesPage() {
   };
 
   const handleSwitchMember = () => {
+    if (!isAdmin) return;
     setMemberDues(null);
     setVerifiedCredentials(null);
     setToastMsg('');
@@ -531,12 +687,70 @@ export default function DuesPage() {
               </span>
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-slate-600 sm:text-base">
-              Look up your roll number to check verified installments (₹4,000 + ₹2,000 + ₹2,000) and upload UPI payment screenshots.
+              {isAdmin
+                ? 'Look up a member roll number to inspect verified installments (₹4,000 + ₹2,000 + ₹2,000) and manage payment proofs.'
+                : 'Track your verified installments (₹4,000 + ₹2,000 + ₹2,000) and upload UPI payment screenshots.'}
             </p>
           </div>
 
-          {/* Step A: Member Lookup Card */}
-          {!memberDues ? (
+          {!isAdmin && (authLoading || autoLoading) ? (
+            <div
+              key="dues-loading"
+              className="animate-fade-up mx-auto flex max-w-md flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-10 text-center shadow-sm"
+            >
+              <Loader2 className="h-8 w-8 animate-spin text-[#E63214]" />
+              <p className="mt-3 text-sm font-semibold text-slate-600">
+                Loading your dues &amp; payment history...
+              </p>
+            </div>
+          ) : !isAdmin && autoError ? (
+            <div
+              key="dues-auto-error"
+              className="animate-fade-up mx-auto max-w-md rounded-2xl border-2 border-rose-600 bg-white p-6 text-center shadow-xl sm:p-8"
+            >
+              <AlertCircle className="mx-auto h-8 w-8 text-rose-600" />
+              <h2 className="mt-3 font-display text-2xl text-[#111111]">
+                UNABLE TO LOAD DUES
+              </h2>
+              <p className="mt-2 text-xs font-medium text-rose-800">
+                {autoError}
+              </p>
+              <button
+                type="button"
+                onClick={loadMemberDuesByAccount}
+                className="mt-5 inline-flex items-center justify-center rounded-full bg-[#111111] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : !isAdmin && !memberDues ? (
+            <div
+              key="dues-unregistered"
+              className="animate-fade-up mx-auto max-w-md rounded-2xl border-2 border-[#111111] bg-white p-6 text-center shadow-2xl sm:p-8"
+            >
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FEF3F1] text-[#E63214]">
+                <UserCheck className="h-6 w-6" />
+              </div>
+              <h2 className="font-display text-3xl text-[#111111]">
+                COMPLETE ONBOARDING FIRST
+              </h2>
+              <p className="mt-2.5 text-sm font-medium leading-relaxed text-slate-600">
+                No registered roll number is linked to{' '}
+                <code className="rounded border border-slate-200 bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-xs font-bold text-[#111111]">
+                  {user?.email}
+                </code>{' '}
+                yet. Complete your crew registration to unlock team dues and proof uploads.
+              </p>
+              <Link
+                to="/"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#E63214] px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-[#C8270D] hover:shadow-lg active:scale-[0.98]"
+              >
+                Start Onboarding
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          ) : !memberDues ? (
+            /* Step A (Admins Only): Member Lookup Card */
             <div
               key="dues-lookup"
               className="animate-fade-up mx-auto max-w-md rounded-2xl border-2 border-[#111111] bg-white p-6 shadow-2xl sm:p-8"
@@ -670,14 +884,16 @@ export default function DuesPage() {
                     </h2>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleSwitchMember}
-                    className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/25 bg-[#222222] px-4 py-2 text-xs font-bold text-white transition hover:border-[#E63214]"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    Switch Member
-                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={handleSwitchMember}
+                      className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/25 bg-[#222222] px-4 py-2 text-xs font-bold text-white transition hover:border-[#E63214]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      Switch Member
+                    </button>
+                  )}
                 </div>
 
                 {/* Progress Bar */}
@@ -706,8 +922,11 @@ export default function DuesPage() {
                     key={item.number}
                     item={item}
                     index={idx}
-                    rollNumber={verifiedCredentials.roll}
-                    accessCode={verifiedCredentials.code}
+                    memberId={memberDues.member_id}
+                    rollNumber={
+                      verifiedCredentials?.roll || memberDues.roll_number
+                    }
+                    accessCode={verifiedCredentials?.code || ''}
                     onSubmitted={handleInstallmentSubmitted}
                   />
                 ))}
