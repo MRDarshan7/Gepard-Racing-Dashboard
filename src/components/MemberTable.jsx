@@ -32,14 +32,14 @@ function MemberAvatar({ url, name }) {
       <img
         src={url}
         alt={name}
-        className="h-12 w-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover"
+        className="h-12 w-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover dark:border-slate-700 dark:bg-[#1B1F27]"
         loading="lazy"
       />
     );
   }
 
   return (
-    <div className="flex h-12 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 font-mono text-xs font-bold text-slate-600">
+    <div className="flex h-12 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 font-mono text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-[#1B1F27] dark:text-slate-300">
       {initials || '?'}
     </div>
   );
@@ -49,11 +49,14 @@ function DuesStatusCell({ summary }) {
   const verifiedTotal = summary?.verifiedTotal || 0;
   const pendingCount = summary?.pendingCount || 0;
 
-  let badgeCls = 'border-slate-200 bg-slate-100 text-slate-600';
+  let badgeCls =
+    'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-[#1B1F27] dark:text-slate-300';
   if (verifiedTotal >= TOTAL_TEAM_FEE) {
-    badgeCls = 'border-emerald-200 bg-emerald-50 text-emerald-700';
+    badgeCls =
+      'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300';
   } else if (verifiedTotal > 0 || pendingCount > 0) {
-    badgeCls = 'border-amber-200 bg-amber-50 text-amber-800';
+    badgeCls =
+      'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300';
   }
 
   return (
@@ -64,7 +67,7 @@ function DuesStatusCell({ summary }) {
         {formatINR(verifiedTotal)} / ₹8,000
       </span>
       {pendingCount > 0 && (
-        <span className="font-mono text-[10px] font-semibold text-amber-700">
+        <span className="font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-400">
           {pendingCount} pending proof{pendingCount > 1 ? 's' : ''}
         </span>
       )}
@@ -97,12 +100,12 @@ export default function MemberTable({
   );
 
   const selectCls =
-    'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] sm:text-sm';
+    'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] sm:text-sm dark:border-slate-700 dark:bg-[#0F1217] dark:text-slate-200 dark:focus:ring-[#E63214]/25';
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-colors duration-300 dark:border-slate-800 dark:bg-[#14171D]">
       {/* Progressive Filter Bar */}
-      <div className="border-b border-slate-200 bg-[#FAFAFA] p-4 sm:p-5">
+      <div className="border-b border-slate-200 bg-[#FAFAFA] p-4 sm:p-5 dark:border-slate-800 dark:bg-[#1B1F27]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           {/* Primary Search */}
           <div className="relative flex-1">
@@ -112,7 +115,7 @@ export default function MemberTable({
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
               placeholder="Search by full name or roll number..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE]"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] dark:border-slate-700 dark:bg-[#0F1217] dark:text-white dark:placeholder-slate-500 dark:focus:ring-[#E63214]/25"
             />
           </div>
 
@@ -152,8 +155,8 @@ export default function MemberTable({
               onClick={() => setFiltersExpanded((v) => !v)}
               className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                 filtersExpanded || secondaryFilterCount > 0
-                  ? 'border-[#111111] bg-[#111111] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#111111]'
+                  ? 'border-[#111111] bg-[#111111] text-white dark:border-[#E63214] dark:bg-[#E63214]'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-[#111111] dark:border-slate-700 dark:bg-[#0F1217] dark:text-slate-200 dark:hover:border-slate-500'
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -177,7 +180,7 @@ export default function MemberTable({
           aria-hidden={!filtersExpanded}
         >
           <div className="overflow-hidden">
-            <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-4 dark:border-slate-800">
               <select
                 value={filters.year_of_study}
                 onChange={(e) => onFilterChange('year_of_study', e.target.value)}
@@ -228,7 +231,7 @@ export default function MemberTable({
                 onClick={onResetFilters}
                 disabled={!hasActiveFilters}
                 tabIndex={filtersExpanded ? 0 : -1}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-[#0F1217] dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
               >
                 <FilterX className="h-3.5 w-3.5" />
                 Clear All
@@ -237,16 +240,19 @@ export default function MemberTable({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>
-            Showing <strong className="text-[#111111]">{members.length}</strong>{' '}
+            Showing{' '}
+            <strong className="text-[#111111] dark:text-white">
+              {members.length}
+            </strong>{' '}
             {members.length === 1 ? 'member' : 'members'}
           </span>
           {hasActiveFilters && !filtersExpanded && (
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1 font-semibold text-slate-700 underline underline-offset-4 hover:text-[#111111]"
+              className="inline-flex items-center gap-1 font-semibold text-slate-700 underline underline-offset-4 hover:text-[#111111] dark:text-slate-300 dark:hover:text-white"
             >
               <FilterX className="h-3.5 w-3.5" />
               Clear filters
@@ -261,20 +267,20 @@ export default function MemberTable({
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="h-16 animate-pulse rounded-xl bg-slate-100"
+              className="h-16 animate-pulse rounded-xl bg-slate-100 dark:bg-[#1B1F27]"
             />
           ))}
         </div>
       ) : members.length === 0 ? (
         /* Empty State */
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-[#1B1F27] dark:text-slate-300">
             <Users className="h-6 w-6" />
           </div>
-          <h3 className="font-display text-2xl text-[#111111]">
+          <h3 className="font-display text-2xl text-[#111111] dark:text-white">
             NO MATCHING TEAM MEMBERS
           </h3>
-          <p className="mt-1 max-w-sm text-xs font-medium text-slate-500">
+          <p className="mt-1 max-w-sm text-xs font-medium text-slate-500 dark:text-slate-400">
             {hasActiveFilters
               ? 'Try adjusting or clearing your search and filter criteria.'
               : 'New student registrations submitted via the onboarding form will appear here.'}
@@ -286,7 +292,7 @@ export default function MemberTable({
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-[#1B1F27] dark:text-slate-400">
                   <th className="px-5 py-3.5">Member</th>
                   <th className="px-4 py-3.5">Academic</th>
                   <th className="px-4 py-3.5">Team &amp; Role</th>
@@ -296,12 +302,12 @@ export default function MemberTable({
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {members.map((member) => (
                   <tr
                     key={member.id}
                     onClick={() => onInspect(member)}
-                    className="group cursor-pointer transition-colors duration-150 hover:bg-slate-50/90"
+                    className="group cursor-pointer transition-colors duration-150 hover:bg-slate-50/90 dark:hover:bg-[#1B1F27]/80"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3.5">
@@ -310,11 +316,11 @@ export default function MemberTable({
                           name={member.full_name}
                         />
                         <div className="min-w-0">
-                          <div className="font-bold text-[#111111]">
+                          <div className="font-bold text-[#111111] dark:text-white">
                             {member.full_name}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500">
-                            <span className="font-semibold text-slate-700">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500 dark:text-slate-400">
+                            <span className="font-semibold text-slate-700 dark:text-slate-300">
                               {member.roll_number}
                             </span>
                             <span>·</span>
@@ -324,18 +330,18 @@ export default function MemberTable({
                       </div>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="font-semibold text-slate-800">
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">
                         {member.year_of_study}
                       </div>
-                      <div className="max-w-[180px] truncate text-xs text-slate-500">
+                      <div className="max-w-[180px] truncate text-xs text-slate-500 dark:text-slate-400">
                         {member.department}
                       </div>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="font-semibold text-slate-800">
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">
                         {member.subsystem}
                       </div>
-                      <div className="inline-flex items-center gap-1 text-xs text-slate-500">
+                      <div className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                         <UserCheck className="h-3 w-3 text-slate-400" />
                         {member.team_role}
                       </div>
@@ -356,7 +362,7 @@ export default function MemberTable({
                           e.stopPropagation();
                           onInspect(member);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-300 ease-out hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214] active:scale-95"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-300 ease-out hover:border-[#E63214] hover:bg-[#FEF3F1] hover:text-[#E63214] active:scale-95 dark:border-slate-700 dark:bg-[#1B1F27] dark:text-slate-200 dark:hover:border-[#E63214] dark:hover:bg-[#E63214]/15 dark:hover:text-[#FF6B52]"
                       >
                         <Eye className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
                         Inspect
@@ -369,12 +375,12 @@ export default function MemberTable({
           </div>
 
           {/* Mobile Card List */}
-          <div className="divide-y divide-slate-100 md:hidden">
+          <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
             {members.map((member) => (
               <div
                 key={member.id}
                 onClick={() => onInspect(member)}
-                className="flex items-start gap-3.5 p-4 transition active:bg-slate-50"
+                className="flex items-start gap-3.5 p-4 transition active:bg-slate-50 dark:active:bg-[#1B1F27]"
               >
                 <MemberAvatar
                   url={signedUrls[member.photo_path]}
@@ -383,20 +389,20 @@ export default function MemberTable({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="truncate font-bold text-[#111111]">
+                      <p className="truncate font-bold text-[#111111] dark:text-white">
                         {member.full_name}
                       </p>
-                      <p className="font-mono text-xs font-semibold text-slate-600">
+                      <p className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
                         {member.roll_number}
                       </p>
                     </div>
                     <BloodGroupBadge bloodGroup={member.blood_group} />
                   </div>
 
-                  <p className="mt-1.5 text-xs font-medium text-slate-700">
+                  <p className="mt-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                     {member.subsystem} · {member.team_role}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {member.year_of_study} · {member.department}
                   </p>
 
@@ -405,7 +411,7 @@ export default function MemberTable({
                       <VerificationBadge status={member.verification_status} />
                       <DuesStatusCell summary={member.duesSummary} />
                     </div>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-slate-600">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <Phone className="h-3 w-3" />
                       {member.phone_number}
                     </span>

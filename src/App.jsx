@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Loader2, RotateCw } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import LoginPage from './components/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
 import DuesPage from './pages/DuesPage';
@@ -38,15 +39,15 @@ class ErrorBoundaryInner extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-grid-light flex min-h-dvh items-center justify-center px-4 text-[#111111]">
-          <div className="w-full max-w-md rounded-2xl border-2 border-[#111111] bg-white p-7 text-center shadow-2xl">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FEF3F1] text-[#E63214]">
+        <div className="bg-grid-light flex min-h-dvh items-center justify-center px-4 text-[#111111] dark:text-slate-100">
+          <div className="w-full max-w-md rounded-2xl border-2 border-[#111111] bg-white p-7 text-center shadow-2xl dark:border-slate-700 dark:bg-[#14171D]">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FEF3F1] text-[#E63214] dark:bg-[#E63214]/15">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h1 className="font-display text-3xl text-[#111111]">
+            <h1 className="font-display text-3xl text-[#111111] dark:text-white">
               SOMETHING WENT WRONG
             </h1>
-            <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 font-mono text-xs font-semibold text-rose-800">
+            <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 font-mono text-xs font-semibold text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200">
               {this.state.error?.message ||
                 'An unexpected error occurred while rendering this page.'}
             </p>
@@ -57,7 +58,7 @@ class ErrorBoundaryInner extends React.Component {
                   this.setState({ hasError: false, error: null });
                   this.props.onGoHome();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-slate-800 dark:hover:bg-slate-700"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Home
@@ -127,7 +128,7 @@ function AppShell() {
 
   if (loading) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-grid-light text-[#111111]">
+      <div className="flex h-dvh items-center justify-center bg-grid-light text-[#111111] dark:text-slate-100">
         <Loader2 className="h-8 w-8 animate-spin text-[#E63214]" />
       </div>
     );
@@ -171,10 +172,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

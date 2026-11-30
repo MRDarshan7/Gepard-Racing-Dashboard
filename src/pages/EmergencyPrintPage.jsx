@@ -70,7 +70,7 @@ export default function EmergencyPrintPage() {
   }
 
   return (
-    <div className="min-h-screen bg-grid-light pt-16 text-[#111111] sm:pt-20 print:min-h-0 print:bg-white print:pt-0 print:text-black">
+    <div className="min-h-screen bg-white pt-16 text-[#111111] sm:pt-20 print:min-h-0 print:bg-white print:pt-0 print:text-black">
       <Navbar />
       {/* Screen-only toolbar */}
       <div className="border-b border-slate-800 bg-[#111111] px-4 py-3.5 text-white print:hidden sm:px-6">

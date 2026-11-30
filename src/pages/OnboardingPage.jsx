@@ -62,19 +62,19 @@ const INITIAL_FORM = {
 
 function SectionHeader({ icon: Icon, step, title, subtitle }) {
   return (
-    <div className="mb-6 flex items-start gap-3.5 border-b border-slate-200 pb-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#111111] text-white">
+    <div className="mb-6 flex items-start gap-3.5 border-b border-slate-200 pb-4 dark:border-slate-800">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#111111] text-white dark:bg-[#1B1F27] dark:text-[#FF6B52]">
         <Icon className="h-5 w-5" />
       </div>
       <div>
-        <span className="inline-block rounded border border-[#FBD5CE] bg-[#FEF3F1] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#E63214]">
+        <span className="inline-block rounded border border-[#FBD5CE] bg-[#FEF3F1] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#E63214] dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-[#FF6B52]">
           Section {step}
         </span>
-        <h3 className="mt-1 font-display text-2xl text-[#111111] sm:text-3xl">
+        <h3 className="mt-1 font-display text-2xl text-[#111111] sm:text-3xl dark:text-white">
           {title}
         </h3>
         {subtitle && (
-          <p className="mt-1 text-xs font-medium text-slate-500">
+          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
             {subtitle}
           </p>
         )}
@@ -88,13 +88,13 @@ function FieldLabel({ htmlFor, label, required = false, hint }) {
     <div className="mb-1.5 flex items-baseline justify-between gap-2">
       <label
         htmlFor={htmlFor}
-        className="block text-xs font-bold uppercase tracking-wide text-[#111111]"
+        className="block text-xs font-bold uppercase tracking-wide text-[#111111] dark:text-slate-200"
       >
         {label}
         {required && <span className="ml-1 text-[#E63214]">*</span>}
       </label>
       {hint && (
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
           {hint}
         </span>
       )}
@@ -103,11 +103,11 @@ function FieldLabel({ htmlFor, label, required = false, hint }) {
 }
 
 const inputBase =
-  'w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:ring-2';
+  'w-full rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:ring-2 dark:bg-[#0F1217] dark:text-white dark:placeholder-slate-500';
 const inputNormal =
-  'border-slate-300 focus:border-[#E63214] focus:ring-[#FBD5CE]';
+  'border-slate-300 focus:border-[#E63214] focus:ring-[#FBD5CE] dark:border-slate-700 dark:focus:border-[#E63214] dark:focus:ring-[#E63214]/25';
 const inputError =
-  'border-rose-500 focus:border-rose-600 focus:ring-rose-200';
+  'border-rose-500 focus:border-rose-600 focus:ring-rose-200 dark:border-rose-500 dark:focus:ring-rose-900/40';
 
 export default function OnboardingPage() {
   const { user } = useAuth();
@@ -522,7 +522,7 @@ export default function OnboardingPage() {
 
   return (
     <div
-      className={`flex flex-col justify-between bg-white text-[#111111] ${isFormVisible ? 'min-h-dvh' : 'h-dvh overflow-hidden'
+      className={`flex flex-col justify-between bg-white text-[#111111] transition-colors duration-300 dark:bg-[#0B0D10] dark:text-slate-100 ${isFormVisible ? 'min-h-dvh' : 'h-dvh overflow-hidden'
         }`}
     >
       <Navbar />
@@ -548,12 +548,12 @@ export default function OnboardingPage() {
           />
 
           <div className="relative z-10 mx-auto max-w-4xl text-center">
-            <div className="animate-fade-up mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111]">
+            <div className="animate-fade-up mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111] dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-slate-100">
               <span className="h-2.5 w-2.5 rounded-full bg-[#E63214]" />
               Season 2026 Crew &amp; Driver Onboarding
             </div>
 
-            <h1 className="font-display text-6xl leading-[0.95]! text-[#111111] sm:text-7xl md:text-8xl lg:text-9xl">
+            <h1 className="font-display text-6xl leading-[0.95]! text-[#111111] sm:text-7xl md:text-8xl lg:text-9xl dark:text-white">
               <span
                 className="animate-fade-up inline-block"
                 style={{ animationDelay: '70ms' }}
@@ -602,7 +602,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={handleBackToHero}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111111] transition-all duration-300 ease-out hover:border-[#111111] hover:bg-[#FAFAFA]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111111] transition-all duration-300 ease-out hover:border-[#111111] hover:bg-[#FAFAFA] dark:border-slate-700 dark:bg-[#14171D] dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-[#1B1F27]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back
@@ -611,11 +611,11 @@ export default function OnboardingPage() {
 
             {!checkingExisting && !submittedRecord && (
               <div className="mb-10 text-center">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#111111]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#111111] dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-slate-100">
                   <span className="h-2 w-2 rounded-full bg-[#E63214]" />
                   Official Crew Intake
                 </div>
-                <h1 className="mt-3 mb-3 font-display text-5xl text-[#111111] sm:text-7xl">
+                <h1 className="mt-3 mb-3 font-display text-5xl text-[#111111] sm:text-7xl dark:text-white">
                   MEMBER{' '}
                   <span className="relative inline-block px-3 py-0.5">
                     <span
@@ -625,23 +625,23 @@ export default function OnboardingPage() {
                     <span className="relative z-10 text-white">REGISTRATION</span>
                   </span>
                 </h1>
-                <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-slate-600">
+                <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-slate-600 dark:text-slate-400">
                   Complete all five sections accurately for competition registration, paddock passes, and trackside medical safety records.
                 </p>
               </div>
             )}
 
             {checkingExisting && !submittedRecord ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-12 text-center shadow-sm">
+              <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-12 text-center shadow-sm dark:border-slate-800 dark:bg-[#14171D]">
                 <Loader2 className="h-8 w-8 animate-spin text-[#E63214]" />
-                <p className="mt-3 text-sm font-semibold text-slate-600">
+                <p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-300">
                   Checking your registration status...
                 </p>
               </div>
             ) : submittedRecord ? (
               /* Confirmation Summary Card */
-              <div className="overflow-hidden rounded-2xl border-2 border-[#111111] bg-white shadow-2xl">
-                <div className="border-b border-slate-200 bg-[#111111] px-6 py-6 text-white">
+              <div className="overflow-hidden rounded-2xl border-2 border-[#111111] bg-white shadow-2xl dark:border-slate-700 dark:bg-[#14171D]">
+                <div className="border-b border-slate-200 bg-[#111111] px-6 py-6 text-white dark:border-slate-800 dark:bg-[#0D1015]">
                   <div className="flex items-center gap-3.5">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white">
                       <CheckCircle2 className="h-7 w-7" />
@@ -666,10 +666,10 @@ export default function OnboardingPage() {
                       <img
                         src={submittedRecord.localPhotoUrl}
                         alt={submittedRecord.full_name}
-                        className="h-44 w-36 shrink-0 rounded-xl border-2 border-[#111111] object-cover shadow-md"
+                        className="h-44 w-36 shrink-0 rounded-xl border-2 border-[#111111] object-cover shadow-md dark:border-slate-600"
                       />
                     ) : (
-                      <div className="flex h-44 w-36 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#111111] bg-[#FAFAFA] p-3 text-center text-xs font-medium text-slate-400">
+                      <div className="flex h-44 w-36 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#111111] bg-[#FAFAFA] p-3 text-center text-xs font-medium text-slate-400 dark:border-slate-700 dark:bg-[#1B1F27]">
                         <Camera className="mb-1.5 h-6 w-6 text-slate-400" />
                         <span>Passport Photo Stored</span>
                       </div>
@@ -677,38 +677,42 @@ export default function OnboardingPage() {
 
                     <div className="w-full flex-1 space-y-3">
                       <div>
-                        <h4 className="font-display text-2xl text-[#111111]">
+                        <h4 className="font-display text-2xl text-[#111111] dark:text-white">
                           {submittedRecord.full_name}
                         </h4>
-                        <p className="font-mono text-sm font-bold text-slate-600">
+                        <p className="font-mono text-sm font-bold text-slate-600 dark:text-slate-400">
                           {submittedRecord.roll_number}
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#FAFAFA] p-4 text-xs sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#FAFAFA] p-4 text-xs sm:grid-cols-2 dark:border-slate-800 dark:bg-[#1B1F27]">
                         <div>
-                          <span className="text-slate-500">Year &amp; Dept</span>
-                          <p className="font-bold text-[#111111]">
+                          <span className="text-slate-500 dark:text-slate-400">
+                            Year &amp; Dept
+                          </span>
+                          <p className="font-bold text-[#111111] dark:text-slate-100">
                             {submittedRecord.year_of_study} ·{' '}
                             {submittedRecord.department}
                           </p>
                           {submittedRecord.residence_type && (
-                            <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                            <p className="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                               {submittedRecord.residence_type}
                             </p>
                           )}
                         </div>
                         <div>
-                          <span className="text-slate-500">
+                          <span className="text-slate-500 dark:text-slate-400">
                             Subsystem &amp; Role
                           </span>
-                          <p className="font-bold text-[#111111]">
+                          <p className="font-bold text-[#111111] dark:text-slate-100">
                             {submittedRecord.subsystem} ·{' '}
                             {submittedRecord.team_role}
                           </p>
                         </div>
                         <div>
-                          <span className="text-slate-500">Blood Group</span>
+                          <span className="text-slate-500 dark:text-slate-400">
+                            Blood Group
+                          </span>
                           <div className="mt-0.5">
                             <BloodGroupBadge
                               bloodGroup={submittedRecord.blood_group}
@@ -716,10 +720,10 @@ export default function OnboardingPage() {
                           </div>
                         </div>
                         <div>
-                          <span className="text-slate-500">
+                          <span className="text-slate-500 dark:text-slate-400">
                             Contact / Emergency
                           </span>
-                          <p className="font-mono font-bold text-[#111111]">
+                          <p className="font-mono font-bold text-[#111111] dark:text-slate-100">
                             {submittedRecord.phone_number} /{' '}
                             {submittedRecord.emergency_contact}
                           </p>
@@ -728,10 +732,10 @@ export default function OnboardingPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-                    <p className="text-xs font-medium text-slate-500">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       Stored path:{' '}
-                      <code className="rounded bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[#111111]">
+                      <code className="rounded bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[#111111] dark:bg-[#1B1F27] dark:text-slate-200">
                         {submittedRecord.photo_path}
                       </code>
                     </p>
@@ -757,7 +761,7 @@ export default function OnboardingPage() {
                 <form onSubmit={handleSubmit} noValidate className="space-y-6">
                   {/* Section 1: Team Verification */}
                   <section
-                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7 dark:border-slate-800 dark:bg-[#14171D] dark:hover:border-slate-700"
                     style={{ animationDelay: '60ms' }}
                   >
                     <SectionHeader
@@ -773,10 +777,10 @@ export default function OnboardingPage() {
                           htmlFor="verified_google_email"
                           label="Verified Gepard Racing Email"
                         />
-                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5">
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 dark:border-emerald-800/60 dark:bg-emerald-950/40">
                           <span
                             id="verified_google_email"
-                            className="truncate font-mono text-sm font-bold text-[#111111]"
+                            className="truncate font-mono text-sm font-bold text-[#111111] dark:text-slate-100"
                           >
                             {user?.email}
                           </span>
@@ -832,7 +836,7 @@ export default function OnboardingPage() {
 
                   {/* Section 2: Personal & Academic Details */}
                   <section
-                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7 dark:border-slate-800 dark:bg-[#14171D] dark:hover:border-slate-700"
                     style={{ animationDelay: '120ms' }}
                   >
                     <SectionHeader
@@ -1051,7 +1055,7 @@ export default function OnboardingPage() {
 
                   {/* Section 3: Family & Emergency Details */}
                   <section
-                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7 dark:border-slate-800 dark:bg-[#14171D] dark:hover:border-slate-700"
                     style={{ animationDelay: '180ms' }}
                   >
                     <SectionHeader
@@ -1165,7 +1169,7 @@ export default function OnboardingPage() {
 
                   {/* Section 4: Team Role, Medical & Licenses */}
                   <section
-                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7 dark:border-slate-800 dark:bg-[#14171D] dark:hover:border-slate-700"
                     style={{ animationDelay: '240ms' }}
                   >
                     <SectionHeader
@@ -1331,7 +1335,7 @@ export default function OnboardingPage() {
 
                   {/* Section 5: Passport Photo Upload */}
                   <section
-                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7"
+                    className="animate-fade-up card-editorial rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-slate-300 sm:p-7 dark:border-slate-800 dark:bg-[#14171D] dark:hover:border-slate-700"
                     style={{ animationDelay: '300ms' }}
                   >
                     <SectionHeader
@@ -1351,7 +1355,7 @@ export default function OnboardingPage() {
                   </section>
 
                   {/* Submit Bar */}
-                  <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#111111] bg-[#111111] p-6 text-white sm:flex-row">
+                  <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#111111] bg-[#111111] p-6 text-white sm:flex-row dark:border-slate-800 dark:bg-[#14171D]">
                     <p className="text-xs font-medium text-slate-300">
                       By submitting, you confirm all personal, medical, and emergency information is accurate.
                     </p>
@@ -1381,7 +1385,7 @@ export default function OnboardingPage() {
       )}
 
       {/* Minimal Footer */}
-      <footer className="shrink-0 border-t border-slate-800 bg-[#111111] px-4 py-3 text-xs text-slate-300 sm:h-14 sm:px-6 sm:py-0">
+      <footer className="shrink-0 border-t border-slate-800 bg-[#111111] px-4 py-3 text-xs text-slate-300 sm:h-14 sm:px-6 sm:py-0 dark:border-slate-800/90 dark:bg-[#090B0E]">
         <div className="mx-auto flex h-full max-w-7xl flex-col items-center justify-between gap-1.5 sm:flex-row sm:gap-4">
           <div className="flex items-center gap-1 leading-none">
             <span className="font-display text-xl leading-none! sm:text-2xl">
