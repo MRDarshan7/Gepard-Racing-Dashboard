@@ -237,7 +237,7 @@ export default function AdminPage() {
     );
     showToast(
       'success',
-      `Updated ${updatedRow.full_name} (${updatedRow.verification_status.toUpperCase()}).`
+      `Updated ${updatedRow.full_name} (${(updatedRow.verification_status || 'pending').toUpperCase()}).`
     );
   };
 

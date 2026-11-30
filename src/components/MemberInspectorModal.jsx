@@ -380,7 +380,12 @@ export default function MemberInspectorModal({
   const [savingAction, setSavingAction] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [enlargedProof, setEnlargedProof] = useState(null);
+  const [statusFeedback, setStatusFeedback] = useState(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setStatusFeedback(null);
+  }, [member?.id]);
 
   useEffect(() => {
     if (member) {
@@ -459,6 +464,7 @@ export default function MemberInspectorModal({
 
   const handleUpdate = async (nextStatus = null) => {
     setError('');
+    setStatusFeedback(null);
     if (isEditing) {
       const validationError = validateEdits();
       if (validationError) {
@@ -517,6 +523,23 @@ export default function MemberInspectorModal({
 
       onMemberUpdated(data);
       setIsEditing(false);
+
+      if (nextStatus === 'verified') {
+        setStatusFeedback({
+          type: 'verified',
+          message: '✓ Member verified and saved to roster.',
+        });
+      } else if (nextStatus === 'rejected') {
+        setStatusFeedback({
+          type: 'rejected',
+          message: '✕ Member flagged / rejected.',
+        });
+      } else {
+        setStatusFeedback({
+          type: 'saved',
+          message: '✓ Notes and member details saved.',
+        });
+      }
     } catch (err) {
       setError(err?.message || 'Failed to update member record.');
     } finally {
@@ -607,6 +630,11 @@ export default function MemberInspectorModal({
     Icon: Clock,
   };
   const StatusIcon = statusMeta.Icon;
+  const currentStatus = member.verification_status || 'pending';
+  const isUpdatingStatus =
+    savingAction === 'verified' || savingAction === 'rejected';
+  const isAlreadyVerified = currentStatus === 'verified';
+  const isAlreadyRejected = currentStatus === 'rejected';
 
   return (
     <div
@@ -767,23 +795,18 @@ export default function MemberInspectorModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                        {member.full_name}
-                      </h3>
-                      <p className="mt-1 font-mono text-lg font-semibold text-slate-600">
-                        {member.roll_number}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-1 font-mono text-base font-bold text-slate-900">
-                      {member.blood_group}
-                    </span>
+                  <div>
+                    <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                      {member.full_name}
+                    </h3>
+                    <p className="mt-1 font-mono text-lg font-semibold text-slate-600">
+                      {member.roll_number}
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
                     <div>
-                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                         Academic
                       </span>
                       <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
@@ -794,7 +817,7 @@ export default function MemberInspectorModal({
                       </p>
                     </div>
                     <div>
-                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                         Assignment
                       </span>
                       <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
@@ -805,7 +828,7 @@ export default function MemberInspectorModal({
                       </p>
                     </div>
                     <div>
-                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                         Personal Phone
                       </span>
                       <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
@@ -813,19 +836,29 @@ export default function MemberInspectorModal({
                       </p>
                     </div>
                     <div>
-                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
-                        Residence Type
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Blood Group
                       </span>
-                      <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
-                        {member.residence_type || 'Not specified'}
-                      </p>
+                      <div className="mt-1">
+                        <span className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-0.5 font-mono text-base font-bold text-slate-900">
+                          {member.blood_group}
+                        </span>
+                      </div>
                     </div>
                     <div>
-                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                         Jersey Size
                       </span>
                       <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
                         {member.tshirt_size || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Residence Type
+                      </span>
+                      <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
+                        {member.residence_type || 'Not specified'}
                       </p>
                     </div>
                   </div>
@@ -988,7 +1021,7 @@ export default function MemberInspectorModal({
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
-                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Father&apos;s Name
                     </span>
                     <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
@@ -996,7 +1029,7 @@ export default function MemberInspectorModal({
                     </p>
                   </div>
                   <div>
-                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Mother&apos;s Name
                     </span>
                     <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
@@ -1004,13 +1037,15 @@ export default function MemberInspectorModal({
                     </p>
                   </div>
                   <div>
-                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                       Emergency Phone
                     </span>
-                    <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-3 py-1 font-mono text-base sm:text-lg font-semibold text-[#E63214]">
-                      <Phone className="h-4 w-4" />
-                      {member.emergency_contact}
-                    </p>
+                    <div className="mt-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-3 py-1 font-mono text-base sm:text-lg font-semibold text-[#E63214]">
+                        <Phone className="h-4 w-4" />
+                        {member.emergency_contact}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div>
@@ -1189,6 +1224,37 @@ export default function MemberInspectorModal({
           </div>
         </div>
 
+        {/* Status Feedback Banner */}
+        {statusFeedback && !confirmDelete && (
+          <div
+            role="status"
+            className={`animate-fade-up shrink-0 border-t px-6 py-3 sm:px-8 ${
+              statusFeedback.type === 'rejected'
+                ? 'border-rose-200 bg-rose-50 text-rose-900'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-bold">
+                {statusFeedback.type === 'rejected' ? (
+                  <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                )}
+                <span>{statusFeedback.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStatusFeedback(null)}
+                className="rounded p-1 text-xs font-semibold opacity-70 transition hover:opacity-100"
+                aria-label="Dismiss status message"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Delete Confirmation Banner */}
         {confirmDelete && (
           <div className="shrink-0 border-t-2 border-rose-600 bg-rose-50 px-6 py-4">
@@ -1255,30 +1321,58 @@ export default function MemberInspectorModal({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              disabled={Boolean(savingAction)}
+              disabled={Boolean(savingAction) || isAlreadyRejected}
               onClick={() => handleUpdate('rejected')}
-              className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm sm:text-base font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm sm:text-base font-semibold transition-all duration-300 ease-out ${
+                isAlreadyRejected
+                  ? 'cursor-default bg-rose-700 text-white ring-2 ring-rose-300/60 opacity-90'
+                  : 'bg-rose-600 text-white hover:bg-rose-500 active:scale-[0.98] disabled:opacity-50'
+              }`}
             >
-              {savingAction === 'rejected' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+              {isUpdatingStatus ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : isAlreadyRejected ? (
+                <>
+                  <XCircle className="h-4 w-4" />
+                  ✕ Rejected
+                </>
               ) : (
-                <XCircle className="h-4 w-4" />
+                <>
+                  <XCircle className="h-4 w-4" />
+                  Flag (Rejected)
+                </>
               )}
-              Flag (Rejected)
             </button>
 
             <button
               type="button"
-              disabled={Boolean(savingAction)}
+              disabled={Boolean(savingAction) || isAlreadyVerified}
               onClick={() => handleUpdate('verified')}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm sm:text-base font-semibold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-50"
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm sm:text-base font-semibold shadow-md transition-all duration-300 ease-out ${
+                isAlreadyVerified
+                  ? 'cursor-default bg-emerald-700 text-white ring-2 ring-emerald-300/60 opacity-90'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-50'
+              }`}
             >
-              {savingAction === 'verified' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+              {isUpdatingStatus ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : isAlreadyVerified ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  ✓ Verified
+                </>
               ) : (
-                <CheckCircle2 className="h-4 w-4" />
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Approve (Verified)
+                </>
               )}
-              Approve (Verified)
             </button>
           </div>
         </div>
