@@ -163,7 +163,7 @@ export default function EmergencyPrintPage() {
                     {scope === 'verified'
                       ? 'Verified Crew'
                       : scope === 'drivers'
-                        ? 'Drivers & Co-Drivers'
+                        ? 'Drivers'
                         : 'All Registered'}
                   </span>
                 </p>

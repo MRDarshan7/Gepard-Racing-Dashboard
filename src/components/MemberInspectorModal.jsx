@@ -31,6 +31,7 @@ import {
   SUBSYSTEMS,
   TEAM_ROLES,
   TSHIRT_SIZES,
+  RESIDENCE_TYPES,
   DRIVER_ROLES,
   TOTAL_TEAM_FEE,
   formatINR,
@@ -388,6 +389,7 @@ export default function MemberInspectorModal({
         roll_number: member.roll_number || '',
         year_of_study: member.year_of_study || '',
         department: member.department || '',
+        residence_type: member.residence_type || '',
         blood_group: member.blood_group || '',
         phone_number: member.phone_number || '',
         emergency_contact: member.emergency_contact || '',
@@ -450,7 +452,7 @@ export default function MemberInspectorModal({
       DRIVER_ROLES.includes(draft.team_role) &&
       !draft.driving_license_no?.trim()
     ) {
-      return 'Driving License Number is required for Drivers / Co-Drivers.';
+      return 'Driving License Number is required for Drivers.';
     }
     return null;
   };
@@ -482,6 +484,7 @@ export default function MemberInspectorModal({
           roll_number: draft.roll_number.trim().toUpperCase(),
           year_of_study: draft.year_of_study,
           department: draft.department.trim(),
+          residence_type: draft.residence_type || null,
           blood_group: draft.blood_group,
           phone_number: draft.phone_number.trim(),
           emergency_contact: draft.emergency_contact.trim(),
@@ -811,6 +814,14 @@ export default function MemberInspectorModal({
                     </div>
                     <div>
                       <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Residence Type
+                      </span>
+                      <p className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
+                        {member.residence_type || 'Not specified'}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                         Jersey Size
                       </span>
                       <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900">
@@ -824,7 +835,7 @@ export default function MemberInspectorModal({
           </div>
 
           {isEditing && (
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#FAFAFA] p-6 sm:grid-cols-3 sm:p-8">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#FAFAFA] p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4">
               <div>
                 <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Subsystem
@@ -870,6 +881,23 @@ export default function MemberInspectorModal({
                   {TSHIRT_SIZES.map((sz) => (
                     <option key={sz} value={sz}>
                       {sz}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  Residence Type
+                </label>
+                <select
+                  value={draft.residence_type}
+                  onChange={(e) => updateDraft('residence_type', e.target.value)}
+                  className={inputCls}
+                >
+                  <option value="">Not specified</option>
+                  {RESIDENCE_TYPES.map((rt) => (
+                    <option key={rt} value={rt}>
+                      {rt}
                     </option>
                   ))}
                 </select>

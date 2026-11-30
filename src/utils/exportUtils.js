@@ -29,6 +29,7 @@ export function exportMembersToExcel(members, scopeLabel = 'Filtered') {
       'Roll Number': m.roll_number || '',
       'Year of Study': m.year_of_study || '',
       Department: m.department || '',
+      'Residence Type': m.residence_type || '',
       Subsystem: m.subsystem || '',
       'Team Role': m.team_role || '',
       'Blood Group': m.blood_group || '',
@@ -62,6 +63,7 @@ export function exportMembersToExcel(members, scopeLabel = 'Filtered') {
     { wch: 15 }, // Roll Number
     { wch: 12 }, // Year
     { wch: 24 }, // Dept
+    { wch: 15 }, // Residence Type
     { wch: 22 }, // Subsystem
     { wch: 16 }, // Role
     { wch: 12 }, // Blood

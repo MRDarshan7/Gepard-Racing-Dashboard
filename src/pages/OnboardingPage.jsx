@@ -32,6 +32,7 @@ import {
   SUBSYSTEMS,
   TEAM_ROLES,
   TSHIRT_SIZES,
+  RESIDENCE_TYPES,
   DRIVER_ROLES,
   DEPARTMENTS,
   buildPhotoFilename,
@@ -46,6 +47,7 @@ const INITIAL_FORM = {
   custom_department: '',
   blood_group: '',
   phone_number: '',
+  residence_type: '',
   father_name: '',
   mother_name: '',
   emergency_contact: '',
@@ -315,6 +317,9 @@ export default function OnboardingPage() {
     if (!/^\d{10}$/.test(form.phone_number)) {
       nextErrors.phone_number = 'Enter a valid 10-digit phone number.';
     }
+    if (!form.residence_type) {
+      nextErrors.residence_type = 'Select your residence type.';
+    }
 
     if (!form.father_name.trim()) {
       nextErrors.father_name = "Father's name is required.";
@@ -342,7 +347,7 @@ export default function OnboardingPage() {
     }
     if (isDriverRole && !form.driving_license_no.trim()) {
       nextErrors.driving_license_no =
-        'Driving License Number is mandatory for Drivers and Co-Drivers.';
+        'Driving License Number is mandatory for Drivers.';
     }
 
     if (!croppedBlob) {
@@ -427,6 +432,7 @@ export default function OnboardingPage() {
         department: resolvedDepartment,
         blood_group: form.blood_group,
         phone_number: form.phone_number,
+        residence_type: form.residence_type,
         emergency_contact: form.emergency_contact,
         father_name: form.father_name.trim(),
         mother_name: form.mother_name.trim(),
@@ -603,25 +609,27 @@ export default function OnboardingPage() {
               </button>
             </div>
 
-            <div className="mb-10 text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#111111]">
-                <span className="h-2 w-2 rounded-full bg-[#E63214]" />
-                Official Crew Intake
+            {!checkingExisting && !submittedRecord && (
+              <div className="mb-10 text-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#111111]">
+                  <span className="h-2 w-2 rounded-full bg-[#E63214]" />
+                  Official Crew Intake
+                </div>
+                <h1 className="mt-3 mb-3 font-display text-5xl text-[#111111] sm:text-7xl">
+                  MEMBER{' '}
+                  <span className="relative inline-block px-3 py-0.5">
+                    <span
+                      className="absolute inset-0 -z-0 -rotate-1 -skew-x-6 rounded-sm bg-[#E63214]"
+                      aria-hidden="true"
+                    />
+                    <span className="relative z-10 text-white">REGISTRATION</span>
+                  </span>
+                </h1>
+                <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-slate-600">
+                  Complete all five sections accurately for competition registration, paddock passes, and trackside medical safety records.
+                </p>
               </div>
-              <h1 className="mt-3 mb-3 font-display text-5xl text-[#111111] sm:text-7xl">
-                MEMBER{' '}
-                <span className="relative inline-block px-3 py-0.5">
-                  <span
-                    className="absolute inset-0 -z-0 -rotate-1 -skew-x-6 rounded-sm bg-[#E63214]"
-                    aria-hidden="true"
-                  />
-                  <span className="relative z-10 text-white">REGISTRATION</span>
-                </span>
-              </h1>
-              <p className="mx-auto mt-3 max-w-lg text-sm font-medium text-slate-600">
-                Complete all five sections accurately for competition registration, paddock passes, and trackside medical safety records.
-              </p>
-            </div>
+            )}
 
             {checkingExisting && !submittedRecord ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-12 text-center shadow-sm">
@@ -648,7 +656,7 @@ export default function OnboardingPage() {
                     </div>
                   </div>
                   <p className="mt-3 text-sm font-medium text-slate-300">
-                    Your profile and cropped passport photograph have been saved. Team leads will verify your credentials shortly.
+                    Your profile and photograph have been saved. Team leads will verify your credentials shortly.
                   </p>
                 </div>
 
@@ -668,16 +676,13 @@ export default function OnboardingPage() {
                     )}
 
                     <div className="w-full flex-1 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <h4 className="font-display text-2xl text-[#111111]">
-                            {submittedRecord.full_name}
-                          </h4>
-                          <p className="font-mono text-sm font-bold text-slate-600">
-                            {submittedRecord.roll_number}
-                          </p>
-                        </div>
-                        <VerificationBadge status={reviewStatus} />
+                      <div>
+                        <h4 className="font-display text-2xl text-[#111111]">
+                          {submittedRecord.full_name}
+                        </h4>
+                        <p className="font-mono text-sm font-bold text-slate-600">
+                          {submittedRecord.roll_number}
+                        </p>
                       </div>
 
                       <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#FAFAFA] p-4 text-xs sm:grid-cols-2">
@@ -687,6 +692,11 @@ export default function OnboardingPage() {
                             {submittedRecord.year_of_study} ·{' '}
                             {submittedRecord.department}
                           </p>
+                          {submittedRecord.residence_type && (
+                            <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                              {submittedRecord.residence_type}
+                            </p>
+                          )}
                         </div>
                         <div>
                           <span className="text-slate-500">
@@ -783,39 +793,39 @@ export default function OnboardingPage() {
                           label="Team Access Passcode"
                           required
                         />
-                      <div className="relative">
-                        <input
-                          id="access_code"
-                          type={showPasscode ? 'text' : 'password'}
-                          value={form.access_code}
-                          onChange={(e) =>
-                            updateField('access_code', e.target.value)
-                          }
-                          placeholder="Enter team passcode"
-                          autoComplete="off"
-                          className={`${inputBase} pr-11 font-mono ${errors.access_code ? inputError : inputNormal
-                            }`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPasscode((v) => !v)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
-                          aria-label={
-                            showPasscode ? 'Hide passcode' : 'Show passcode'
-                          }
-                        >
-                          {showPasscode ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-                      {errors.access_code && (
-                        <p className="mt-1.5 text-xs font-bold text-rose-600">
-                          {errors.access_code}
-                        </p>
-                      )}
+                        <div className="relative">
+                          <input
+                            id="access_code"
+                            type={showPasscode ? 'text' : 'password'}
+                            value={form.access_code}
+                            onChange={(e) =>
+                              updateField('access_code', e.target.value)
+                            }
+                            placeholder="Enter team passcode"
+                            autoComplete="off"
+                            className={`${inputBase} pr-11 font-mono ${errors.access_code ? inputError : inputNormal
+                              }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPasscode((v) => !v)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
+                            aria-label={
+                              showPasscode ? 'Hide passcode' : 'Show passcode'
+                            }
+                          >
+                            {showPasscode ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                        {errors.access_code && (
+                          <p className="mt-1.5 text-xs font-bold text-rose-600">
+                            {errors.access_code}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </section>
@@ -981,7 +991,7 @@ export default function OnboardingPage() {
                         )}
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div>
                         <FieldLabel
                           htmlFor="phone_number"
                           label="Personal Mobile Number"
@@ -1004,6 +1014,35 @@ export default function OnboardingPage() {
                         {errors.phone_number && (
                           <p className="mt-1 text-xs font-bold text-rose-600">
                             {errors.phone_number}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="residence_type"
+                          label="Residence Type"
+                          required
+                        />
+                        <select
+                          id="residence_type"
+                          value={form.residence_type}
+                          onChange={(e) =>
+                            updateField('residence_type', e.target.value)
+                          }
+                          className={`${inputBase} ${errors.residence_type ? inputError : inputNormal
+                            }`}
+                        >
+                          <option value="">Select residence type</option>
+                          {RESIDENCE_TYPES.map((rt) => (
+                            <option key={rt} value={rt}>
+                              {rt}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.residence_type && (
+                          <p className="mt-1 text-xs font-bold text-rose-600">
+                            {errors.residence_type}
                           </p>
                         )}
                       </div>
@@ -1299,7 +1338,7 @@ export default function OnboardingPage() {
                       icon={Camera}
                       step="05"
                       title="Passport Photo Upload"
-                      subtitle="Crop your portrait to standard 3.5 : 4.5 passport dimensions (420×540 px)."
+                      subtitle="Upload a clear front-facing photo for your official team ID and paddock pass."
                     />
 
                     <PassportPhotoCropper

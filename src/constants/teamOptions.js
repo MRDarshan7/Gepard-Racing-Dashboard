@@ -26,11 +26,14 @@ export const SUBSYSTEMS = [
   'Management & Sponsorship',
 ];
 
+export const RESIDENCE_TYPES = ['Hosteller', 'Day Scholar'];
+
 export const TEAM_ROLES = [
-  'Crew',
+  'Captain',
+  'Vice Captain',
   'Subsystem Lead',
   'Driver',
-  'Co-Driver',
+  'Crew',
 ];
 
 export const TSHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -41,7 +44,7 @@ export const VERIFICATION_STATUSES = [
   { value: 'rejected', label: 'Rejected' },
 ];
 
-export const DRIVER_ROLES = ['Driver', 'Co-Driver'];
+export const DRIVER_ROLES = ['Driver'];
 
 export const DEPARTMENTS = [
   'Mechanical Engineering',
