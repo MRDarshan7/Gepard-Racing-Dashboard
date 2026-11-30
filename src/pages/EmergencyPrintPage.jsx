@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Printer,
   ArrowLeft,
@@ -10,39 +10,18 @@ import {
 } from 'lucide-react';
 import { supabase, TEAM_MEMBERS_TABLE } from '../lib/supabaseClient';
 import { DRIVER_ROLES } from '../constants/teamOptions';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
-import AdminLogin from '../components/AdminLogin';
 
 export default function EmergencyPrintPage() {
-  const [session, setSession] = useState(null);
-  const [authChecking, setAuthChecking] = useState(true);
+  const { user, isAdmin, loading: authChecking } = useAuth();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [scope, setScope] = useState('verified');
 
   useEffect(() => {
-    let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data?.session || null);
-        setAuthChecking(false);
-      }
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
-        setSession(nextSession);
-        setAuthChecking(false);
-      }
-    );
-    return () => {
-      active = false;
-      listener?.subscription?.unsubscribe();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!session) return;
+    if (!user || !isAdmin) return;
     let active = true;
     setLoading(true);
     setError('');
@@ -66,7 +45,7 @@ export default function EmergencyPrintPage() {
     return () => {
       active = false;
     };
-  }, [session]);
+  }, [user, isAdmin]);
 
   const rows = useMemo(() => {
     if (scope === 'verified') {
@@ -78,11 +57,6 @@ export default function EmergencyPrintPage() {
     return members;
   }, [members, scope]);
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setMembers([]);
-  };
-
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-grid-light text-[#111111]">
@@ -91,13 +65,13 @@ export default function EmergencyPrintPage() {
     );
   }
 
-  if (!session) {
-    return <AdminLogin onLoginSuccess={(s) => setSession(s)} />;
+  if (!user || !isAdmin) {
+    return <Navigate to="/" replace />;
   }
 
   return (
     <div className="min-h-screen bg-grid-light pt-16 text-[#111111] sm:pt-20 print:min-h-0 print:bg-white print:pt-0 print:text-black">
-      <Navbar onSignOut={handleSignOut} />
+      <Navbar />
       {/* Screen-only toolbar */}
       <div className="border-b border-slate-800 bg-[#111111] px-4 py-3.5 text-white print:hidden sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">

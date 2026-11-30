@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
 const LOGO_CANDIDATES = ['/gepard-logo.jpg', '/gepard-logo.png'];
 
-export default function Navbar({ onSignOut = null }) {
+export default function Navbar() {
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+  const { isAdmin, signOut } = useAuth();
+  const isAdminRoute = location.pathname.startsWith('/admin');
   const isDues = location.pathname === '/dues';
   const [logoIndex, setLogoIndex] = useState(0);
 
@@ -47,14 +49,14 @@ export default function Navbar({ onSignOut = null }) {
             )}
           </Link>
 
-          {isAdmin && (
+          {isAdminRoute && (
             <span className="rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#E63214]">
               ADMIN
             </span>
           )}
         </div>
 
-        {/* Right Side: Identical Three-Pill Navigation Across All Routes */}
+        {/* Right Side: Consistent Navigation Pills Across All Routes */}
         <div className="flex items-center gap-1.5 sm:gap-3">
           <Link
             to="/dues"
@@ -74,22 +76,22 @@ export default function Navbar({ onSignOut = null }) {
             Onboard
           </Link>
 
-          {isAdmin && typeof onSignOut === 'function' ? (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className={`${pillBase} border-transparent bg-[#111111] text-white hover:bg-neutral-800`}
-            >
-              Sign Out
-            </button>
-          ) : (
+          {isAdmin && (
             <Link
               to="/admin"
               className={`${pillBase} border-transparent bg-[#111111] text-white hover:bg-neutral-800`}
             >
-              Admin Login
+              Admin
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={signOut}
+            className={`${pillBase} border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50`}
+          >
+            Sign Out
+          </button>
         </div>
       </div>
 

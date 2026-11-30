@@ -12,11 +12,11 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  RotateCcw,
   ShieldAlert,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import PassportPhotoCropper from '../components/PassportPhotoCropper';
 import { VerificationBadge, BloodGroupBadge } from '../components/StatusBadge';
@@ -108,6 +108,7 @@ const inputError =
   'border-rose-500 focus:border-rose-600 focus:ring-rose-200';
 
 export default function OnboardingPage() {
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const registerSectionRef = useRef(null);
@@ -131,6 +132,7 @@ export default function OnboardingPage() {
   const [croppedBlob, setCroppedBlob] = useState(null);
   const [croppedPreviewUrl, setCroppedPreviewUrl] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState(null);
+  const [checkingExisting, setCheckingExisting] = useState(true);
 
   useEffect(() => {
     const triggered = hasOnboardTrigger(location);
@@ -139,14 +141,91 @@ export default function OnboardingPage() {
       setTimeout(() => {
         registerSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 60);
-    } else if (!submittedRecord) {
+    } else {
       setShowOnboardingForm(false);
     }
-  }, [location.search, location.hash, submittedRecord]);
+  }, [location.search, location.hash]);
+
+  useEffect(() => {
+    let active = true;
+    const normalizedEmail = (user?.email || '').trim().toLowerCase();
+
+    if (!normalizedEmail || !isSupabaseConfigured) {
+      setCheckingExisting(false);
+      return undefined;
+    }
+
+    setCheckingExisting(true);
+
+    const checkExistingRegistration = async () => {
+      try {
+        let existingRow = null;
+
+        if (user?.id) {
+          const { data: byUser } = await supabase
+            .from(TEAM_MEMBERS_TABLE)
+            .select('*')
+            .eq('user_id', user.id)
+            .limit(1)
+            .maybeSingle();
+          if (byUser) existingRow = byUser;
+        }
+
+        if (!existingRow) {
+          const escapedEmail = normalizedEmail.replace(/([%_\\])/g, '\\$1');
+          const { data: byEmail } = await supabase
+            .from(TEAM_MEMBERS_TABLE)
+            .select('*')
+            .ilike('email', escapedEmail)
+            .limit(1)
+            .maybeSingle();
+          if (
+            byEmail &&
+            (byEmail.email || '').trim().toLowerCase() === normalizedEmail
+          ) {
+            existingRow = byEmail;
+          }
+        }
+
+        if (!active) return;
+
+        if (existingRow) {
+          let resolvedPhotoUrl = '';
+          if (existingRow.photo_path) {
+            const { data: signed } = await supabase.storage
+              .from(PHOTO_BUCKET)
+              .createSignedUrl(existingRow.photo_path, 3600);
+            resolvedPhotoUrl = signed?.signedUrl || '';
+          }
+          if (!active) return;
+          setSubmittedRecord({
+            ...existingRow,
+            localPhotoUrl: resolvedPhotoUrl,
+          });
+        } else {
+          setSubmittedRecord(null);
+        }
+      } catch {
+        // Leave onboarding form available if lookup cannot complete
+      } finally {
+        if (active) setCheckingExisting(false);
+      }
+    };
+
+    checkExistingRegistration();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, user?.email]);
 
   useEffect(() => {
     return () => {
-      if (croppedPreviewUrl && !submittedRecord) {
+      if (
+        croppedPreviewUrl &&
+        croppedPreviewUrl.startsWith('blob:') &&
+        !submittedRecord
+      ) {
         URL.revokeObjectURL(croppedPreviewUrl);
       }
     };
@@ -338,9 +417,12 @@ export default function OnboardingPage() {
       }
 
       // 2. Insert member row into public.team_members
+      const normalizedEmail = (user?.email || '').trim().toLowerCase();
       const payload = {
         full_name: trimmedName,
         roll_number: normalizedRoll,
+        email: normalizedEmail,
+        user_id: user?.id || null,
         year_of_study: form.year_of_study,
         department: resolvedDepartment,
         blood_group: form.blood_group,
@@ -369,6 +451,13 @@ export default function OnboardingPage() {
         const errMsg = (insertError.message || '').toLowerCase();
 
         if (errCode === '23505' || errMsg.includes('duplicate key')) {
+          if (errMsg.includes('email') || errMsg.includes('user_id')) {
+            setSubmitError(
+              'This Google account already has a submitted registration.'
+            );
+            registerSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
           setErrors((prev) => ({
             ...prev,
             roll_number: 'This Roll Number is already registered.',
@@ -408,16 +497,6 @@ export default function OnboardingPage() {
     }
   };
 
-  const handleRegisterAnother = () => {
-    if (croppedPreviewUrl) URL.revokeObjectURL(croppedPreviewUrl);
-    setSubmittedRecord(null);
-    setForm(INITIAL_FORM);
-    setCroppedBlob(null);
-    setCroppedPreviewUrl('');
-    setErrors({});
-    setSubmitError('');
-  };
-
   const handleHeroMouseMove = (e) => {
     const el = heroRef.current;
     if (!el) return;
@@ -431,7 +510,9 @@ export default function OnboardingPage() {
     heroRef.current?.style.setProperty('--spot-opacity', '0');
   };
 
-  const isFormVisible = showOnboardingForm || Boolean(submittedRecord);
+  const isFormVisible = showOnboardingForm;
+  const reviewStatus =
+    submittedRecord?.verification_status || submittedRecord?.status || 'pending';
 
   return (
     <div
@@ -511,18 +592,16 @@ export default function OnboardingPage() {
           className="bg-grid-light flex-1 px-4 pb-20 pt-28 sm:px-6 sm:pt-32"
         >
           <div className="animate-fade-up mx-auto max-w-3xl">
-            {!submittedRecord && (
-              <div className="mb-6">
-                <button
-                  type="button"
-                  onClick={handleBackToHero}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111111] transition-all duration-300 ease-out hover:border-[#111111] hover:bg-[#FAFAFA]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
-                </button>
-              </div>
-            )}
+            <div className="mb-6">
+              <button
+                type="button"
+                onClick={handleBackToHero}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111111] transition-all duration-300 ease-out hover:border-[#111111] hover:bg-[#FAFAFA]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back
+              </button>
+            </div>
 
             <div className="mb-10 text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#111111]">
@@ -544,7 +623,14 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            {submittedRecord ? (
+            {checkingExisting && !submittedRecord ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-12 text-center shadow-sm">
+                <Loader2 className="h-8 w-8 animate-spin text-[#E63214]" />
+                <p className="mt-3 text-sm font-semibold text-slate-600">
+                  Checking your registration status...
+                </p>
+              </div>
+            ) : submittedRecord ? (
               /* Confirmation Summary Card */
               <div className="overflow-hidden rounded-2xl border-2 border-[#111111] bg-white shadow-2xl">
                 <div className="border-b border-slate-200 bg-[#111111] px-6 py-6 text-white">
@@ -568,12 +654,17 @@ export default function OnboardingPage() {
 
                 <div className="p-6">
                   <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-                    {submittedRecord.localPhotoUrl && (
+                    {submittedRecord.localPhotoUrl ? (
                       <img
                         src={submittedRecord.localPhotoUrl}
                         alt={submittedRecord.full_name}
                         className="h-44 w-36 shrink-0 rounded-xl border-2 border-[#111111] object-cover shadow-md"
                       />
+                    ) : (
+                      <div className="flex h-44 w-36 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#111111] bg-[#FAFAFA] p-3 text-center text-xs font-medium text-slate-400">
+                        <Camera className="mb-1.5 h-6 w-6 text-slate-400" />
+                        <span>Passport Photo Stored</span>
+                      </div>
                     )}
 
                     <div className="w-full flex-1 space-y-3">
@@ -586,7 +677,7 @@ export default function OnboardingPage() {
                             {submittedRecord.roll_number}
                           </p>
                         </div>
-                        <VerificationBadge status="pending" />
+                        <VerificationBadge status={reviewStatus} />
                       </div>
 
                       <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#FAFAFA] p-4 text-xs sm:grid-cols-2">
@@ -634,14 +725,7 @@ export default function OnboardingPage() {
                         {submittedRecord.photo_path}
                       </code>
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleRegisterAnother}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#262626]"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      Submit Another Registration
-                    </button>
+                    <VerificationBadge status={reviewStatus} />
                   </div>
                 </div>
               </div>
@@ -673,12 +757,32 @@ export default function OnboardingPage() {
                       subtitle="Enter the current season passcode provided by your Team Captain or Subsystem Lead."
                     />
 
-                    <div>
-                      <FieldLabel
-                        htmlFor="access_code"
-                        label="Team Access Passcode"
-                        required
-                      />
+                    <div className="space-y-4">
+                      <div>
+                        <FieldLabel
+                          htmlFor="verified_google_email"
+                          label="Verified Gepard Racing Email"
+                        />
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5">
+                          <span
+                            id="verified_google_email"
+                            className="truncate font-mono text-sm font-bold text-[#111111]"
+                          >
+                            {user?.email}
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Verified
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          htmlFor="access_code"
+                          label="Team Access Passcode"
+                          required
+                        />
                       <div className="relative">
                         <input
                           id="access_code"
@@ -712,6 +816,7 @@ export default function OnboardingPage() {
                           {errors.access_code}
                         </p>
                       )}
+                      </div>
                     </div>
                   </section>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   RefreshCw,
   FileSpreadsheet,
@@ -19,8 +19,8 @@ import {
   PAYMENT_PROOFS_BUCKET,
 } from '../lib/supabaseClient';
 import { computeMemberDuesSummary } from '../constants/teamOptions';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
-import AdminLogin from '../components/AdminLogin';
 import StatsBar from '../components/StatsBar';
 import MemberTable from '../components/MemberTable';
 import MemberInspectorModal from '../components/MemberInspectorModal';
@@ -39,8 +39,7 @@ const INITIAL_FILTERS = {
 };
 
 export default function AdminPage() {
-  const [session, setSession] = useState(null);
-  const [authChecking, setAuthChecking] = useState(true);
+  const { user, isAdmin, loading: authChecking } = useAuth();
 
   const [members, setMembers] = useState([]);
   const [duePayments, setDuePayments] = useState([]);
@@ -76,27 +75,10 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data?.session || null);
-        setAuthChecking(false);
-      }
-    });
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
-        setSession(nextSession);
-        setAuthChecking(false);
-      }
-    );
-
-    return () => {
-      active = false;
-      listener?.subscription?.unsubscribe();
-    };
-  }, []);
+    if (user && isAdmin) {
+      fetchMembers();
+    }
+  }, [user, isAdmin, fetchMembers]);
 
   const showToast = (type, message) => {
     setToast({ type, message });
@@ -361,12 +343,6 @@ export default function AdminPage() {
     }
   };
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setMembers([]);
-    setSignedUrls({});
-  };
-
   if (authChecking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-grid-light text-[#111111]">
@@ -375,13 +351,13 @@ export default function AdminPage() {
     );
   }
 
-  if (!session) {
-    return <AdminLogin onLoginSuccess={(s) => setSession(s)} />;
+  if (!user || !isAdmin) {
+    return <Navigate to="/" replace />;
   }
 
   return (
     <div className="min-h-screen bg-grid-light text-[#111111]">
-      <Navbar onSignOut={handleSignOut} />
+      <Navbar />
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
         {/* Compact Page Header & Consolidated Export Toolbar */}
@@ -400,7 +376,7 @@ export default function AdminPage() {
             <p className="text-xs font-medium text-slate-500">
               Signed in as{' '}
               <span className="font-mono font-semibold text-slate-700">
-                {session.user?.email}
+                {user.email}
               </span>
             </p>
           </div>
