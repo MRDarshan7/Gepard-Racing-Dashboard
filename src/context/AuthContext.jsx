@@ -30,13 +30,18 @@ function consumeOAuthUrlError() {
   const hashRaw = url.hash ? url.hash.replace(/^#/, '') : '';
   const hashParams = new URLSearchParams(hashRaw);
 
-  const hasError =
-    searchParams.has('error') ||
-    searchParams.has('error_description') ||
-    hashParams.has('error') ||
-    hashParams.has('error_description');
+  const rawErr = (
+    searchParams.get('error') ||
+    hashParams.get('error') ||
+    ''
+  ).trim();
+  const rawDesc = (
+    searchParams.get('error_description') ||
+    hashParams.get('error_description') ||
+    ''
+  ).trim();
 
-  if (!hasError) return '';
+  if (!rawErr && !rawDesc) return '';
 
   const errorKeys = ['error', 'error_code', 'error_description'];
   errorKeys.forEach((k) => {
@@ -51,7 +56,19 @@ function consumeOAuthUrlError() {
   }`;
   window.history.replaceState(null, '', cleanUrl || '/');
 
-  return RESTRICTED_DOMAIN_MESSAGE;
+  const combined = `${rawErr} ${rawDesc}`.toLowerCase();
+  const isDomainRejection =
+    rawErr.toLowerCase() === 'access_denied' ||
+    combined.includes('access denied') ||
+    combined.includes('unauthorized') ||
+    combined.includes('gr.skcet') ||
+    combined.includes('not permitted');
+
+  if (isDomainRejection) {
+    return RESTRICTED_DOMAIN_MESSAGE;
+  }
+
+  return rawDesc || rawErr || 'Google sign-in failed. Please try again.';
 }
 
 export function AuthProvider({ children }) {
@@ -70,7 +87,15 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    const rawEmail = (nextSession.user.email || '').trim().toLowerCase();
+    const rawEmail = (
+      nextSession.user?.email ||
+      nextSession.user?.user_metadata?.email ||
+      nextSession.user?.identities?.[0]?.identity_data?.email ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+
     if (!GR_EMAIL_REGEX.test(rawEmail)) {
       setAuthError(RESTRICTED_DOMAIN_MESSAGE);
       setSession(null);
@@ -98,8 +123,12 @@ export function AuthProvider({ children }) {
       adminMatched = false;
     }
 
+    const resolvedUser = nextSession.user?.email
+      ? nextSession.user
+      : { ...nextSession.user, email: rawEmail };
+
     setSession(nextSession);
-    setUser(nextSession.user);
+    setUser(resolvedUser);
     setIsAdmin(adminMatched);
     setAuthError('');
     setLoading(false);
