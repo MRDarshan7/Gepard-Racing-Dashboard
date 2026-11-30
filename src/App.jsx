@@ -25,6 +25,10 @@ class ErrorBoundaryInner extends React.Component {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error, errorInfo) {
+    console.error('Route render error:', error, errorInfo);
+  }
+
   componentDidUpdate(prevProps) {
     if (prevProps.pathname !== this.props.pathname && this.state.hasError) {
       this.setState({ hasError: false, error: null });
@@ -64,7 +68,7 @@ class ErrorBoundaryInner extends React.Component {
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#E63214] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#C8270D]"
               >
                 <RotateCw className="h-3.5 w-3.5" />
-                Reload
+                Reload Page
               </button>
             </div>
           </div>
