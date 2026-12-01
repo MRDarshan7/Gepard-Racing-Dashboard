@@ -47,7 +47,7 @@ Official team management, member onboarding, dues tracking, and administration p
 | Layer | Technology |
 | --- | --- |
 | **Frontend** | React 19, React Router DOM 7 |
-| **Build Tool** | Vite 6 (`@vitejs/plugin-react`) |
+| **Build Tool** | Vite 7 (`@vitejs/plugin-react`) |
 | **Styling & Icons** | Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React (`lucide-react`) |
 | **Backend & Auth** | Supabase (`@supabase/supabase-js` — Google OAuth, PostgreSQL, Storage, RPC, RLS) |
 | **Exports** | SheetJS (`xlsx`), JSZip (`jszip`), FileSaver (`file-saver`) |
