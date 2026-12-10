@@ -507,22 +507,22 @@ export default function AdminPage() {
           <div
             className={`animate-fade-up flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-semibold shadow-sm ${
               toast.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-800'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200'
+                : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200'
             }`}
           >
             {toast.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             ) : (
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
             )}
             <span>{toast.message}</span>
           </div>
         )}
 
         {fetchError && (
-          <div className="flex items-center gap-2.5 rounded-xl border-2 border-rose-600 bg-rose-50 p-4 text-sm font-bold text-rose-900">
-            <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" />
+          <div className="flex items-center gap-2.5 rounded-xl border-2 border-rose-600 bg-rose-50 p-4 text-sm font-bold text-rose-900 dark:border-rose-500/70 dark:bg-rose-950/60 dark:text-rose-200">
+            <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>{fetchError}</span>
           </div>
         )}

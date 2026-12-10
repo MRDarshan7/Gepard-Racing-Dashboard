@@ -177,25 +177,25 @@ function DueInstallmentAdminCard({
         </div>
 
         {item.status === 'verified' && (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-emerald-700">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             Verified ✓
           </span>
         )}
         {item.status === 'pending' && (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-amber-800">
-            <Clock className="h-4 w-4 shrink-0 text-amber-600" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300">
+            <Clock className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             Pending Proof
           </span>
         )}
         {item.status === 'rejected' && (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-rose-700">
-            <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1 text-xs sm:text-sm font-semibold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300">
+            <XCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
             Rejected
           </span>
         )}
         {item.status === 'unpaid' && (
-          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1 text-xs sm:text-sm font-semibold text-slate-600">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1 text-xs sm:text-sm font-semibold text-slate-600 dark:border-slate-700 dark:bg-[#14171D] dark:text-slate-300">
             Unpaid
           </span>
         )}
@@ -203,7 +203,7 @@ function DueInstallmentAdminCard({
 
       {/* Existing submission details + screenshot */}
       {record && (
-        <div className="mt-4 space-y-4 border-t border-slate-200 pt-4">
+        <div className="mt-4 space-y-4 border-t border-slate-200 pt-4 dark:border-slate-800">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {resolvedUrl && (
               <button
@@ -231,18 +231,18 @@ function DueInstallmentAdminCard({
             <div className="flex-1 space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Mode
                   </span>
-                  <p className="mt-1 text-base font-semibold text-slate-900">
+                  <p className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
                     {record.payment_mode || 'UPI'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     UTR / Ref
                   </span>
-                  <p className="mt-1 break-all font-mono text-base font-semibold text-slate-900">
+                  <p className="mt-1 break-all font-mono text-base font-semibold text-slate-900 dark:text-slate-100">
                     {record.transaction_id || '—'}
                   </p>
                 </div>
@@ -277,7 +277,7 @@ function DueInstallmentAdminCard({
                     type="button"
                     disabled={busy}
                     onClick={() => handleStatusChange('rejected')}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/60"
                   >
                     <XCircle className="h-4 w-4" />
                     Reject
@@ -607,26 +607,30 @@ export default function MemberInspectorModal({
   const statusMeta = {
     verified: {
       label: 'Verified',
-      classes: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-      iconCls: 'text-emerald-600',
+      classes:
+        'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300',
+      iconCls: 'text-emerald-600 dark:text-emerald-400',
       Icon: CheckCircle2,
     },
     pending: {
       label: 'Pending Review',
-      classes: 'border-amber-200 bg-amber-50 text-amber-800',
-      iconCls: 'text-amber-600',
+      classes:
+        'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300',
+      iconCls: 'text-amber-600 dark:text-amber-400',
       Icon: Clock,
     },
     rejected: {
       label: 'Rejected',
-      classes: 'border-rose-200 bg-rose-50 text-rose-700',
-      iconCls: 'text-rose-600',
+      classes:
+        'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300',
+      iconCls: 'text-rose-600 dark:text-rose-400',
       Icon: XCircle,
     },
   }[member.verification_status] || {
     label: 'Pending Review',
-    classes: 'border-amber-200 bg-amber-50 text-amber-800',
-    iconCls: 'text-amber-600',
+    classes:
+      'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300',
+    iconCls: 'text-amber-600 dark:text-amber-400',
     Icon: Clock,
   };
   const StatusIcon = statusMeta.Icon;
@@ -720,7 +724,7 @@ export default function MemberInspectorModal({
               {isEditing ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Full Name
                     </label>
                     <input
@@ -731,7 +735,7 @@ export default function MemberInspectorModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Roll Number
                     </label>
                     <input
@@ -744,7 +748,7 @@ export default function MemberInspectorModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Blood Group
                     </label>
                     <select
@@ -762,7 +766,7 @@ export default function MemberInspectorModal({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Year of Study
                     </label>
                     <select
@@ -780,7 +784,7 @@ export default function MemberInspectorModal({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                    <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Department
                     </label>
                     <input
@@ -870,7 +874,7 @@ export default function MemberInspectorModal({
           {isEditing && (
             <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#FAFAFA] p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4 dark:border-slate-800 dark:bg-[#1B1F27]">
               <div>
-                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Subsystem
                 </label>
                 <select
@@ -886,7 +890,7 @@ export default function MemberInspectorModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Team Role
                 </label>
                 <select
@@ -902,7 +906,7 @@ export default function MemberInspectorModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   T-Shirt Size
                 </label>
                 <select
@@ -919,7 +923,7 @@ export default function MemberInspectorModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Residence Type
                 </label>
                 <select
@@ -948,7 +952,7 @@ export default function MemberInspectorModal({
             {isEditing ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Father&apos;s Name
                   </label>
                   <input
@@ -959,7 +963,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Mother&apos;s Name
                   </label>
                   <input
@@ -970,7 +974,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Phone Number
                   </label>
                   <input
@@ -987,7 +991,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Emergency Contact
                   </label>
                   <input
@@ -1004,7 +1008,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Permanent Address
                   </label>
                   <textarea
@@ -1071,7 +1075,7 @@ export default function MemberInspectorModal({
             {isEditing ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Driving License No.
                   </label>
                   <input
@@ -1084,7 +1088,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     FMSCI License No.
                   </label>
                   <input
@@ -1097,7 +1101,7 @@ export default function MemberInspectorModal({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Medical Notes / Allergies
                   </label>
                   <input
@@ -1153,10 +1157,10 @@ export default function MemberInspectorModal({
                   computeMemberDuesSummary(member.duePayments || []);
                 const pillCls =
                   ds.verifiedTotal >= TOTAL_TEAM_FEE
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300'
                     : ds.verifiedTotal > 0 || ds.pendingCount > 0
-                      ? 'border-amber-200 bg-amber-50 text-amber-800'
-                      : 'border-slate-200 bg-slate-100 text-slate-600';
+                      ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300'
+                      : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-[#1B1F27] dark:text-slate-300';
                 return (
                   <span
                     className={`rounded-full border px-3.5 py-1 font-mono text-sm font-bold ${pillCls}`}

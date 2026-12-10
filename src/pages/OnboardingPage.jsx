@@ -748,9 +748,9 @@ export default function OnboardingPage() {
                 {submitError && (
                   <div
                     role="alert"
-                    className="mb-6 flex items-start gap-3 rounded-xl border-2 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-md"
+                    className="mb-6 flex items-start gap-3 rounded-xl border-2 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-md dark:border-rose-500/70 dark:bg-rose-950/60 dark:text-rose-200"
                   >
-                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
                     <div>
                       <p className="font-bold">Submission Blocked</p>
                       <p className="mt-0.5 font-medium">{submitError}</p>
@@ -813,7 +813,7 @@ export default function OnboardingPage() {
                           <button
                             type="button"
                             onClick={() => setShowPasscode((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111] dark:hover:text-white"
                             aria-label={
                               showPasscode ? 'Hide passcode' : 'Show passcode'
                             }
@@ -826,7 +826,7 @@ export default function OnboardingPage() {
                           </button>
                         </div>
                         {errors.access_code && (
-                          <p className="mt-1.5 text-xs font-bold text-rose-600">
+                          <p className="mt-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.access_code}
                           </p>
                         )}
@@ -865,7 +865,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.full_name && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.full_name}
                           </p>
                         )}
@@ -890,7 +890,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.roll_number && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.roll_number}
                           </p>
                         )}
@@ -919,7 +919,7 @@ export default function OnboardingPage() {
                           ))}
                         </select>
                         {errors.year_of_study && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.year_of_study}
                           </p>
                         )}
@@ -960,7 +960,7 @@ export default function OnboardingPage() {
                           />
                         )}
                         {errors.department && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.department}
                           </p>
                         )}
@@ -989,7 +989,7 @@ export default function OnboardingPage() {
                           ))}
                         </select>
                         {errors.blood_group && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.blood_group}
                           </p>
                         )}
@@ -1016,7 +1016,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.phone_number && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.phone_number}
                           </p>
                         )}
@@ -1045,7 +1045,7 @@ export default function OnboardingPage() {
                           ))}
                         </select>
                         {errors.residence_type && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.residence_type}
                           </p>
                         )}
@@ -1084,7 +1084,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.father_name && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.father_name}
                           </p>
                         )}
@@ -1108,7 +1108,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.mother_name && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.mother_name}
                           </p>
                         )}
@@ -1135,7 +1135,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.emergency_contact && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.emergency_contact}
                           </p>
                         )}
@@ -1159,7 +1159,7 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.permanent_address && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.permanent_address}
                           </p>
                         )}
@@ -1203,7 +1203,7 @@ export default function OnboardingPage() {
                           ))}
                         </select>
                         {errors.subsystem && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.subsystem}
                           </p>
                         )}
@@ -1232,7 +1232,7 @@ export default function OnboardingPage() {
                           ))}
                         </select>
                         {errors.team_role && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.team_role}
                           </p>
                         )}
@@ -1280,15 +1280,15 @@ export default function OnboardingPage() {
                             }`}
                         />
                         {errors.driving_license_no && (
-                          <p className="mt-1 text-xs font-bold text-rose-600">
+                          <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                             {errors.driving_license_no}
                           </p>
                         )}
                       </div>
 
                       {isDriverRole && (
-                        <div className="flex items-start gap-2.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-3 text-xs font-medium text-[#111111] sm:col-span-2">
-                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E63214]" />
+                        <div className="flex items-start gap-2.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-3 text-xs font-medium text-[#111111] sm:col-span-2 dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-slate-100">
+                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E63214] dark:text-[#FF6B52]" />
                           <span>
                             As a <strong>{form.team_role}</strong>, a valid Driving License Number is mandatory for dynamic events. Add your FMSCI competition license below if issued.
                           </span>

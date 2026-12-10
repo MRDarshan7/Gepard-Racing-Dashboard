@@ -336,8 +336,8 @@ function InstallmentCard({
       {(item.status === 'unpaid' || isRejected) && (
         <form onSubmit={handleSubmitProof} className="mt-5 space-y-4">
           {cardError && (
-            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-bold text-rose-800">
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-bold text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{cardError}</span>
             </div>
           )}
@@ -832,7 +832,7 @@ export default function DuesPage() {
                     <button
                       type="button"
                       onClick={() => setShowPasscode((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111111] dark:hover:text-white"
                       aria-label={
                         showPasscode ? 'Hide passcode' : 'Show passcode'
                       }
@@ -869,8 +869,8 @@ export default function DuesPage() {
             /* Step B: 3-Installment Dashboard */
             <div key="dues-dashboard" className="animate-fade-up space-y-6">
               {toastMsg && (
-                <div className="animate-fade-up flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <div className="animate-fade-up flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-xs dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>{toastMsg}</span>
                 </div>
               )}

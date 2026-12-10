@@ -485,7 +485,7 @@ export default function PassportPhotoCropper({
         </div>
 
         {displayError && (
-          <p className="mt-3 text-xs font-bold text-rose-600">{displayError}</p>
+          <p className="mt-3 text-xs font-bold text-rose-600 dark:text-rose-400">{displayError}</p>
         )}
       </div>
     );
@@ -536,7 +536,7 @@ export default function PassportPhotoCropper({
       </div>
 
       {displayError && (
-        <p className="mt-2 text-xs font-bold text-rose-600">{displayError}</p>
+        <p className="mt-2 text-xs font-bold text-rose-600 dark:text-rose-400">{displayError}</p>
       )}
     </div>
   );
