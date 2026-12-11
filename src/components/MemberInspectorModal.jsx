@@ -389,27 +389,29 @@ export default function MemberInspectorModal({
     setStatusFeedback(null);
   }, [member?.id]);
 
+  const buildDraftState = (m) => ({
+    full_name: m?.full_name || '',
+    roll_number: m?.roll_number || '',
+    year_of_study: m?.year_of_study || '',
+    department: m?.department || '',
+    residence_type: m?.residence_type || '',
+    blood_group: m?.blood_group || '',
+    phone_number: m?.phone_number || '',
+    emergency_contact: m?.emergency_contact || '',
+    father_name: m?.father_name || '',
+    mother_name: m?.mother_name || '',
+    permanent_address: m?.permanent_address || '',
+    subsystem: m?.subsystem || '',
+    team_role: m?.team_role || '',
+    tshirt_size: m?.tshirt_size || '',
+    driving_license_no: m?.driving_license_no || '',
+    fmsci_license_no: m?.fmsci_license_no || '',
+    medical_notes: m?.medical_notes || '',
+  });
+
   useEffect(() => {
     if (member) {
-      setDraft({
-        full_name: member.full_name || '',
-        roll_number: member.roll_number || '',
-        year_of_study: member.year_of_study || '',
-        department: member.department || '',
-        residence_type: member.residence_type || '',
-        blood_group: member.blood_group || '',
-        phone_number: member.phone_number || '',
-        emergency_contact: member.emergency_contact || '',
-        father_name: member.father_name || '',
-        mother_name: member.mother_name || '',
-        permanent_address: member.permanent_address || '',
-        subsystem: member.subsystem || '',
-        team_role: member.team_role || '',
-        tshirt_size: member.tshirt_size || '',
-        driving_license_no: member.driving_license_no || '',
-        fmsci_license_no: member.fmsci_license_no || '',
-        medical_notes: member.medical_notes || '',
-      });
+      setDraft(buildDraftState(member));
       setAdminNotes(member.admin_notes || '');
       setIsEditing(false);
       setConfirmDelete(false);
@@ -446,6 +448,7 @@ export default function MemberInspectorModal({
   const validateEdits = () => {
     if (!draft.full_name?.trim()) return 'Full name cannot be empty.';
     if (!draft.roll_number?.trim()) return 'Roll number cannot be empty.';
+    if (!draft.department?.trim()) return 'Department cannot be empty.';
     if (!/^\d{10}$/.test(draft.phone_number || '')) {
       return 'Phone number must be exactly 10 digits.';
     }
@@ -464,50 +467,77 @@ export default function MemberInspectorModal({
     return null;
   };
 
+  const buildMemberUpdatePayload = (nextStatus = null) => {
+    const baseDraft = buildDraftState(member);
+    const hasDraftChanges = Object.keys(baseDraft).some(
+      (key) => (draft[key] ?? '') !== baseDraft[key]
+    );
+    const hasNoteChanges =
+      adminNotes.trim() !== (member.admin_notes || '').trim();
+    const shouldIncludeProfileFields = isEditing || hasDraftChanges;
+
+    if (shouldIncludeProfileFields) {
+      const validationError = validateEdits();
+      if (validationError) {
+        return { error: validationError, payload: null, hasAnyEdits: false };
+      }
+    }
+
+    const payload = {
+      admin_notes: adminNotes.trim() || null,
+    };
+
+    if (nextStatus) {
+      payload.verification_status = nextStatus;
+    }
+
+    if (shouldIncludeProfileFields) {
+      Object.assign(payload, {
+        full_name: draft.full_name.trim(),
+        roll_number: draft.roll_number.trim().toUpperCase(),
+        year_of_study: draft.year_of_study,
+        department: draft.department.trim(),
+        residence_type: draft.residence_type || null,
+        blood_group: draft.blood_group,
+        phone_number: draft.phone_number.trim(),
+        emergency_contact: draft.emergency_contact.trim(),
+        father_name: draft.father_name.trim(),
+        mother_name: draft.mother_name.trim(),
+        permanent_address: draft.permanent_address.trim(),
+        subsystem: draft.subsystem,
+        team_role: draft.team_role,
+        tshirt_size: draft.tshirt_size || null,
+        driving_license_no: draft.driving_license_no.trim() || null,
+        fmsci_license_no: draft.fmsci_license_no.trim() || null,
+        medical_notes: draft.medical_notes.trim() || null,
+      });
+    }
+
+    return {
+      error: null,
+      payload,
+      hasAnyEdits: shouldIncludeProfileFields || hasNoteChanges,
+    };
+  };
+
   const handleUpdate = async (nextStatus = null) => {
     setError('');
     setStatusFeedback(null);
-    if (isEditing) {
-      const validationError = validateEdits();
-      if (validationError) {
-        setError(validationError);
-        return;
-      }
+
+    const {
+      error: validationError,
+      payload: updatePayload,
+      hasAnyEdits,
+    } = buildMemberUpdatePayload(nextStatus);
+
+    if (validationError || !updatePayload) {
+      setError(validationError || 'Please fix invalid fields before saving.');
+      return;
     }
 
     setSavingAction(nextStatus || 'save');
 
     try {
-      const updatePayload = {
-        admin_notes: adminNotes.trim() || null,
-      };
-
-      if (nextStatus) {
-        updatePayload.verification_status = nextStatus;
-      }
-
-      if (isEditing) {
-        Object.assign(updatePayload, {
-          full_name: draft.full_name.trim(),
-          roll_number: draft.roll_number.trim().toUpperCase(),
-          year_of_study: draft.year_of_study,
-          department: draft.department.trim(),
-          residence_type: draft.residence_type || null,
-          blood_group: draft.blood_group,
-          phone_number: draft.phone_number.trim(),
-          emergency_contact: draft.emergency_contact.trim(),
-          father_name: draft.father_name.trim(),
-          mother_name: draft.mother_name.trim(),
-          permanent_address: draft.permanent_address.trim(),
-          subsystem: draft.subsystem,
-          team_role: draft.team_role,
-          tshirt_size: draft.tshirt_size || null,
-          driving_license_no: draft.driving_license_no.trim() || null,
-          fmsci_license_no: draft.fmsci_license_no.trim() || null,
-          medical_notes: draft.medical_notes.trim() || null,
-        });
-      }
-
       const { data, error: updateError } = await supabase
         .from(TEAM_MEMBERS_TABLE)
         .update(updatePayload)
@@ -529,12 +559,16 @@ export default function MemberInspectorModal({
       if (nextStatus === 'verified') {
         setStatusFeedback({
           type: 'verified',
-          message: '✓ Member verified and saved to roster.',
+          message: hasAnyEdits
+            ? '✓ Edits saved & member approved (Verified).'
+            : '✓ Member approved (Verified).',
         });
       } else if (nextStatus === 'rejected') {
         setStatusFeedback({
           type: 'rejected',
-          message: '✕ Member flagged / rejected.',
+          message: hasAnyEdits
+            ? '✕ Edits saved & member flagged (Rejected).'
+            : '✕ Member flagged / rejected.',
         });
       } else {
         setStatusFeedback({
@@ -670,11 +704,15 @@ export default function MemberInspectorModal({
           <div className="flex items-center gap-2.5">
             <button
               type="button"
+              disabled={Boolean(savingAction)}
               onClick={() => {
+                if (isEditing) {
+                  setDraft(buildDraftState(member));
+                }
                 setIsEditing((v) => !v);
                 setError('');
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${
                 isEditing
                   ? 'bg-[#E63214] text-white'
                   : 'border border-white/25 bg-[#1F1F1F] text-white hover:border-[#E63214]'
@@ -1251,6 +1289,29 @@ export default function MemberInspectorModal({
             </span>
           </div>
         </div>
+
+        {/* Validation / Error Banner */}
+        {error && !confirmDelete && (
+          <div
+            role="alert"
+            className="animate-fade-up shrink-0 border-t border-rose-200 bg-rose-50 px-6 py-3 text-rose-900 sm:px-8 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-200"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-bold">
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <span>{error}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setError('')}
+                className="rounded p-1 text-xs font-semibold opacity-70 transition hover:opacity-100"
+                aria-label="Dismiss error message"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Status Feedback Banner */}
         {statusFeedback && !confirmDelete && (
