@@ -682,7 +682,7 @@ export default function DuesPage() {
           <div className="mb-10 text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#111111] dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-slate-100">
               <span className="h-2 w-2 rounded-full bg-[#E63214]" />
-              Season 2026 Fee Tracker · ₹8,000 Total
+              Season 2026 Fee Tracker · ₹10,000 Total
             </div>
             <h1 className="mt-3 mb-3 font-display text-5xl text-[#111111] sm:text-7xl dark:text-white">
               TEAM DUES &amp;{' '}
@@ -696,8 +696,8 @@ export default function DuesPage() {
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-slate-600 sm:text-base dark:text-slate-400">
               {isAdmin
-                ? 'Look up a member roll number to inspect verified installments (₹4,000 + ₹2,000 + ₹2,000) and manage payment proofs.'
-                : 'Track your verified installments (₹4,000 + ₹2,000 + ₹2,000) and upload UPI payment screenshots.'}
+                ? 'Look up a member roll number to inspect verified installments (₹4,000 + ₹3,000 + ₹3,000) and manage payment proofs.'
+                : 'Track your verified installments (₹4,000 + ₹3,000 + ₹3,000) and upload UPI payment screenshots.'}
             </p>
           </div>
 
@@ -908,7 +908,7 @@ export default function DuesPage() {
                 <div className="mt-6 rounded-xl border border-white/10 bg-[#1B1B1B] p-4">
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-display text-2xl text-emerald-400">
-                      {formatINR(summary.verifiedTotal)} / ₹8,000 VERIFIED
+                      {formatINR(summary.verifiedTotal)} / ₹10,000 VERIFIED
                     </span>
                     <span className="font-mono text-xs font-bold text-slate-300">
                       Balance Due: {formatINR(summary.balanceDue)} ({progressPct}%)

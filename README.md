@@ -23,7 +23,7 @@ Official team management, member onboarding, dues tracking, and administration p
 - **Post-Registration Confirmation:** Registered users automatically transition to a locked confirmation summary displaying their live verification status.
 
 ### 3. Team Dues Portal (`/dues`)
-- **3-Installment Schedule (`src/pages/DuesPage.jsx`):** Tracks the `₹8,000` season fee split across three installments (`₹4,000` + `₹2,000` + `₹2,000`) with UPI/QR payment proof upload.
+- **3-Installment Schedule (`src/pages/DuesPage.jsx`):** Tracks the `₹10,000` season fee split across three installments (`₹4,000` + `₹3,000` + `₹3,000`) with UPI/QR payment proof upload.
 - **Role-Based View:**
   - **Admins (`isAdmin === true`):** Access **Member Lookup** (`Roll Number` + `Team Access Passcode`) and **Switch Member** controls powered by Supabase RPCs (`get_member_dues_status`, `submit_due_payment`).
   - **Team Members (`isAdmin === false`):** Automatically load their own record from `team_members` and `due_payments` without member lookup access, or see a direct prompt to complete onboarding first if not yet registered.

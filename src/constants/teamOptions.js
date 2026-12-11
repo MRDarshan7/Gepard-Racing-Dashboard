@@ -68,16 +68,16 @@ export const DEPARTMENTS = [
   'Other',
 ];
 
-export const TOTAL_TEAM_FEE = 8000;
+export const TOTAL_TEAM_FEE = 10000;
 
 export const INSTALLMENT_SCHEDULE = [
   { number: 1, amount: 4000, label: 'Installment 1' },
-  { number: 2, amount: 2000, label: 'Installment 2' },
-  { number: 3, amount: 2000, label: 'Installment 3' },
+  { number: 2, amount: 3000, label: 'Installment 2' },
+  { number: 3, amount: 3000, label: 'Installment 3' },
 ];
 
 export const DUES_FILTER_OPTIONS = [
-  { value: 'paid', label: 'Fully Paid (₹8,000)' },
+  { value: 'paid', label: 'Fully Paid (₹10,000)' },
   { value: 'partial_pending', label: 'Partial / Pending Proof' },
   { value: 'unpaid', label: 'Unpaid (₹0)' },
 ];

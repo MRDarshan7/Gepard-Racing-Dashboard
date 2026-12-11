@@ -1168,12 +1168,12 @@ export default function MemberInspectorModal({
             )}
           </div>
 
-          {/* Dues & Payment Proofs (₹8,000) */}
+          {/* Dues & Payment Proofs (₹10,000) */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-[#14171D]">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
               <h4 className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
                 <IndianRupee className="h-5 w-5" />
-                DUES &amp; PAYMENT PROOFS (₹8,000)
+                DUES &amp; PAYMENT PROOFS (₹10,000)
               </h4>
               {(() => {
                 const ds =

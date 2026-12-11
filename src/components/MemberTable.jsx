@@ -66,7 +66,7 @@ function DuesStatusCell({ summary }) {
       <span
         className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${badgeCls}`}
       >
-        {formatINR(verifiedTotal)} / ₹8,000
+        {formatINR(verifiedTotal)} / ₹10,000
       </span>
       {pendingCount > 0 && (
         <span className="font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-400">
