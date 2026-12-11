@@ -35,6 +35,7 @@ import {
   RESIDENCE_TYPES,
   DRIVER_ROLES,
   DEPARTMENTS,
+  FIRST_YEAR_ASSIGNMENT,
   buildPhotoFilename,
 } from '../constants/teamOptions';
 
@@ -233,6 +234,7 @@ export default function OnboardingPage() {
     };
   }, [croppedPreviewUrl, submittedRecord]);
 
+  const isFirstYear = form.year_of_study === '1st Year';
   const isDriverRole = DRIVER_ROLES.includes(form.team_role);
 
   const handleStartOnboarding = () => {
@@ -251,17 +253,45 @@ export default function OnboardingPage() {
   };
 
   const updateField = (name, value) => {
-    setForm((prev) => ({
-      ...prev,
-      [name]: name === 'roll_number' ? value.toUpperCase() : value,
-    }));
-    if (errors[name]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[name];
-        return next;
-      });
-    }
+    const normalizedVal = name === 'roll_number' ? value.toUpperCase() : value;
+
+    setForm((prev) => {
+      if (name === 'year_of_study') {
+        if (normalizedVal === '1st Year') {
+          return {
+            ...prev,
+            year_of_study: normalizedVal,
+            subsystem: FIRST_YEAR_ASSIGNMENT,
+            team_role: FIRST_YEAR_ASSIGNMENT,
+          };
+        }
+        return {
+          ...prev,
+          year_of_study: normalizedVal,
+          subsystem:
+            prev.subsystem === FIRST_YEAR_ASSIGNMENT ? '' : prev.subsystem,
+          team_role:
+            prev.team_role === FIRST_YEAR_ASSIGNMENT ? '' : prev.team_role,
+        };
+      }
+      return {
+        ...prev,
+        [name]: normalizedVal,
+      };
+    });
+
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[name];
+      if (name === 'year_of_study') {
+        delete next.subsystem;
+        delete next.team_role;
+        if (normalizedVal === '1st Year') {
+          delete next.driving_license_no;
+        }
+      }
+      return next;
+    });
     if (submitError) setSubmitError('');
   };
 
@@ -437,8 +467,8 @@ export default function OnboardingPage() {
         father_name: form.father_name.trim(),
         mother_name: form.mother_name.trim(),
         permanent_address: form.permanent_address.trim(),
-        subsystem: form.subsystem,
-        team_role: form.team_role,
+        subsystem: isFirstYear ? FIRST_YEAR_ASSIGNMENT : form.subsystem,
+        team_role: isFirstYear ? FIRST_YEAR_ASSIGNMENT : form.team_role,
         tshirt_size: form.tshirt_size || null,
         driving_license_no: form.driving_license_no.trim() || null,
         fmsci_license_no: form.fmsci_license_no.trim() || null,
@@ -1180,27 +1210,51 @@ export default function OnboardingPage() {
                     />
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {isFirstYear && (
+                        <div className="flex items-start gap-2.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-4 py-3 text-xs font-medium text-[#111111] sm:col-span-2 dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-slate-100">
+                          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E63214] dark:text-[#FF6B52]" />
+                          <span>
+                            1st Year Intake: Your subsystem and team role will
+                            be assigned by the Team Captain after onboarding.
+                          </span>
+                        </div>
+                      )}
+
                       <div>
                         <FieldLabel
                           htmlFor="subsystem"
                           label="Subsystem"
                           required
+                          hint={isFirstYear ? 'Locked for 1st Year' : undefined}
                         />
                         <select
                           id="subsystem"
-                          value={form.subsystem}
+                          value={
+                            isFirstYear
+                              ? FIRST_YEAR_ASSIGNMENT
+                              : form.subsystem
+                          }
+                          disabled={isFirstYear}
                           onChange={(e) =>
                             updateField('subsystem', e.target.value)
                           }
-                          className={`${inputBase} ${errors.subsystem ? inputError : inputNormal
+                          className={`${inputBase} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-700 disabled:opacity-90 dark:disabled:bg-[#1B1F27] dark:disabled:text-slate-200 ${errors.subsystem ? inputError : inputNormal
                             }`}
                         >
-                          <option value="">Select subsystem</option>
-                          {SUBSYSTEMS.map((sub) => (
-                            <option key={sub} value={sub}>
-                              {sub}
+                          {isFirstYear ? (
+                            <option value={FIRST_YEAR_ASSIGNMENT}>
+                              {FIRST_YEAR_ASSIGNMENT}
                             </option>
-                          ))}
+                          ) : (
+                            <>
+                              <option value="">Select subsystem</option>
+                              {SUBSYSTEMS.map((sub) => (
+                                <option key={sub} value={sub}>
+                                  {sub}
+                                </option>
+                              ))}
+                            </>
+                          )}
                         </select>
                         {errors.subsystem && (
                           <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">
@@ -1214,22 +1268,36 @@ export default function OnboardingPage() {
                           htmlFor="team_role"
                           label="Team Role"
                           required
+                          hint={isFirstYear ? 'Locked for 1st Year' : undefined}
                         />
                         <select
                           id="team_role"
-                          value={form.team_role}
+                          value={
+                            isFirstYear
+                              ? FIRST_YEAR_ASSIGNMENT
+                              : form.team_role
+                          }
+                          disabled={isFirstYear}
                           onChange={(e) =>
                             updateField('team_role', e.target.value)
                           }
-                          className={`${inputBase} ${errors.team_role ? inputError : inputNormal
+                          className={`${inputBase} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-700 disabled:opacity-90 dark:disabled:bg-[#1B1F27] dark:disabled:text-slate-200 ${errors.team_role ? inputError : inputNormal
                             }`}
                         >
-                          <option value="">Select role</option>
-                          {TEAM_ROLES.map((role) => (
-                            <option key={role} value={role}>
-                              {role}
+                          {isFirstYear ? (
+                            <option value={FIRST_YEAR_ASSIGNMENT}>
+                              {FIRST_YEAR_ASSIGNMENT}
                             </option>
-                          ))}
+                          ) : (
+                            <>
+                              <option value="">Select role</option>
+                              {TEAM_ROLES.map((role) => (
+                                <option key={role} value={role}>
+                                  {role}
+                                </option>
+                              ))}
+                            </>
+                          )}
                         </select>
                         {errors.team_role && (
                           <p className="mt-1 text-xs font-bold text-rose-600 dark:text-rose-400">

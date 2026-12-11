@@ -29,6 +29,8 @@ import {
   YEARS_OF_STUDY,
   BLOOD_GROUPS,
   SUBSYSTEMS,
+  LEGACY_SUBSYSTEMS,
+  FIRST_YEAR_ASSIGNMENT,
   TEAM_ROLES,
   TSHIRT_SIZES,
   RESIDENCE_TYPES,
@@ -882,11 +884,25 @@ export default function MemberInspectorModal({
                   onChange={(e) => updateDraft('subsystem', e.target.value)}
                   className={inputCls}
                 >
+                  <option value={FIRST_YEAR_ASSIGNMENT}>
+                    {FIRST_YEAR_ASSIGNMENT}
+                  </option>
                   {SUBSYSTEMS.map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
                   ))}
+                  {LEGACY_SUBSYSTEMS.includes(draft.subsystem) && (
+                    <option value={draft.subsystem}>
+                      {draft.subsystem} (Legacy)
+                    </option>
+                  )}
+                  {draft.subsystem &&
+                    draft.subsystem !== FIRST_YEAR_ASSIGNMENT &&
+                    !SUBSYSTEMS.includes(draft.subsystem) &&
+                    !LEGACY_SUBSYSTEMS.includes(draft.subsystem) && (
+                      <option value={draft.subsystem}>{draft.subsystem}</option>
+                    )}
                 </select>
               </div>
               <div>
@@ -898,11 +914,19 @@ export default function MemberInspectorModal({
                   onChange={(e) => updateDraft('team_role', e.target.value)}
                   className={inputCls}
                 >
+                  <option value={FIRST_YEAR_ASSIGNMENT}>
+                    {FIRST_YEAR_ASSIGNMENT}
+                  </option>
                   {TEAM_ROLES.map((r) => (
                     <option key={r} value={r}>
                       {r}
                     </option>
                   ))}
+                  {draft.team_role &&
+                    draft.team_role !== FIRST_YEAR_ASSIGNMENT &&
+                    !TEAM_ROLES.includes(draft.team_role) && (
+                      <option value={draft.team_role}>{draft.team_role}</option>
+                    )}
                 </select>
               </div>
               <div>

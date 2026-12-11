@@ -11,6 +11,8 @@ import {
 import {
   YEARS_OF_STUDY,
   SUBSYSTEMS,
+  LEGACY_SUBSYSTEMS,
+  FIRST_YEAR_ASSIGNMENT,
   BLOOD_GROUPS,
   VERIFICATION_STATUSES,
   DUES_FILTER_OPTIONS,
@@ -204,9 +206,17 @@ export default function MemberTable({
                 className={selectCls}
               >
                 <option value="">All Subsystems</option>
+                <option value={FIRST_YEAR_ASSIGNMENT}>
+                  {FIRST_YEAR_ASSIGNMENT}
+                </option>
                 {SUBSYSTEMS.map((s) => (
                   <option key={s} value={s}>
                     {s}
+                  </option>
+                ))}
+                {LEGACY_SUBSYSTEMS.map((legacy) => (
+                  <option key={legacy} value={legacy}>
+                    {legacy} (Legacy)
                   </option>
                 ))}
               </select>

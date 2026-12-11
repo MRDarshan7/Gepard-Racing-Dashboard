@@ -16,12 +16,19 @@ export const BLOOD_GROUPS = [
   'O-',
 ];
 
+export const FIRST_YEAR_ASSIGNMENT = 'Assigned by Captain';
+
 export const SUBSYSTEMS = [
   'Chassis',
   'Powertrain',
   'Steering',
   'Brakes',
   'Suspension',
+  'Electrical',
+  'Statics',
+];
+
+export const LEGACY_SUBSYSTEMS = [
   'Electronics & DAQ',
   'Management & Sponsorship',
 ];
@@ -29,6 +36,8 @@ export const SUBSYSTEMS = [
 export const RESIDENCE_TYPES = ['Hosteller', 'Day Scholar'];
 
 export const TEAM_ROLES = [
+  'Team Principal',
+  'Team Manager',
   'Captain',
   'Vice Captain',
   'Subsystem Lead',

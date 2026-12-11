@@ -41,7 +41,7 @@ export default function AbstractUiMockup() {
               { label: 'Chassis & Aero', count: '08', active: true },
               { label: 'Powertrain', count: '06', active: false },
               { label: 'Brakes & Steering', count: '05', active: false },
-              { label: 'Electronics & DAQ', count: '04', active: false },
+              { label: 'Electrical', count: '04', active: false },
               { label: 'Race Drivers', count: '03', active: false },
             ].map((item) => (
               <div
