@@ -57,14 +57,12 @@ export const DRIVER_ROLES = ['Driver'];
 
 export const DEPARTMENTS = [
   'Mechanical Engineering',
-  'Automobile Engineering',
   'Mechatronics Engineering',
   'Electrical Engineering',
   'Electronics & Communication',
   'Computer Science & Engineering',
   'Information Technology',
   'Civil Engineering',
-  'Aerospace Engineering',
   'Other',
 ];
 
