@@ -15,6 +15,8 @@ import {
   ShieldAlert,
   ArrowRight,
   ArrowLeft,
+  Info,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
@@ -60,6 +62,54 @@ const INITIAL_FORM = {
   fmsci_license_no: '',
   medical_notes: '',
 };
+
+const DRAFT_KEY_PREFIX = 'gepard_onboarding_draft_';
+
+function readSavedDraft(storageKey) {
+  if (!storageKey || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
+    }
+    const merged = { ...INITIAL_FORM };
+    let hasValue = false;
+    Object.keys(INITIAL_FORM).forEach((key) => {
+      if (typeof parsed[key] === 'string' && parsed[key] !== '') {
+        merged[key] = parsed[key];
+        hasValue = true;
+      }
+    });
+    if (!hasValue) return null;
+    if (merged.year_of_study === '1st Year') {
+      merged.subsystem = FIRST_YEAR_ASSIGNMENT;
+      merged.team_role = FIRST_YEAR_ASSIGNMENT;
+    }
+    return merged;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedDraft(storageKey, formState) {
+  if (!storageKey || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(formState));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+function clearSavedDraft(storageKey) {
+  if (!storageKey || typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(storageKey);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function SectionHeader({ icon: Icon, step, title, subtitle }) {
   return (
@@ -116,6 +166,12 @@ export default function OnboardingPage() {
   const navigate = useNavigate();
   const registerSectionRef = useRef(null);
   const heroRef = useRef(null);
+  const draftHydratedRef = useRef(false);
+
+  const normalizedUserEmail = (user?.email || '').trim().toLowerCase();
+  const draftStorageKey = normalizedUserEmail
+    ? `${DRAFT_KEY_PREFIX}${normalizedUserEmail}`
+    : '';
 
   const hasOnboardTrigger = (loc) => {
     const params = new URLSearchParams(loc.search);
@@ -127,6 +183,7 @@ export default function OnboardingPage() {
   );
 
   const [form, setForm] = useState(INITIAL_FORM);
+  const [draftRestored, setDraftRestored] = useState(false);
   const [showPasscode, setShowPasscode] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
@@ -151,9 +208,17 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     let active = true;
-    const normalizedEmail = (user?.email || '').trim().toLowerCase();
+    draftHydratedRef.current = false;
 
-    if (!normalizedEmail || !isSupabaseConfigured) {
+    if (!normalizedUserEmail || !isSupabaseConfigured) {
+      if (draftStorageKey) {
+        const savedDraft = readSavedDraft(draftStorageKey);
+        if (savedDraft) {
+          setForm(savedDraft);
+          setDraftRestored(true);
+        }
+      }
+      draftHydratedRef.current = true;
       setCheckingExisting(false);
       return undefined;
     }
@@ -175,7 +240,7 @@ export default function OnboardingPage() {
         }
 
         if (!existingRow) {
-          const escapedEmail = normalizedEmail.replace(/([%_\\])/g, '\\$1');
+          const escapedEmail = normalizedUserEmail.replace(/([%_\\])/g, '\\$1');
           const { data: byEmail } = await supabase
             .from(TEAM_MEMBERS_TABLE)
             .select('*')
@@ -184,7 +249,7 @@ export default function OnboardingPage() {
             .maybeSingle();
           if (
             byEmail &&
-            (byEmail.email || '').trim().toLowerCase() === normalizedEmail
+            (byEmail.email || '').trim().toLowerCase() === normalizedUserEmail
           ) {
             existingRow = byEmail;
           }
@@ -193,6 +258,9 @@ export default function OnboardingPage() {
         if (!active) return;
 
         if (existingRow) {
+          clearSavedDraft(draftStorageKey);
+          setDraftRestored(false);
+
           let resolvedPhotoUrl = '';
           if (existingRow.photo_path) {
             const { data: signed } = await supabase.storage
@@ -207,11 +275,25 @@ export default function OnboardingPage() {
           });
         } else {
           setSubmittedRecord(null);
+          const savedDraft = readSavedDraft(draftStorageKey);
+          if (savedDraft) {
+            setForm(savedDraft);
+            setDraftRestored(true);
+          } else {
+            setDraftRestored(false);
+          }
         }
       } catch {
-        // Leave onboarding form available if lookup cannot complete
+        const savedDraft = readSavedDraft(draftStorageKey);
+        if (active && savedDraft) {
+          setForm(savedDraft);
+          setDraftRestored(true);
+        }
       } finally {
-        if (active) setCheckingExisting(false);
+        if (active) {
+          draftHydratedRef.current = true;
+          setCheckingExisting(false);
+        }
       }
     };
 
@@ -220,7 +302,28 @@ export default function OnboardingPage() {
     return () => {
       active = false;
     };
-  }, [user?.id, user?.email]);
+  }, [user?.id, normalizedUserEmail, draftStorageKey]);
+
+  useEffect(() => {
+    if (
+      !draftStorageKey ||
+      checkingExisting ||
+      submittedRecord ||
+      !draftHydratedRef.current
+    ) {
+      return;
+    }
+
+    const hasContent = Object.values(form).some(
+      (v) => typeof v === 'string' && v.trim() !== ''
+    );
+
+    if (hasContent) {
+      writeSavedDraft(draftStorageKey, form);
+    } else {
+      clearSavedDraft(draftStorageKey);
+    }
+  }, [form, draftStorageKey, checkingExisting, submittedRecord]);
 
   useEffect(() => {
     return () => {
@@ -317,6 +420,14 @@ export default function OnboardingPage() {
     if (croppedPreviewUrl) URL.revokeObjectURL(croppedPreviewUrl);
     setCroppedBlob(null);
     setCroppedPreviewUrl('');
+  };
+
+  const handleDiscardDraft = () => {
+    clearSavedDraft(draftStorageKey);
+    setForm(INITIAL_FORM);
+    setErrors({});
+    setSubmitError('');
+    setDraftRestored(false);
   };
 
   const validate = () => {
@@ -520,6 +631,8 @@ export default function OnboardingPage() {
         throw new Error(insertError.message || 'Registration failed.');
       }
 
+      clearSavedDraft(draftStorageKey);
+      setDraftRestored(false);
       setSubmittedRecord({
         ...payload,
         localPhotoUrl: croppedPreviewUrl,
@@ -775,6 +888,33 @@ export default function OnboardingPage() {
               </div>
             ) : (
               <>
+                {draftRestored && (
+                  <div
+                    role="status"
+                    className="mb-6 flex flex-col justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/90 p-4 text-xs text-sky-950 shadow-xs sm:flex-row sm:items-center dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-100"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                      <div>
+                        <p className="font-bold">Unsaved draft restored</p>
+                        <p className="mt-0.5 font-medium text-sky-800 dark:text-sky-200">
+                          Your previously entered details were loaded from this
+                          browser. Please remember to re-attach your passport
+                          photo in Section 05 before submitting.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDiscardDraft}
+                      className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-sky-300 bg-white px-3 py-1.5 text-[11px] font-bold text-sky-900 transition hover:border-sky-500 hover:bg-sky-100 sm:self-center dark:border-sky-700 dark:bg-[#14171D] dark:text-sky-200 dark:hover:bg-sky-900/40"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Discard Draft
+                    </button>
+                  </div>
+                )}
+
                 {submitError && (
                   <div
                     role="alert"
