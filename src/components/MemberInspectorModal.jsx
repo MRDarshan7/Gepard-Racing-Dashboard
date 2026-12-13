@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   CheckCircle2,
   XCircle,
   Save,
   Edit3,
-  Phone,
   FileText,
   MapPin,
   Users,
@@ -42,6 +41,30 @@ import {
   formatINR,
   computeMemberDuesSummary,
 } from '../constants/teamOptions';
+
+function CopyPillButton({ isCopied, onClick, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={`Copy ${label}`}
+      aria-label={`Copy ${label}`}
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-slate-700 transition hover:border-[#111111] hover:bg-[#111111] hover:text-white dark:border-slate-700 dark:bg-[#14171D] dark:text-slate-200 dark:hover:border-[#E63214] dark:hover:bg-[#E63214]"
+    >
+      {isCopied ? (
+        <>
+          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+          Copied
+        </>
+      ) : (
+        <>
+          <Copy className="h-3 w-3" />
+          Copy
+        </>
+      )}
+    </button>
+  );
+}
 
 function DueInstallmentAdminCard({
   member,
@@ -386,13 +409,26 @@ export default function MemberInspectorModal({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [enlargedProof, setEnlargedProof] = useState(null);
   const [statusFeedback, setStatusFeedback] = useState(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedField, setCopiedField] = useState(null);
   const [error, setError] = useState('');
+  const copyTimeoutRef = useRef(null);
 
   useEffect(() => {
     setStatusFeedback(null);
-    setCopiedEmail(false);
+    setCopiedField(null);
+    if (copyTimeoutRef.current) {
+      clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = null;
+    }
   }, [member?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const buildDraftState = (m) => ({
     full_name: m?.full_name || '',
@@ -442,12 +478,13 @@ export default function MemberInspectorModal({
 
   if (!member) return null;
 
-  const handleCopyEmail = async () => {
-    if (!member?.email) return;
+  const handleCopyField = async (field, value) => {
+    if (!value) return;
     try {
-      await navigator.clipboard?.writeText(member.email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
+      await navigator.clipboard?.writeText(value);
+      setCopiedField(field);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopiedField(null), 2000);
     } catch {
       // Ignore clipboard failures
     }
@@ -856,9 +893,20 @@ export default function MemberInspectorModal({
               ) : (
                 <>
                   <div>
-                    <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-                      {member.full_name}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+                        {member.full_name}
+                      </h3>
+                      {member.full_name && (
+                        <CopyPillButton
+                          isCopied={copiedField === 'name'}
+                          onClick={() =>
+                            handleCopyField('name', member.full_name)
+                          }
+                          label="full name"
+                        />
+                      )}
+                    </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                       <p className="font-mono text-lg font-semibold text-slate-600 dark:text-slate-400">
                         {member.roll_number}
@@ -872,25 +920,13 @@ export default function MemberInspectorModal({
                           {member.email || '—'}
                         </span>
                         {member.email && (
-                          <button
-                            type="button"
-                            onClick={handleCopyEmail}
-                            title="Copy Gmail address"
-                            aria-label="Copy Gmail address"
-                            className="ml-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-slate-700 transition hover:bg-[#111111] hover:text-white dark:bg-[#1B1F27] dark:text-slate-200 dark:hover:bg-[#E63214]"
-                          >
-                            {copiedEmail ? (
-                              <>
-                                <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                                Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3 w-3" />
-                                Copy
-                              </>
-                            )}
-                          </button>
+                          <CopyPillButton
+                            isCopied={copiedField === 'email'}
+                            onClick={() =>
+                              handleCopyField('email', member.email)
+                            }
+                            label="Gmail address"
+                          />
                         )}
                       </div>
                     </div>
@@ -923,9 +959,20 @@ export default function MemberInspectorModal({
                       <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Personal Phone
                       </span>
-                      <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
-                        {member.phone_number}
-                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <p className="font-mono text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+                          {member.phone_number}
+                        </p>
+                        {member.phone_number && (
+                          <CopyPillButton
+                            isCopied={copiedField === 'phone'}
+                            onClick={() =>
+                              handleCopyField('phone', member.phone_number)
+                            }
+                            label="personal phone"
+                          />
+                        )}
+                      </div>
                     </div>
                     <div>
                       <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -1154,12 +1201,9 @@ export default function MemberInspectorModal({
                     <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Emergency Phone
                     </span>
-                    <div className="mt-1">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#FBD5CE] bg-[#FEF3F1] px-3 py-1 font-mono text-base sm:text-lg font-semibold text-[#E63214] dark:border-[#E63214]/40 dark:bg-[#E63214]/15 dark:text-[#FF6B52]">
-                        <Phone className="h-4 w-4" />
-                        {member.emergency_contact}
-                      </span>
-                    </div>
+                    <p className="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+                      {member.emergency_contact}
+                    </p>
                   </div>
                 </div>
                 <div>
