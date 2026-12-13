@@ -46,6 +46,7 @@ export default function AdminPage() {
   const [signedUrls, setSignedUrls] = useState({});
   const [paymentProofUrls, setPaymentProofUrls] = useState({});
   const [loadingMembers, setLoadingMembers] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [fetchError, setFetchError] = useState('');
 
   const [filters, setFilters] = useState(INITIAL_FILTERS);
@@ -56,6 +57,8 @@ export default function AdminPage() {
   const [zipProgress, setZipProgress] = useState(null);
   const [toast, setToast] = useState(null);
   const exportMenuRef = useRef(null);
+  const hasLoadedRef = useRef(false);
+  const signedUrlCacheRef = useRef({});
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -83,80 +86,154 @@ export default function AdminPage() {
     const uniquePaths = [...new Set(paths.filter(Boolean))];
     if (uniquePaths.length === 0) return {};
 
+    const now = Date.now();
+    const urlMap = {};
+    const missingPaths = [];
+
+    uniquePaths.forEach((p) => {
+      const cached = signedUrlCacheRef.current[`${bucketName}::${p}`];
+      if (cached && cached.expiresAt > now) {
+        urlMap[p] = cached.url;
+      } else {
+        missingPaths.push(p);
+      }
+    });
+
+    if (missingPaths.length === 0) return urlMap;
+
+    const ttlMs = 45 * 60 * 1000;
     const { data, error } = await supabase.storage
       .from(bucketName)
-      .createSignedUrls(uniquePaths, 3600);
+      .createSignedUrls(missingPaths, 3600);
 
     if (!error && Array.isArray(data)) {
-      const urlMap = {};
       data.forEach((item) => {
         if (item.path && item.signedUrl) {
           urlMap[item.path] = item.signedUrl;
+          signedUrlCacheRef.current[`${bucketName}::${item.path}`] = {
+            url: item.signedUrl,
+            expiresAt: now + ttlMs,
+          };
         }
       });
       return urlMap;
     }
 
     const entries = await Promise.all(
-      uniquePaths.map(async (p) => {
+      missingPaths.map(async (p) => {
         const res = await supabase.storage
           .from(bucketName)
           .createSignedUrl(p, 3600);
         return [p, res.data?.signedUrl || null];
       })
     );
-    return Object.fromEntries(entries.filter(([, url]) => Boolean(url)));
+    entries.forEach(([p, url]) => {
+      if (url) {
+        urlMap[p] = url;
+        signedUrlCacheRef.current[`${bucketName}::${p}`] = {
+          url,
+          expiresAt: now + ttlMs,
+        };
+      }
+    });
+    return urlMap;
   }, []);
 
-  const fetchMembers = useCallback(async () => {
-    setLoadingMembers(true);
-    setFetchError('');
-    try {
-      const [membersRes, duesRes] = await Promise.all([
-        supabase
-          .from(TEAM_MEMBERS_TABLE)
-          .select('*')
-          .order('created_at', { ascending: false }),
-        supabase
-          .from(DUE_PAYMENTS_TABLE)
-          .select('*')
-          .order('created_at', { ascending: false }),
-      ]);
+  const fetchMembers = useCallback(
+    async ({ silent = false } = {}) => {
+      const isInitialLoad = !silent && !hasLoadedRef.current;
+      if (isInitialLoad) {
+        setLoadingMembers(true);
+      } else {
+        setIsSyncing(true);
+      }
+      setFetchError('');
 
-      if (membersRes.error) throw membersRes.error;
-      if (duesRes.error) throw duesRes.error;
+      try {
+        const [membersRes, duesRes] = await Promise.all([
+          supabase
+            .from(TEAM_MEMBERS_TABLE)
+            .select('*')
+            .order('created_at', { ascending: false }),
+          supabase
+            .from(DUE_PAYMENTS_TABLE)
+            .select('*')
+            .order('created_at', { ascending: false }),
+        ]);
 
-      const memberRows = membersRes.data || [];
-      const dueRows = duesRes.data || [];
+        if (membersRes.error) throw membersRes.error;
+        if (duesRes.error) throw duesRes.error;
 
-      setMembers(memberRows);
-      setDuePayments(dueRows);
+        const memberRows = membersRes.data || [];
+        const dueRows = duesRes.data || [];
 
-      const [photoMap, proofMap] = await Promise.all([
-        loadBucketSignedUrls(
-          PHOTO_BUCKET,
-          memberRows.map((r) => r.photo_path)
-        ),
-        loadBucketSignedUrls(
-          PAYMENT_PROOFS_BUCKET,
-          dueRows.map((d) => d.screenshot_path)
-        ),
-      ]);
+        hasLoadedRef.current = true;
+        setMembers(memberRows);
+        setDuePayments(dueRows);
 
-      setSignedUrls(photoMap);
-      setPaymentProofUrls(proofMap);
-    } catch (err) {
-      setFetchError(err?.message || 'Failed to load team members.');
-    } finally {
-      setLoadingMembers(false);
-    }
-  }, [loadBucketSignedUrls]);
+        const [photoMap, proofMap] = await Promise.all([
+          loadBucketSignedUrls(
+            PHOTO_BUCKET,
+            memberRows.map((r) => r.photo_path)
+          ),
+          loadBucketSignedUrls(
+            PAYMENT_PROOFS_BUCKET,
+            dueRows.map((d) => d.screenshot_path)
+          ),
+        ]);
+
+        setSignedUrls(photoMap);
+        setPaymentProofUrls(proofMap);
+      } catch (err) {
+        setFetchError(err?.message || 'Failed to load team members.');
+      } finally {
+        setLoadingMembers(false);
+        setIsSyncing(false);
+      }
+    },
+    [loadBucketSignedUrls]
+  );
+
+  const userId = user?.id || '';
+  const userEmail = user?.email || '';
 
   useEffect(() => {
-    if (user && isAdmin) {
-      fetchMembers();
+    if (userId && userEmail && isAdmin) {
+      fetchMembers({ silent: hasLoadedRef.current });
     }
-  }, [user, isAdmin, fetchMembers]);
+  }, [userId, userEmail, isAdmin, fetchMembers]);
+
+  // Live silent sync for new onboarding submissions and dues updates
+  useEffect(() => {
+    if (!userId || !isAdmin) return undefined;
+
+    let syncTimer = null;
+    const scheduleSilentSync = () => {
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        fetchMembers({ silent: true });
+      }, 300);
+    };
+
+    const channel = supabase
+      .channel('admin-roster-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: TEAM_MEMBERS_TABLE },
+        scheduleSilentSync
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: DUE_PAYMENTS_TABLE },
+        scheduleSilentSync
+      )
+      .subscribe();
+
+    return () => {
+      if (syncTimer) clearTimeout(syncTimer);
+      supabase.removeChannel(channel);
+    };
+  }, [userId, isAdmin, fetchMembers]);
 
   const membersWithDues = useMemo(() => {
     const duesByMember = {};
@@ -490,14 +567,14 @@ export default function AdminPage() {
 
             <button
               type="button"
-              onClick={fetchMembers}
-              disabled={loadingMembers}
+              onClick={() => fetchMembers({ silent: true })}
+              disabled={loadingMembers || isSyncing}
               title="Refresh data"
               aria-label="Refresh data"
               className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition-all duration-300 ease-out hover:border-[#111111] hover:text-[#111111] active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-[#14171D] dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
             >
               <RefreshCw
-                className={`h-4 w-4 ${loadingMembers ? 'animate-spin' : ''}`}
+                className={`h-4 w-4 ${loadingMembers || isSyncing ? 'animate-spin' : ''}`}
               />
             </button>
           </div>

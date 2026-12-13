@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   IndianRupee,
@@ -462,6 +462,7 @@ export default function DuesPage() {
   const [memberDues, setMemberDues] = useState(null);
   const [verifiedCredentials, setVerifiedCredentials] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
+  const hasLoadedRef = useRef(false);
 
   const fetchDuesStatus = useCallback(async (roll, code) => {
     const { data, error } = await supabase.rpc('get_member_dues_status', {
@@ -497,94 +498,108 @@ export default function DuesPage() {
     return payload;
   }, []);
 
-  const loadMemberDuesByAccount = useCallback(async () => {
-    const normalizedEmail = (user?.email || '').trim().toLowerCase();
-    if (!normalizedEmail || !isSupabaseConfigured) {
-      setAutoLoading(false);
-      return;
-    }
+  const userId = user?.id || '';
+  const userEmail = (user?.email || '').trim().toLowerCase();
 
-    setAutoLoading(true);
-    setAutoError('');
+  useEffect(() => {
+    hasLoadedRef.current = false;
+  }, [userId, userEmail]);
 
-    try {
-      let memberRow = null;
-
-      if (user?.id) {
-        const { data: byUser, error: userErr } = await supabase
-          .from(TEAM_MEMBERS_TABLE)
-          .select('*')
-          .eq('user_id', user.id)
-          .limit(1)
-          .maybeSingle();
-        if (userErr) throw userErr;
-        if (byUser) memberRow = byUser;
-      }
-
-      if (!memberRow) {
-        const escapedEmail = normalizedEmail.replace(/([%_\\])/g, '\\$1');
-        const { data: byEmail, error: emailErr } = await supabase
-          .from(TEAM_MEMBERS_TABLE)
-          .select('*')
-          .ilike('email', escapedEmail)
-          .limit(1)
-          .maybeSingle();
-        if (emailErr) throw emailErr;
-        if (
-          byEmail &&
-          (byEmail.email || '').trim().toLowerCase() === normalizedEmail
-        ) {
-          memberRow = byEmail;
-        }
-      }
-
-      if (!memberRow) {
-        setMemberDues(null);
-        setVerifiedCredentials(null);
+  const loadMemberDuesByAccount = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!userEmail || !isSupabaseConfigured) {
+        setAutoLoading(false);
         return;
       }
 
-      const { data: dueRows, error: duesErr } = await supabase
-        .from(DUE_PAYMENTS_TABLE)
-        .select('*')
-        .eq('member_id', memberRow.id)
-        .order('installment_number', { ascending: true });
+      if (!silent && !hasLoadedRef.current) {
+        setAutoLoading(true);
+      }
+      setAutoError('');
 
-      if (duesErr) {
-        if (memberRow.access_code && memberRow.roll_number) {
-          const rpcPayload = await fetchDuesStatus(
-            memberRow.roll_number,
-            memberRow.access_code
-          );
-          setMemberDues(rpcPayload);
-          setVerifiedCredentials({
-            roll: memberRow.roll_number,
-            code: memberRow.access_code,
-          });
+      try {
+        let memberRow = null;
+
+        if (userId) {
+          const { data: byUser, error: userErr } = await supabase
+            .from(TEAM_MEMBERS_TABLE)
+            .select('*')
+            .eq('user_id', userId)
+            .limit(1)
+            .maybeSingle();
+          if (userErr) throw userErr;
+          if (byUser) memberRow = byUser;
+        }
+
+        if (!memberRow) {
+          const escapedEmail = userEmail.replace(/([%_\\])/g, '\\$1');
+          const { data: byEmail, error: emailErr } = await supabase
+            .from(TEAM_MEMBERS_TABLE)
+            .select('*')
+            .ilike('email', escapedEmail)
+            .limit(1)
+            .maybeSingle();
+          if (emailErr) throw emailErr;
+          if (
+            byEmail &&
+            (byEmail.email || '').trim().toLowerCase() === userEmail
+          ) {
+            memberRow = byEmail;
+          }
+        }
+
+        if (!memberRow) {
+          hasLoadedRef.current = true;
+          setMemberDues(null);
+          setVerifiedCredentials(null);
           return;
         }
-        throw duesErr;
-      }
 
-      setMemberDues({
-        member_id: memberRow.id,
-        full_name: memberRow.full_name,
-        roll_number: memberRow.roll_number,
-        subsystem: memberRow.subsystem,
-        dues: dueRows || [],
-      });
-      setVerifiedCredentials({
-        roll: memberRow.roll_number,
-        code: memberRow.access_code || '',
-      });
-    } catch (err) {
-      setAutoError(
-        err?.message || 'Unable to load your team dues status right now.'
-      );
-    } finally {
-      setAutoLoading(false);
-    }
-  }, [user?.id, user?.email, fetchDuesStatus]);
+        const { data: dueRows, error: duesErr } = await supabase
+          .from(DUE_PAYMENTS_TABLE)
+          .select('*')
+          .eq('member_id', memberRow.id)
+          .order('installment_number', { ascending: true });
+
+        if (duesErr) {
+          if (memberRow.access_code && memberRow.roll_number) {
+            const rpcPayload = await fetchDuesStatus(
+              memberRow.roll_number,
+              memberRow.access_code
+            );
+            hasLoadedRef.current = true;
+            setMemberDues(rpcPayload);
+            setVerifiedCredentials({
+              roll: memberRow.roll_number,
+              code: memberRow.access_code,
+            });
+            return;
+          }
+          throw duesErr;
+        }
+
+        hasLoadedRef.current = true;
+        setMemberDues({
+          member_id: memberRow.id,
+          full_name: memberRow.full_name,
+          roll_number: memberRow.roll_number,
+          subsystem: memberRow.subsystem,
+          dues: dueRows || [],
+        });
+        setVerifiedCredentials({
+          roll: memberRow.roll_number,
+          code: memberRow.access_code || '',
+        });
+      } catch (err) {
+        setAutoError(
+          err?.message || 'Unable to load your team dues status right now.'
+        );
+      } finally {
+        setAutoLoading(false);
+      }
+    },
+    [userId, userEmail, fetchDuesStatus]
+  );
 
   useEffect(() => {
     if (authLoading) return;
@@ -592,8 +607,60 @@ export default function DuesPage() {
       setAutoLoading(false);
       return;
     }
-    loadMemberDuesByAccount();
+    loadMemberDuesByAccount({ silent: hasLoadedRef.current });
   }, [authLoading, isAdmin, loadMemberDuesByAccount]);
+
+  // Live silent sync for treasurer approvals/rejections on active member dues
+  const activeMemberId = memberDues?.member_id || '';
+  useEffect(() => {
+    if (!activeMemberId) return undefined;
+
+    let syncTimer = null;
+    const scheduleDuesSync = () => {
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          if (isAdmin && verifiedCredentials?.roll && verifiedCredentials?.code) {
+            const refreshed = await fetchDuesStatus(
+              verifiedCredentials.roll,
+              verifiedCredentials.code
+            );
+            setMemberDues(refreshed);
+          } else if (!isAdmin) {
+            await loadMemberDuesByAccount({ silent: true });
+          }
+        } catch {
+          // Ignore silent sync errors
+        }
+      }, 300);
+    };
+
+    const channel = supabase
+      .channel(`member-dues-sync-${activeMemberId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: DUE_PAYMENTS_TABLE,
+          filter: `member_id=eq.${activeMemberId}`,
+        },
+        scheduleDuesSync
+      )
+      .subscribe();
+
+    return () => {
+      if (syncTimer) clearTimeout(syncTimer);
+      supabase.removeChannel(channel);
+    };
+  }, [
+    activeMemberId,
+    isAdmin,
+    verifiedCredentials?.roll,
+    verifiedCredentials?.code,
+    fetchDuesStatus,
+    loadMemberDuesByAccount,
+  ]);
 
   const handleLookup = async (e) => {
     e.preventDefault();
@@ -639,7 +706,7 @@ export default function DuesPage() {
       );
       setMemberDues(refreshed);
     } else {
-      await loadMemberDuesByAccount();
+      await loadMemberDuesByAccount({ silent: true });
     }
     setToastMsg(
       `Installment ${installmentNumber} payment proof uploaded and queued for verification.`
@@ -725,7 +792,7 @@ export default function DuesPage() {
               </p>
               <button
                 type="button"
-                onClick={loadMemberDuesByAccount}
+                onClick={() => loadMemberDuesByAccount()}
                 className="mt-5 inline-flex items-center justify-center rounded-full bg-[#111111] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-slate-800 dark:hover:bg-slate-700"
               >
                 Try Again

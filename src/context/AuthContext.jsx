@@ -4,6 +4,8 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useMemo,
+  useRef,
 } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
@@ -77,9 +79,13 @@ export function AuthProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
+  const userRef = useRef(null);
+  const verifiedAdminRef = useRef({ key: '', isAdmin: false });
 
-  const evaluateSession = useCallback(async (nextSession) => {
+  const evaluateSession = useCallback(async (nextSession, event = '') => {
     if (!nextSession?.user) {
+      userRef.current = null;
+      verifiedAdminRef.current = { key: '', isAdmin: false };
       setSession(null);
       setUser(null);
       setIsAdmin(false);
@@ -97,6 +103,8 @@ export function AuthProvider({ children }) {
       .toLowerCase();
 
     if (!GR_EMAIL_REGEX.test(rawEmail)) {
+      userRef.current = null;
+      verifiedAdminRef.current = { key: '', isAdmin: false };
       setAuthError(RESTRICTED_DOMAIN_MESSAGE);
       setSession(null);
       setUser(null);
@@ -106,30 +114,61 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    let adminMatched = false;
-    try {
-      const escapedEmail = rawEmail.replace(/([%_\\])/g, '\\$1');
-      const { data: adminRow, error: adminErr } = await supabase
-        .from('admin_emails')
-        .select('email')
-        .ilike('email', escapedEmail)
-        .limit(1)
-        .maybeSingle();
+    const identityKey = `${nextSession.user.id || ''}::${rawEmail}`;
+    const prevUser = userRef.current;
+    const isSameIdentity =
+      Boolean(prevUser) &&
+      prevUser.id === nextSession.user.id &&
+      (prevUser.email || '').trim().toLowerCase() === rawEmail;
 
-      if (!adminErr && adminRow?.email) {
-        adminMatched = adminRow.email.trim().toLowerCase() === rawEmail;
+    // Tab-focus TOKEN_REFRESHED / duplicate event for the active user: update session token silently
+    if (
+      event === 'TOKEN_REFRESHED' &&
+      isSameIdentity &&
+      verifiedAdminRef.current.key === identityKey
+    ) {
+      setSession(nextSession);
+      setLoading(false);
+      return;
+    }
+
+    let adminMatched = false;
+    if (verifiedAdminRef.current.key === identityKey && isSameIdentity) {
+      adminMatched = verifiedAdminRef.current.isAdmin;
+    } else {
+      try {
+        const escapedEmail = rawEmail.replace(/([%_\\])/g, '\\$1');
+        const { data: adminRow, error: adminErr } = await supabase
+          .from('admin_emails')
+          .select('email')
+          .ilike('email', escapedEmail)
+          .limit(1)
+          .maybeSingle();
+
+        if (!adminErr && adminRow?.email) {
+          adminMatched = adminRow.email.trim().toLowerCase() === rawEmail;
+        }
+      } catch {
+        adminMatched = false;
       }
-    } catch {
-      adminMatched = false;
+      verifiedAdminRef.current = { key: identityKey, isAdmin: adminMatched };
     }
 
     const resolvedUser = nextSession.user?.email
       ? nextSession.user
       : { ...nextSession.user, email: rawEmail };
 
+    const stableUser = isSameIdentity ? prevUser : resolvedUser;
+    userRef.current = stableUser;
+
     setSession(nextSession);
-    setUser(resolvedUser);
-    setIsAdmin(adminMatched);
+    setUser((prev) =>
+      prev?.id === stableUser.id &&
+      (prev?.email || '').trim().toLowerCase() === rawEmail
+        ? prev
+        : stableUser
+    );
+    setIsAdmin((prev) => (prev === adminMatched ? prev : adminMatched));
     setAuthError('');
     setLoading(false);
   }, []);
@@ -142,6 +181,8 @@ export function AuthProvider({ children }) {
       setAuthError(urlError);
       supabase.auth.signOut({ scope: 'local' }).finally(() => {
         if (active) {
+          userRef.current = null;
+          verifiedAdminRef.current = { key: '', isAdmin: false };
           setSession(null);
           setUser(null);
           setIsAdmin(false);
@@ -151,15 +192,15 @@ export function AuthProvider({ children }) {
     } else {
       supabase.auth.getSession().then(({ data }) => {
         if (active) {
-          evaluateSession(data?.session || null);
+          evaluateSession(data?.session || null, 'INITIAL_SESSION');
         }
       });
     }
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
+      (event, nextSession) => {
         if (active) {
-          evaluateSession(nextSession);
+          evaluateSession(nextSession, event);
         }
       }
     );
@@ -170,7 +211,7 @@ export function AuthProvider({ children }) {
     };
   }, [evaluateSession]);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = useCallback(async () => {
     setAuthError('');
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -184,28 +225,33 @@ export function AuthProvider({ children }) {
     if (error) {
       setAuthError(error.message || 'Failed to initiate Google Sign-In.');
     }
-  };
+  }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     setAuthError('');
+    userRef.current = null;
+    verifiedAdminRef.current = { key: '', isAdmin: false };
     await supabase.auth.signOut({ scope: 'local' });
     setSession(null);
     setUser(null);
     setIsAdmin(false);
-  };
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({
+      session,
+      user,
+      isAdmin,
+      loading,
+      authError,
+      signInWithGoogle,
+      signOut,
+    }),
+    [session, user, isAdmin, loading, authError, signInWithGoogle, signOut]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        session,
-        user,
-        isAdmin,
-        loading,
-        authError,
-        signInWithGoogle,
-        signOut,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

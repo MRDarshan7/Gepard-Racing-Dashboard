@@ -412,15 +412,12 @@ export default function MemberInspectorModal({
   const [copiedField, setCopiedField] = useState(null);
   const [error, setError] = useState('');
   const copyTimeoutRef = useRef(null);
+  const lastMemberIdRef = useRef(null);
+  const isEditingRef = useRef(false);
 
   useEffect(() => {
-    setStatusFeedback(null);
-    setCopiedField(null);
-    if (copyTimeoutRef.current) {
-      clearTimeout(copyTimeoutRef.current);
-      copyTimeoutRef.current = null;
-    }
-  }, [member?.id]);
+    isEditingRef.current = isEditing;
+  }, [isEditing]);
 
   useEffect(() => {
     return () => {
@@ -451,13 +448,30 @@ export default function MemberInspectorModal({
   });
 
   useEffect(() => {
-    if (member) {
+    const nextId = member?.id || null;
+    if (nextId !== lastMemberIdRef.current) {
+      lastMemberIdRef.current = nextId;
+      setStatusFeedback(null);
+      setCopiedField(null);
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+        copyTimeoutRef.current = null;
+      }
+      if (member) {
+        setDraft(buildDraftState(member));
+        setAdminNotes(member.admin_notes || '');
+        setIsEditing(false);
+        setConfirmDelete(false);
+        setEnlargedProof(null);
+        setError('');
+      }
+      return;
+    }
+
+    // Silent background update for the same member: keep modal open & preserve active edits
+    if (member && !isEditingRef.current) {
       setDraft(buildDraftState(member));
       setAdminNotes(member.admin_notes || '');
-      setIsEditing(false);
-      setConfirmDelete(false);
-      setEnlargedProof(null);
-      setError('');
     }
   }, [member]);
 

@@ -20,8 +20,11 @@ export default function EmergencyPrintPage() {
   const [error, setError] = useState('');
   const [scope, setScope] = useState('verified');
 
+  const userId = user?.id || '';
+  const userEmail = user?.email || '';
+
   useEffect(() => {
-    if (!user || !isAdmin) return;
+    if (!userId || !userEmail || !isAdmin) return undefined;
     let active = true;
     setLoading(true);
     setError('');
@@ -45,7 +48,7 @@ export default function EmergencyPrintPage() {
     return () => {
       active = false;
     };
-  }, [user, isAdmin]);
+  }, [userId, userEmail, isAdmin]);
 
   const rows = useMemo(() => {
     if (scope === 'verified') {
