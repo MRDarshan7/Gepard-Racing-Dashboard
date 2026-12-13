@@ -7,6 +7,7 @@ import {
   UserCheck,
   Phone,
   Users,
+  Mail,
 } from 'lucide-react';
 import {
   YEARS_OF_STUDY,
@@ -116,7 +117,7 @@ export default function MemberTable({
               type="text"
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
-              placeholder="Search by full name or roll number..."
+              placeholder="Search by name, roll number, or Gmail..."
               className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm font-medium text-[#111111] placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:border-[#E63214] focus:ring-2 focus:ring-[#FBD5CE] dark:border-slate-700 dark:bg-[#0F1217] dark:text-white dark:placeholder-slate-500 dark:focus:ring-[#E63214]/25"
             />
           </div>
@@ -336,6 +337,15 @@ export default function MemberTable({
                             <span>·</span>
                             <span>{member.phone_number}</span>
                           </div>
+                          <div
+                            title={member.email || ''}
+                            className="mt-0.5 flex max-w-[230px] items-center gap-1 text-xs text-slate-500 dark:text-slate-400"
+                          >
+                            <Mail className="h-3 w-3 shrink-0 text-slate-400" />
+                            <span className="truncate font-mono">
+                              {member.email || '—'}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -398,12 +408,19 @@ export default function MemberTable({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <p className="truncate font-bold text-[#111111] dark:text-white">
                         {member.full_name}
                       </p>
                       <p className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
                         {member.roll_number}
+                      </p>
+                      <p
+                        title={member.email || ''}
+                        className="mt-0.5 flex items-center gap-1 truncate font-mono text-[11px] text-slate-500 dark:text-slate-400"
+                      >
+                        <Mail className="h-3 w-3 shrink-0 text-slate-400" />
+                        <span className="truncate">{member.email || '—'}</span>
                       </p>
                     </div>
                     <BloodGroupBadge bloodGroup={member.blood_group} />

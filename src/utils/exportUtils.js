@@ -27,6 +27,7 @@ export function exportMembersToExcel(members, scopeLabel = 'Filtered') {
       'S.No': idx + 1,
       'Full Name': m.full_name || '',
       'Roll Number': m.roll_number || '',
+      Email: m.email || '',
       'Year of Study': m.year_of_study || '',
       Department: m.department || '',
       'Residence Type': m.residence_type || '',
@@ -61,6 +62,7 @@ export function exportMembersToExcel(members, scopeLabel = 'Filtered') {
     { wch: 6 },  // S.No
     { wch: 22 }, // Full Name
     { wch: 15 }, // Roll Number
+    { wch: 28 }, // Email
     { wch: 12 }, // Year
     { wch: 24 }, // Dept
     { wch: 15 }, // Residence Type

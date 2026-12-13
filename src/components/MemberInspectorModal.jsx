@@ -17,6 +17,9 @@ import {
   ZoomIn,
   Clock,
   Banknote,
+  Mail,
+  Copy,
+  Check,
 } from 'lucide-react';
 import {
   supabase,
@@ -383,10 +386,12 @@ export default function MemberInspectorModal({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [enlargedProof, setEnlargedProof] = useState(null);
   const [statusFeedback, setStatusFeedback] = useState(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     setStatusFeedback(null);
+    setCopiedEmail(false);
   }, [member?.id]);
 
   const buildDraftState = (m) => ({
@@ -436,6 +441,17 @@ export default function MemberInspectorModal({
   }, [member, enlargedProof, onClose]);
 
   if (!member) return null;
+
+  const handleCopyEmail = async () => {
+    if (!member?.email) return;
+    try {
+      await navigator.clipboard?.writeText(member.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   const updateDraft = (field, value) => {
     setDraft((prev) => ({
@@ -843,9 +859,41 @@ export default function MemberInspectorModal({
                     <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                       {member.full_name}
                     </h3>
-                    <p className="mt-1 font-mono text-lg font-semibold text-slate-600 dark:text-slate-400">
-                      {member.roll_number}
-                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+                      <p className="font-mono text-lg font-semibold text-slate-600 dark:text-slate-400">
+                        {member.roll_number}
+                      </p>
+                      <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-700 dark:bg-[#14171D] dark:text-slate-200">
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#E63214]" />
+                        <span
+                          title={member.email || ''}
+                          className="truncate font-mono font-semibold"
+                        >
+                          {member.email || '—'}
+                        </span>
+                        {member.email && (
+                          <button
+                            type="button"
+                            onClick={handleCopyEmail}
+                            title="Copy Gmail address"
+                            aria-label="Copy Gmail address"
+                            className="ml-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-slate-700 transition hover:bg-[#111111] hover:text-white dark:bg-[#1B1F27] dark:text-slate-200 dark:hover:bg-[#E63214]"
+                          >
+                            {copiedEmail ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                Copy
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">

@@ -187,7 +187,8 @@ export default function AdminPage() {
       if (query) {
         const nameMatch = (m.full_name || '').toLowerCase().includes(query);
         const rollMatch = (m.roll_number || '').toLowerCase().includes(query);
-        if (!nameMatch && !rollMatch) return false;
+        const emailMatch = (m.email || '').toLowerCase().includes(query);
+        if (!nameMatch && !rollMatch && !emailMatch) return false;
       }
       if (filters.year_of_study && m.year_of_study !== filters.year_of_study) {
         return false;
