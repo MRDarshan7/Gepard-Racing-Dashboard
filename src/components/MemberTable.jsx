@@ -53,12 +53,12 @@ function DuesStatusCell({ summary }) {
 
   let badgeCls =
     'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-[#1B1F27] dark:text-slate-300';
-  if (verifiedTotal >= TOTAL_TEAM_FEE) {
-    badgeCls =
-      'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300';
-  } else if (verifiedTotal > 0 || pendingCount > 0) {
+  if (pendingCount > 0) {
     badgeCls =
       'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300';
+  } else if (verifiedTotal > 0) {
+    badgeCls =
+      'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300';
   }
 
   return (
@@ -66,7 +66,7 @@ function DuesStatusCell({ summary }) {
       <span
         className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${badgeCls}`}
       >
-        {formatINR(verifiedTotal)} / ₹10,000
+        {formatINR(verifiedTotal)} / {formatINR(TOTAL_TEAM_FEE)}
       </span>
       {pendingCount > 0 && (
         <span className="font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-400">
